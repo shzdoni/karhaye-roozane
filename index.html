@@ -457,6 +457,40 @@
   .tabsec { animation: tabIn .25s ease; }
   @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+  .links-hero { text-align: center; background: linear-gradient(145deg, #eef2ff, #f0fdfa); border-color: #c7d2fe; }
+  .links-hero-icon { font-size: 2.5rem; line-height: 1.2; margin-bottom: 6px; }
+  .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .download-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 156px; padding: 14px 10px; border: 2px solid var(--border);
+    border-radius: 16px; background: #fff; color: var(--text); text-decoration: none;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .download-card.primary { border-color: var(--primary); background: linear-gradient(145deg, #eef2ff, #fff); }
+  .download-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 8px 20px rgba(79,70,229,.1); }
+  .download-icon { font-size: 2rem; margin-bottom: 6px; }
+  .download-card b { font-size: 1rem; }
+  .download-card span:not(.download-icon) { font-size: .78rem; color: var(--muted); margin-top: 4px; text-align: center; }
+  .download-card small { font-size: .68rem; color: var(--muted); margin-top: 7px; text-align: center; line-height: 1.6; }
+  .link-address {
+    margin-top: 12px; padding: 10px 12px; border: 1px dashed #c7d2fe;
+    border-radius: 12px; background: #f8fafc; font-size: .74rem; line-height: 1.8;
+  }
+  .link-address bdi { display: block; color: var(--primary); overflow-wrap: anywhere; }
+  .guide-item { border: 1px solid var(--border); border-radius: 12px; margin-top: 8px; background: #fff; overflow: hidden; }
+  .guide-item summary { cursor: pointer; padding: 11px 12px; font-size: .86rem; font-weight: bold; list-style: none; }
+  .guide-item summary::-webkit-details-marker { display: none; }
+  .guide-item summary::after { content: "＋"; float: left; color: var(--primary); }
+  .guide-item[open] summary::after { content: "−"; }
+  .guide-item ol { margin: 0; padding: 0 30px 12px 18px; font-size: .8rem; color: var(--muted); line-height: 2; }
+  .guide-item li { margin-top: 4px; }
+  .links-list { margin: 8px 0 0; padding: 0 18px 0 0; font-size: .8rem; color: var(--muted); line-height: 2; }
+  .links-list li { margin-top: 5px; }
+  @media (max-width: 360px) {
+    .download-grid { grid-template-columns: 1fr; }
+    .mainnav button { font-size: .57rem; }
+  }
+
   /* ==================# ⚡ XP و سکه #================== */
   .xp-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .xp-bar { flex: 1; height: 10px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
@@ -562,6 +596,16 @@
   .cat-zzz { position: absolute; top: 8px; left: 8px; font-size: 1.05rem; background: rgba(255,255,255,.72); border-radius: 10px; padding: 1px 7px; }
   .cat-toys { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 4px; }
   .cat-toys span { font-size: 1.05rem; background: rgba(255,255,255,.75); border-radius: 10px; padding: 1px 6px; }
+  .cat-level-row { display: flex; align-items: center; gap: 8px; margin: 0 0 7px; }
+  .cat-level-pill { flex: none; background: var(--primary); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: .74rem; font-weight: bold; white-space: nowrap; }
+  .cat-level-track { flex: 1; height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+  .cat-level-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899); transition: width .4s; }
+  .cat-level-pct { min-width: 34px; font-size: .68rem; color: var(--muted); text-align: left; direction: ltr; }
+  .cat-levelup { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; background: rgba(238,242,255,.9); backdrop-filter: blur(2px); pointer-events: none; animation: catLevelPop .25s ease; }
+  .cat-levelup-box { text-align: center; color: var(--primary); }
+  .cat-levelup-box b { display: block; font-size: 2.2rem; line-height: 1.2; text-shadow: 0 2px 0 #fff; }
+  .cat-levelup-box span { display: block; margin-top: 5px; font-size: .86rem; font-weight: bold; color: var(--text); }
+  @keyframes catLevelPop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
   .cat-fx { position: absolute; font-size: 1.3rem; pointer-events: none; animation: floatUp 1.3s ease forwards; }
   .cat-name-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
   .cat-stat { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
@@ -1003,8 +1047,13 @@
   <div class="tabsec" id="tabCat" style="display:none">
   <div class="card">
     <h2 class="section-title">🐱 <span id="catNameTxt">گربه من</span></h2>
-    <div id="catStageLbl" style="font-size:.78rem;color:var(--muted);margin-bottom:6px"></div>
-    <div class="cat-stage-wrap" id="catArena"></div>
+    <div id="catStageLbl" aria-live="polite" style="font-size:.78rem;color:var(--muted);margin-bottom:6px"></div>
+    <div class="cat-level-row" aria-live="polite">
+      <span class="cat-level-pill">سطح <b id="catLevelNum">۱</b></span>
+      <div class="cat-level-track" role="progressbar" aria-label="پیشرفت سطح گربه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cat-level-fill" id="catLevelFill" style="width:0%"></div></div>
+      <span class="cat-level-pct" id="catLevelPct">۰٪</span>
+    </div>
+    <div class="cat-stage-wrap"><div id="catArena"></div><div id="catLevelFx"></div></div>
     <div id="catStats"></div>
     <div class="cat-dev" id="catDevLbl"></div>
     <div class="cat-actions" id="catActions"></div>
@@ -1012,6 +1061,99 @@
     <div class="cat-msg" id="catMsg"></div>
   </div>
   </div><!-- /tabCat -->
+
+  <div class="tabsec" id="tabLinks" style="display:none">
+    <div class="card links-hero">
+      <div class="links-hero-icon">🔗</div>
+      <h2 class="section-title" style="margin-bottom:6px">لینک‌ها و دانلود</h2>
+      <p class="card-hint" style="margin:0">نسخه <b id="linksVerLbl">—</b> • برنامه را روی گوشی یا کامپیوتر نصب کن، لینکش را بفرست یا از همین‌جا راهنمای نصب را ببین.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">⬇️ دریافت برنامه</h2>
+      <div class="download-grid">
+        <a class="download-card primary" href="https://github.com/shzdoni/karhaye-roozane/releases/download/android-latest/karhaye-roozane.apk" download target="_blank" rel="noopener">
+          <span class="download-icon">🤖</span>
+          <b>اپ اندروید</b>
+          <span>دانلود مستقیم APK</span>
+          <small>آخرین نسخهٔ منتشرشده در گیت‌هاب</small>
+        </a>
+        <a class="download-card" href="https://shzdoni.github.io/karhaye-roozane/" target="_blank" rel="noopener">
+          <span class="download-icon">🌐</span>
+          <b>وب‌اپ</b>
+          <span>بازکردن در مرورگر</span>
+          <small>مناسب اندروید، آیفون و کامپیوتر</small>
+        </a>
+      </div>
+      <div class="link-address">
+        <span>لینک ثابت وب‌اپ:</span>
+        <bdi dir="ltr">https://shzdoni.github.io/karhaye-roozane/</bdi>
+      </div>
+      <div class="footer-row" style="margin-top:10px">
+        <button type="button" class="footer-btn" id="copyAppLink">📋 کپی لینک وب‌اپ</button>
+        <a class="footer-btn" href="https://github.com/shzdoni/karhaye-roozane/releases/tag/android-latest" target="_blank" rel="noopener">🗂 صفحهٔ آخرین نسخهٔ اندروید</a>
+      </div>
+      <p class="card-hint" style="margin-top:10px">APK را فقط از لینک همین برنامه یا صفحهٔ انتشار گیت‌هاب بگیر. نسخهٔ وب هر بازدید از اینترنت سرویس می‌شود و اپ اندروید هم همان وب‌اپ را در پوستهٔ اختصاصی باز می‌کند.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">📖 آموزش نصب</h2>
+      <details class="guide-item" open>
+        <summary>🤖 نصب روی اندروید</summary>
+        <ol>
+          <li>برای نصب وب‌اپ: لینک را در Chrome باز کن، از منوی ⋮ گزینهٔ «افزودن به صفحه اصلی» یا «نصب برنامه» را بزن.</li>
+          <li>برای دریافت APK: دکمهٔ «اپ اندروید» را بزن و فایل <bdi dir="ltr">karhaye-roozane.apk</bdi> را ذخیره کن.</li>
+          <li>فایل دانلودشده را باز کن و اگر مرورگر تأیید خواست، اجازهٔ نصب از همان مرورگر را بده. APK را از منابع ناشناس نصب نکن.</li>
+        </ol>
+      </details>
+      <details class="guide-item">
+        <summary>🍏 نصب روی آیفون و آیپد</summary>
+        <ol>
+          <li>لینک وب‌اپ را حتماً در Safari باز کن، نه داخل مرورگر داخلی تلگرام یا اینستاگرام.</li>
+          <li>دکمهٔ Share ⤴️ را بزن و «Add to Home Screen» / «افزودن به صفحه اصلی» را انتخاب کن.</li>
+          <li>نام برنامه را تأیید کن و Add را بزن؛ آیکون برنامه روی صفحهٔ اصلی ظاهر می‌شود.</li>
+        </ol>
+      </details>
+      <details class="guide-item">
+        <summary>💻 نصب روی ویندوز، مک یا لینوکس</summary>
+        <ol>
+          <li>وب‌اپ را در Chrome یا Edge باز کن.</li>
+          <li>از منوی مرورگر «Install» / «نصب برنامه» را انتخاب کن یا آیکون نصب را در نوار آدرس بزن.</li>
+          <li>بدون نصب هم می‌توانی از تب مرورگر استفاده کنی.</li>
+        </ol>
+      </details>
+      <details class="guide-item">
+        <summary>📴 کار بدون اینترنت</summary>
+        <ol>
+          <li>یک‌بار وب‌اپ را با اینترنت باز کن تا فایل‌های اصلی ذخیره شوند.</li>
+          <li>بعد از آن بخش‌های محلی مثل کارها و گربه بدون اینترنت هم کار می‌کنند.</li>
+          <li>باشگاه ابری، دوستان و همگام‌سازی به اتصال اینترنت نیاز دارند.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">🛡️ قبل از نصب یا تعویض گوشی</h2>
+      <ul class="links-list">
+        <li>از بخش «پروفایل ← پشتیبان و انتقال» یک فایل پشتیبان بگیر و جای مطمئنی نگهش دار.</li>
+        <li>پاک‌کردن دادهٔ سایت یا Clear Website Data می‌تواند اطلاعات محلی را حذف کند.</li>
+        <li>رمز قفل و رمز پشتیبان ابری فراموش‌شده قابل بازیابی نیستند.</li>
+        <li>برای انتقال بین گوشی‌ها، در دستگاه جدید همان فایل پشتیبان را «بازیابی» کن.</li>
+      </ul>
+      <div class="footer-row" style="margin-top:10px">
+        <button type="button" class="footer-btn" id="linksBackupBtn">💾 رفتن به پشتیبان‌گیری</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">💬 پشتیبانی و پروژه</h2>
+      <p class="card-hint">برای گزارش مشکل یا گرفتن راهنمایی با سازنده در تلگرام در تماس باش.</p>
+      <div class="footer-row">
+        <a class="footer-btn" href="https://t.me/sHZdONI" target="_blank" rel="noopener">💬 تلگرام سازنده</a>
+        <a class="footer-btn" href="https://github.com/shzdoni/karhaye-roozane" target="_blank" rel="noopener">🧑‍💻 مخزن پروژه</a>
+      </div>
+    </div>
+  </div>
 
   <div class="tabsec" id="tabProfile" style="display:none">
   <div class="card" id="acctCard">
@@ -1084,20 +1226,14 @@
     <p class="priv-note">پیش‌فرض محافظه‌کارانه است: تا گزینه‌ی اصلی را روشن نکنی هیچ‌چیز در باشگاه منتشر نمی‌شود. هر مورد را می‌توانی جدا خاموش کنی. خاموش کردن «فعالیت در فید» پست‌های قبلی را هم از دید دوستان پنهان می‌کند. یادداشت‌ها، کارها و خاطرات هرگز آپلود نمی‌شوند. 🔐</p>
   </div>
 
-  <div class="card">
+  <div class="card" id="pfBackupCard">
     <h2 class="section-title">💾 پشتیبان و انتقال</h2>
     <p class="card-hint" id="pfBackupInfo"></p>
     <div class="footer-row" style="margin-top:6px">
       <button type="button" class="footer-btn" id="exportBtn2">⬇️ ذخیره پشتیبان</button>
       <button type="button" class="footer-btn" id="importBtn2">⬆️ بازیابی پشتیبان</button>
     </div>
-    <p class="card-hint" style="margin-top:6px">نسخه <b id="appVerLbl">—</b> • برای انتقال گوشی: از دستگاه قدیمی پشتیبان بگیر، در دستگاه جدید «بازیابی» کن.</p>
-  </div>
-
-  <div class="card">
-    <h2 class="section-title">📱 نصب برنامه</h2>
-    <a class="gb-btn" href="./karhaye-roozane.apk" download style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">⬇️ دانلود اپ اندروید (APK)</a>
-    <p class="card-hint">برای آیفون: در Safari دکمه‌ی اشتراک‌گذاری → «افزودن به صفحه اصلی». اپ اندروید همین برنامه است و به‌روزرسانی‌ها خودکار در آن می‌آیند.</p>
+    <p class="card-hint" style="margin-top:6px">نسخه <b id="appVerLbl">—</b> • برای انتقال گوشی: از دستگاه قدیمی پشتیبان بگیر، در دستگاه جدید «بازیابی» کن. لینک دانلود و آموزش نصب در تب «لینک‌ها» است.</p>
   </div>
   </div><!-- /tabProfile -->
 
@@ -1106,6 +1242,7 @@
     <button type="button" data-tab="club"><span class="nico">🏆</span>باشگاه</button>
     <button type="button" data-tab="mind"><span class="nico">🧠</span>ذهن</button>
     <button type="button" data-tab="cat"><span class="nico">🐱</span>گربه</button>
+    <button type="button" data-tab="links"><span class="nico">🔗</span>لینک‌ها</button>
     <button type="button" data-tab="profile"><span class="nico">👤</span>پروفایل</button>
   </nav>
 
@@ -4370,6 +4507,7 @@ function addXp(n, why) {
     haptic([30, 60, 30]);
     cloudFeedPost("به سطح " + toFa(after) + " رسید ⬆️⚡");
   }
+  if (n > 0) catGrow(n);
   scheduleSave();
   renderXpBits();
   checkBadges();
@@ -4974,17 +5112,17 @@ var CAT_STAGES = [
   { name: "گربهٔ افسانه‌ای", hint: "باشکوه‌ترین شکل ممکن؛ افسانه شد!" }
 ];
 var CAT_STAGE_AT = [20, 30, 40, 50, 59, 68, 76, 84, 92];
-// رشد با گذشت زمان و مراقبت واقعی: بدون این امتیاز، مرحله بالا نمی‌رود
 var CAT_DEV_AT = [0, 50, 130, 250, 410, 620, 880, 1190, 1550, 1960];
+var CAT_LEVEL_STEP = 500;
 
 // هر مراقبت سکه می‌خواهد؛ روزی هم سقف دارد تا گربه یک‌شبه بزرگ نشود
 var CAT_ACTIONS = [
-  { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, cost: 6, cap: 3, dev: 3 },
-  { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, cost: 2, cap: 5, dev: 2 },
-  { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, cost: 8, cap: 1, dev: 4 },
-  { id: "brush", ico: "🪮", name: "شانه", stat: "c", gain: 4, cost: 3, cap: 3, dev: 2 },
-  { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, cost: 5, cap: 3, dev: 3 },
-  { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, cost: 1, cap: 5, dev: 1 }
+  { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, cost: 6, cap: 3 },
+  { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, cost: 2, cap: 5 },
+  { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, cost: 8, cap: 1 },
+  { id: "brush", ico: "🪮", name: "شانه", stat: "c", gain: 4, cost: 3, cap: 3 },
+  { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, cost: 5, cap: 3 },
+  { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, cost: 1, cap: 5 }
 ];
 function catActionDef(id) { for (var i = 0; i < CAT_ACTIONS.length; i++) if (CAT_ACTIONS[i].id === id) return CAT_ACTIONS[i]; return null; }
 
@@ -4995,13 +5133,32 @@ function catStatStage(cat) {
   for (var i = 0; i < CAT_STAGE_AT.length; i++) if (a >= CAT_STAGE_AT[i]) s = i + 1;
   return s;
 }
-function catDevStage(cat) {
-  var d = cat.dev || 0;
-  var s = 0;
-  for (var i = 1; i < CAT_DEV_AT.length; i++) if (d >= CAT_DEV_AT[i]) s = i;
-  return s;
+function catLevelStart(level) {
+  if (level <= CAT_DEV_AT.length) return CAT_DEV_AT[Math.max(0, level - 1)];
+  return CAT_DEV_AT[CAT_DEV_AT.length - 1] + (level - CAT_DEV_AT.length) * CAT_LEVEL_STEP;
 }
-function catStage(cat) { return Math.min(catStatStage(cat), catDevStage(cat)); }
+function catLevel(cat) {
+  var d = Math.max(0, Number(cat.dev) || 0);
+  var level = 1;
+  for (var i = 1; i < CAT_DEV_AT.length; i++) if (d >= CAT_DEV_AT[i]) level = i + 1;
+  if (d >= CAT_DEV_AT[CAT_DEV_AT.length - 1]) {
+    level += Math.floor((d - CAT_DEV_AT[CAT_DEV_AT.length - 1]) / CAT_LEVEL_STEP);
+  }
+  return level;
+}
+function catDevStage(cat) { return Math.min(CAT_STAGES.length - 1, catLevel(cat) - 1); }
+function catStage(cat) { return catDevStage(cat); }
+function catStatFloor(cat) { return Math.min(60, 5 + (catLevel(cat) - 1) * 5); }
+function catGrowthFromXp(n) { return Math.max(1, Math.round(Math.abs(Number(n) || 0) * 0.8)); }
+function catRaiseToFloor(cat) {
+  var floor = catStatFloor(cat);
+  var changed = false;
+  var stats = ["h", "e", "j", "c"];
+  for (var i = 0; i < stats.length; i++) {
+    if (cat[stats[i]] < floor) { cat[stats[i]] = floor; changed = true; }
+  }
+  return changed;
+}
 function catActCount(cat, id) {
   if (!cat.acts || cat.actsDay !== todayKey()) return 0;
   return cat.acts[id] || 0;
@@ -5021,24 +5178,27 @@ function ensureCat() {
     saveState();
   }
   // مهاجرت: گربه‌های قدیمی رشد قبلی‌شان را از دست نمی‌دهند
-  if (typeof state.cat.dev !== "number" || state.cat.dev < 0) {
+  if (typeof state.cat.dev !== "number" || !isFinite(state.cat.dev) || state.cat.dev < 0) {
     var ss = catStatStage(state.cat);
     state.cat.dev = CAT_DEV_AT[Math.min(ss, CAT_DEV_AT.length - 1)] || 0;
     saveState();
   }
-  // افت تدریجی — هرگز نمی‌میرد؛ فقط دلتنگ و کم‌انرژی می‌شود
+  state.cat.dev = Math.min(99999, Math.round(state.cat.dev));
+  if (catRaiseToFloor(state.cat)) saveState();
+  // افت تدریجی — هرگز نمی‌میرد و از کف سطحش هم پایین‌تر نمی‌رود
   var now = Date.now();
+  var floor = catStatFloor(state.cat);
   var days = Math.floor((now - state.cat.last) / 86400000);
   if (days > 0) {
-    state.cat.h = Math.max(5, state.cat.h - days * 8);
-    state.cat.e = Math.max(5, state.cat.e - days * 10);
-    state.cat.j = Math.max(5, state.cat.j - days * 12);
-    state.cat.c = Math.max(5, state.cat.c - days * 6);
+    state.cat.h = Math.max(floor, state.cat.h - days * 8);
+    state.cat.e = Math.max(floor, state.cat.e - days * 10);
+    state.cat.j = Math.max(floor, state.cat.j - days * 12);
+    state.cat.c = Math.max(floor, state.cat.c - days * 6);
     state.cat.last = now;
     saveState();
   } else if (now - state.cat.last > 3600000 * 6) {
-    state.cat.e = Math.max(5, state.cat.e - 4);
-    state.cat.j = Math.max(5, state.cat.j - 3);
+    state.cat.e = Math.max(floor, state.cat.e - 4);
+    state.cat.j = Math.max(floor, state.cat.j - 3);
     state.cat.last = now;
     saveState();
   }
@@ -5051,6 +5211,40 @@ function ensureCat() {
     saveState();
   }
   catActsReset(state.cat);
+}
+
+function catLevelUp(before, after) {
+  showToast("🐱 گربه به سطح " + toFa(after) + " رسید!");
+  haptic([30, 60, 30]);
+  cloudFeedPost("گربه‌اش به سطح " + toFa(after) + " رسید 🐱✨");
+  renderCat();
+  catFx("⭐", 6);
+  var host = $("catLevelFx");
+  if (!host) return;
+  host.textContent = "";
+  var overlay = document.createElement("div");
+  overlay.className = "cat-levelup";
+  var box = document.createElement("div");
+  box.className = "cat-levelup-box";
+  var level = document.createElement("b");
+  level.textContent = "سطح " + toFa(after);
+  var text = document.createElement("span");
+  text.textContent = after > before + 1 ? "چند سطح پیشرفت!" : "قوی‌تر شد!";
+  box.appendChild(level);
+  box.appendChild(text);
+  overlay.appendChild(box);
+  host.appendChild(overlay);
+  setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 1500);
+}
+
+function catGrow(n) {
+  ensureCat();
+  var before = catLevel(state.cat);
+  state.cat.dev = Math.min(99999, state.cat.dev + catGrowthFromXp(n));
+  var after = catLevel(state.cat);
+  catRaiseToFloor(state.cat);
+  if (after > before) catLevelUp(before, after);
+  else renderCat();
 }
 
 function catMsg(t) { var m = $("catMsg"); if (m) m.textContent = t; }
@@ -5144,8 +5338,18 @@ function renderCat() {
   if (!$("catArena")) return;
   var cat = state.cat;
   var stage = catStage(cat);
+  var level = catLevel(cat);
+  var levelStart = catLevelStart(level);
+  var nextLevelAt = catLevelStart(level + 1);
+  var levelPct = Math.max(0, Math.min(100, Math.round((cat.dev - levelStart) / (nextLevelAt - levelStart) * 100)));
   $("catNameTxt").textContent = cat.name ? cat.name : "گربه من";
   $("catStageLbl").textContent = "مرحله " + toFa(stage + 1) + " از " + toFa(CAT_STAGES.length) + ": " + CAT_STAGES[stage].name + " — " + CAT_STAGES[stage].hint;
+  $("catLevelNum").textContent = toFa(level);
+  $("catLevelFill").style.width = levelPct + "%";
+  $("catLevelPct").textContent = toFa(levelPct) + "٪";
+  var levelTrack = $("catLevelFill").parentNode;
+  levelTrack.setAttribute("aria-valuenow", String(levelPct));
+  levelTrack.setAttribute("aria-valuetext", "سطح " + toFa(level) + "، " + toFa(levelPct) + " درصد");
   var arena = $("catArena");
   arena.textContent = "";
   var wrap = document.createElement("div");
@@ -5211,14 +5415,9 @@ function renderCat() {
   var devLbl = $("catDevLbl");
   if (devLbl) {
     var dev = cat.dev || 0;
-    var nextAt = CAT_DEV_AT[Math.min(stage + 1, CAT_DEV_AT.length - 1)];
-    var stNext = CAT_STAGE_AT[Math.min(stage, CAT_STAGE_AT.length - 1)];
-    var txt = "🌱 رشد: " + toFa(dev) + " از " + toFa(nextAt);
-    if (stage >= CAT_STAGES.length - 1) txt = "🌱 رشد کامل: " + toFa(dev) + " — به افسانه رسید!";
-    else {
-      if (dev < nextAt) txt += " (برای مرحله " + toFa(stage + 2) + " نیاز به " + toFa(nextAt - dev) + " رشد بیشتر)";
-      if (catAvg(cat) < (CAT_STAGE_AT[stage] || 0)) txt += " · آمار باید میانگین " + toFa(CAT_STAGE_AT[stage]) + " باشد";
-    }
+    var txt = "🌱 رشد دائمی: " + toFa(dev);
+    if (stage >= CAT_STAGES.length - 1) txt += " — بالاترین ظاهر";
+    if (dev < 99999) txt += " · تا سطح " + toFa(level + 1) + " نیاز به " + toFa(nextLevelAt - dev) + " رشد بیشتر";
     devLbl.textContent = txt;
   }
   // فروشگاه
@@ -5291,16 +5490,14 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
     catMsg("سکه کافی نداری — بازی کن، کار تیک بزن یا مأموریت بگیر تا سکه بیاد 🪙");
     return false;
   }
-  var stageBefore = catStage(state.cat);
   if (cost) state.coins -= cost;
   if (def) {
     state.cat.actsDay = todayKey();
     if (!state.cat.acts) state.cat.acts = {};
     state.cat.acts[def.id] = (state.cat.acts[def.id] || 0) + 1;
-    state.cat.dev = Math.min(99999, (state.cat.dev || 0) + def.dev);
     if (def.id === "play") state.cat.playedToday = (state.cat.playedToday || 0) + 1;
   }
-  state.cat[stat] = Math.max(0, Math.min(100, state.cat[stat] + amount));
+  state.cat[stat] = Math.max(catStatFloor(state.cat), Math.min(100, state.cat[stat] + amount));
   state.cat.careToday = (state.cat.careToday || 0) + 1;
   state.cat.last = Date.now();
   saveState();
@@ -5310,8 +5507,6 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
   if (fx) catFx(fx, 3);
   haptic(15);
   addXp(2, "مراقبت از گربه");
-  var stageAfter = catStage(state.cat);
-  if (stageAfter > stageBefore) cloudFeedPost("گربه‌اش مرحله " + toFa(stageAfter + 1) + " را باز کرد 🐱✨");
   checkMissions();
   return true;
 }
@@ -5332,12 +5527,8 @@ function catDoAction(id) {
   var msg = CAT_ACTION_MSG[id] || ["", ""];
   var ok = catCare(def.stat, def.gain, msg[0], msg[1], def.cost, def.id);
   if (!ok) return;
-  if (id === "bath") state.cat.j = Math.max(0, state.cat.j - 3);
   if (id === "brush") state.cat.j = Math.min(100, state.cat.j + 2);
-  if (id === "play") {
-    state.cat.e = Math.max(0, state.cat.e - 6);
-    state.cat.h = Math.min(100, state.cat.h + 2);
-  }
+  if (id === "play") state.cat.h = Math.min(100, state.cat.h + 2);
   if (id === "pet") {
     state.cat.e = Math.min(100, state.cat.e + 1);
     var arena = $("catArena");
@@ -5436,7 +5627,7 @@ function ensureProfile() {
   if (!state.profile) { state.profile = { av: "😺", col: "#6366f1" }; saveState(); }
 }
 
-var TABS = ["home", "club", "mind", "cat", "profile"];
+var TABS = ["home", "club", "mind", "cat", "links", "profile"];
 
 function switchTab(tab) {
   if (TABS.indexOf(tab) === -1) tab = "home";
@@ -6935,7 +7126,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.6.2";
+var APP_VER = "3.7.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -7788,6 +7979,7 @@ function renderBackupInfo() {
   if ($("bkInfo")) $("bkInfo").textContent = txt;
   if ($("pfBackupInfo")) $("pfBackupInfo").textContent = txt;
   if ($("appVerLbl")) $("appVerLbl").textContent = toFa(APP_VER);
+  if ($("linksVerLbl")) $("linksVerLbl").textContent = toFa(APP_VER);
 }
 
 /* ==================# ⬆️ بازیابی حرفه‌ای #================== */
@@ -7958,7 +8150,8 @@ function mergeImport() {
       state.cat.e = Math.max(state.cat.e, inc.cat.e);
       state.cat.j = Math.max(state.cat.j, inc.cat.j);
       state.cat.c = Math.max(state.cat.c, inc.cat.c);
-      state.cat.dev = Math.max(state.cat.dev, inc.cat.dev);
+      if (typeof state.cat.dev !== "number" && typeof inc.cat.dev !== "number") state.cat.dev = null;
+      else state.cat.dev = Math.max(state.cat.dev || 0, inc.cat.dev || 0);
       if (!state.cat.name && inc.cat.name) state.cat.name = inc.cat.name;
       for (var ty = 0; ty < inc.cat.toys.length; ty++) if (state.cat.toys.indexOf(inc.cat.toys[ty]) === -1) state.cat.toys.push(inc.cat.toys[ty]);
     }
@@ -8265,7 +8458,7 @@ function sanitize(s) {
       careToday: (typeof s.cat.careToday === "number" && s.cat.careToday >= 0 && s.cat.careToday <= 30) ? Math.round(s.cat.careToday) : 0,
       playedToday: (typeof s.cat.playedToday === "number" && s.cat.playedToday >= 0 && s.cat.playedToday <= 30) ? Math.round(s.cat.playedToday) : 0,
       name: (typeof s.cat.name === "string" && s.cat.name.trim() && s.cat.name.length <= 20) ? s.cat.name.trim() : "",
-      dev: (typeof s.cat.dev === "number" && s.cat.dev >= 0 && s.cat.dev <= 99999) ? Math.round(s.cat.dev) : 0,
+      dev: (typeof s.cat.dev === "number" && isFinite(s.cat.dev) && s.cat.dev >= 0 && s.cat.dev <= 99999) ? Math.round(s.cat.dev) : null,
       acts: {},
       actsDay: (typeof s.cat.actsDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.actsDay)) ? s.cat.actsDay : todayKey()
     };
@@ -8380,7 +8573,7 @@ function sanitize(s) {
       }
     }
   }
-  clean.tab = (typeof s.tab === "string" && ["home", "club", "mind", "cat", "profile"].indexOf(s.tab) !== -1) ? s.tab : "home";
+  clean.tab = (typeof s.tab === "string" && ["home", "club", "mind", "cat", "links", "profile"].indexOf(s.tab) !== -1) ? s.tab : "home";
   // نسخه‌بندی اسکیما + منطقه‌زمانی + تاریخ آخرین پشتیبان + وضعیت پومودورو
   clean.v = 2;
   clean.tz = (typeof s.tz === "string" && /^[A-Za-z0-9_\/+.-]{2,48}$/.test(s.tz)) ? s.tz : null;
@@ -8817,6 +9010,25 @@ if (bootEncrypted) {
       (function (b) { b.addEventListener("click", function () { switchTab(b.dataset.tab); }); })(btns[i]);
     }
   }
+  if ($("copyAppLink")) $("copyAppLink").addEventListener("click", function () {
+    var url = "https://shzdoni.github.io/karhaye-roozane/";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        showToast("لینک وب‌اپ کپی شد 📋");
+      }).catch(function () {
+        showToast("کپی خودکار نشد؛ لینک بالای صفحه را انتخاب کن");
+      });
+    } else {
+      showToast("کپی خودکار در دسترس نیست؛ لینک بالای صفحه را انتخاب کن");
+    }
+  });
+  if ($("linksBackupBtn")) $("linksBackupBtn").addEventListener("click", function () {
+    switchTab("profile");
+    setTimeout(function () {
+      var card = $("pfBackupCard");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  });
   if ($("pfSave")) $("pfSave").addEventListener("click", function () {
     var v = ($("pfName").value || "").trim().slice(0, 30);
     state.myName = v || state.myName || "";
