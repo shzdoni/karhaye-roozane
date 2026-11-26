@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="کارهای روزانه">
 <title>کارهای روزانه من</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.7.1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.7.1">
 <style>
   :root {
     --bg: #f0f4f8;
@@ -26,6 +26,8 @@
     --border: #e5e7eb;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { touch-action: manipulation; }
+  button, a, input, textarea, select, label, [role="button"] { touch-action: manipulation; }
   body {
     font-family: "Segoe UI", Tahoma, "Iranian Sans", sans-serif;
     background: linear-gradient(160deg, #eef2ff 0%, #f0f4f8 40%, #fdf2f8 100%);
@@ -7126,7 +7128,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.7.0";
+var APP_VER = "3.7.2";
 var pendingImport = null;
 var importTries = 0;
 
