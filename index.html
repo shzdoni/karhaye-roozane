@@ -43,6 +43,21 @@
   header { text-align: center; margin-bottom: 12px; }
   header h1 { font-size: 1.4rem; color: var(--primary); }
   header .date { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .global-wallet {
+    position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 35;
+    display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 12px;
+    border: 1px solid rgba(251,191,36,.55); border-radius: 16px;
+    background: linear-gradient(135deg, #1e1b4b, #312e81 58%, #4338ca);
+    color: #fff; box-shadow: 0 8px 22px rgba(49,46,129,.22), inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter: blur(10px);
+  }
+  .global-wallet-copy { flex: 1; min-width: 0; line-height: 1.45; }
+  .global-wallet-copy b { display: block; font-size: .78rem; color: #e0e7ff; }
+  .global-wallet-copy small { display: block; font-size: .64rem; color: #c7d2fe; }
+  .global-wallet-value {
+    flex: none; direction: ltr; white-space: nowrap; font-size: 1.28rem; font-weight: bold;
+    color: #fde68a; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(251,191,36,.28);
+  }
 
   .card {
     background: var(--card);
@@ -498,8 +513,25 @@
   .xp-bar { flex: 1; height: 10px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
   .xp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #f97316); transition: width .4s; }
   .xp-lbl { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+  .gold-coin {
+    position: relative; display: inline-block; flex: none; width: 1.18em; height: 1.18em;
+    border-radius: 50%; vertical-align: -.18em; overflow: hidden;
+    border: 1px solid #b45309;
+    background: radial-gradient(circle at 32% 24%, #fffbe0 0 9%, #fde68a 24%, #f59e0b 58%, #b45309 100%);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.28), 0 2px 5px rgba(180,83,9,.28);
+  }
+  .gold-coin::before {
+    content: "✦"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #92400e; font-size: .64em; font-weight: bold; line-height: 1; text-shadow: 0 1px 0 #fef3c7;
+  }
+  .gold-coin::after {
+    content: ""; position: absolute; top: 9%; left: 16%; width: 34%; height: 13%;
+    border-radius: 50%; background: rgba(255,255,255,.86); transform: rotate(-24deg); filter: blur(.2px);
+  }
+  .gold-coin.coin-lg { width: 38px; height: 38px; }
+  .gold-coin.coin-xl { width: 46px; height: 46px; }
   .coin-chip {
-    display: inline-flex; align-items: center; gap: 4px;
+    display: inline-flex; align-items: center; gap: 5px;
     background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
     border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: bold;
   }
@@ -604,8 +636,8 @@
     box-shadow: 0 4px 14px rgba(245,158,11,.10);
   }
   .cat-wallet-icon {
-    width: 42px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center;
-    border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(180,83,9,.12); font-size: 1.45rem;
+    width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(180,83,9,.12);
   }
   .cat-wallet-copy { flex: 1; min-width: 0; }
   .cat-wallet-copy b { display: block; font-size: .82rem; color: #92400e; }
@@ -618,7 +650,13 @@
   .cat-level-pill { flex: none; background: var(--primary); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: .74rem; font-weight: bold; white-space: nowrap; }
   .cat-level-track { flex: 1; height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
   .cat-level-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899); transition: width .4s; }
-  .cat-level-pct { min-width: 34px; font-size: .68rem; color: var(--muted); text-align: left; direction: ltr; }
+  .cat-level-pct { min-width: 48px; font-size: .68rem; color: var(--muted); text-align: left; direction: ltr; }
+  .cat-daily-goal {
+    margin: 0 0 8px; padding: 7px 10px; border: 1px solid #c7d2fe; border-radius: 12px;
+    background: #eef2ff; color: #3730a3; font-size: .74rem; line-height: 1.8;
+  }
+  .cat-daily-goal.done { border-color: #86efac; background: #f0fdf4; color: #166534; }
+  .cat-actions-hint { margin-top: 10px; color: var(--muted); font-size: .7rem; line-height: 1.8; }
   .cat-levelup { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; background: rgba(238,242,255,.9); backdrop-filter: blur(2px); pointer-events: none; animation: catLevelPop .25s ease; }
   .cat-levelup-box { text-align: center; color: var(--primary); }
   .cat-levelup-box b { display: block; font-size: 2.2rem; line-height: 1.2; text-shadow: 0 2px 0 #fff; }
@@ -633,16 +671,27 @@
   .cat-stat .cs-lbl { width: 34px; font-size: .7rem; color: var(--muted); text-align: left; direction: ltr; }
   .cat-dev { margin-top: 10px; font-size: .76rem; color: var(--muted); background: #f8f7ff; border: 1px dashed var(--border); border-radius: 12px; padding: 7px 10px; line-height: 1.9; }
   .cat-dev b { color: var(--primary); }
-  .cat-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
+  .cat-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 7px; }
   .cat-act {
-    border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 9px 2px;
-    font-family: inherit; font-size: .74rem; cursor: pointer; transition: all .15s; line-height: 1.6;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 112px;
+    border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 8px 4px;
+    font-family: inherit; font-size: .76rem; cursor: pointer; transition: all .15s; line-height: 1.5;
   }
-  .cat-act .cai { font-size: 1.3rem; display: block; }
-  .cat-act .cac { display: block; font-size: .66rem; color: var(--muted); }
-  .cat-act.dim { opacity: .55; }
+  .cat-act.easy { border-color: #a7f3d0; background: linear-gradient(180deg,#fff,#f0fdf4); }
+  .cat-act.medium { border-color: #93c5fd; background: linear-gradient(180deg,#fff,#eff6ff); }
+  .cat-act.hard { border-color: #f9a8d4; background: linear-gradient(180deg,#fff,#fdf2f8); }
+  .cat-act .cai { font-size: 1.45rem; display: block; margin-bottom: 2px; }
+  .cat-act .can { font-weight: bold; color: var(--text); }
+  .cat-act .cad { margin: 3px 0 5px; }
+  .cat-act .difficulty { display: inline-block; border-radius: 999px; padding: 1px 7px; font-size: .58rem; font-weight: bold; }
+  .cat-act.easy .difficulty { color: #047857; background: #d1fae5; }
+  .cat-act.medium .difficulty { color: #1d4ed8; background: #dbeafe; }
+  .cat-act.hard .difficulty { color: #be185d; background: #fce7f3; }
+  .cat-act .cac { display: flex; align-items: center; justify-content: center; gap: 4px; color: #92400e; font-size: .7rem; font-weight: bold; }
+  .cat-act .cac small { color: var(--muted); font-size: .6rem; font-weight: normal; }
+  .cat-act.dim { opacity: .58; }
   .cat-act:active { transform: scale(.95); }
-  .cat-act:disabled { opacity: .45; cursor: default; }
+  .cat-act:disabled { opacity: .42; cursor: default; }
   .cat-shop { margin-top: 12px; }
   .cat-shop-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .toy-chip { border: 2px solid var(--border); background: #fff; border-radius: 12px; padding: 7px 12px; font-family: inherit; font-size: .78rem; cursor: pointer; }
@@ -731,6 +780,35 @@
   #impPin { width: 100%; border: 2px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; direction: ltr; letter-spacing: 4px; font-size: 1.05rem; font-family: inherit; box-sizing: border-box; outline: none; }
   #impPin:focus { border-color: var(--primary); }
   #impErr { color: var(--danger); font-size: .8rem; min-height: 1.1em; margin-top: 6px; }
+
+  .task-cap-note { margin-top: 8px; padding: 7px 10px; border: 1px solid #fcd34d; border-radius: 10px; background: #fffbeb; color: #92400e; font-size: .72rem; line-height: 1.7; }
+  .task-cap-note.full { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+  .reward-modal { max-width: 420px; padding: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; }
+  .reward-head { position: sticky; top: 0; z-index: 2; padding: 20px 18px 15px; text-align: center; color: #fff; background: linear-gradient(135deg,#4f46e5,#4338ca 58%,#7c3aed); }
+  .reward-head h3 { color: #fff !important; font-size: 1.08rem !important; margin: 5px 0 4px !important; }
+  .reward-head p { margin: 0; color: #e0e7ff; font-size: .78rem; line-height: 1.8; overflow-wrap: anywhere; }
+  .reward-close-x { position: absolute; top: 8px; left: 8px; width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.28); border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 1rem; cursor: pointer; }
+  .reward-badge { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: rgba(255,255,255,.18); font-size: 1.55rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+  .reward-body { padding: 15px; }
+  .reward-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .reward-stat { display: grid; justify-items: center; gap: 2px; padding: 12px 8px; border-radius: 14px; border: 1px solid var(--border); background: #f8fafc; }
+  .reward-stat.coins { border-color: #fcd34d; background: linear-gradient(180deg,#fff,#fffbeb); color: #92400e; }
+  .reward-stat.xp { border-color: #c7d2fe; background: linear-gradient(180deg,#fff,#eef2ff); color: #4338ca; }
+  .reward-stat .reward-icon { font-size: 1.5rem; line-height: 1.2; }
+  .reward-stat b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+  .reward-stat small { font-size: .68rem; color: var(--muted); }
+  .reward-note { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: #f0fdf4; color: #166534; font-size: .76rem; line-height: 1.9; }
+  .reward-note.limited { background: #fff7ed; color: #9a3412; }
+  .reward-cap { margin-top: 10px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 12px; }
+  .reward-cap-row { display: flex; justify-content: space-between; gap: 8px; font-size: .74rem; color: var(--muted); }
+  .reward-cap-row b { color: var(--text); white-space: nowrap; }
+  .reward-cap-track { height: 7px; margin: 7px 0 5px; overflow: hidden; border-radius: 999px; background: #e5e7eb; }
+  .reward-cap-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg,#f59e0b,#fbbf24); transition: width .3s; }
+  .reward-cap small { display: block; color: var(--muted); font-size: .64rem; line-height: 1.7; }
+  .reward-next { margin-top: 10px; color: #475569; font-size: .74rem; line-height: 1.9; }
+  .reward-next b { color: var(--primary); }
+  .reward-progress { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); color: var(--muted); font-size: .7rem; line-height: 1.8; }
+  #taskRewardOk { width: 100%; margin-top: 13px; border: 0; border-radius: 12px; padding: 11px; background: var(--primary); color: #fff; font-family: inherit; font-size: .86rem; font-weight: bold; cursor: pointer; }
   /* مودال رمز امن (جای window.prompt) */
   #pwdOk { background: var(--primary); color: #fff; }
   #pwdInput, #pwdInput2 { direction: ltr; text-align: left; }
@@ -764,6 +842,14 @@
   </form>
 </div>
 <div class="app">
+  <div class="global-wallet" aria-live="polite" aria-atomic="true">
+    <span class="gold-coin coin-xl" aria-hidden="true"></span>
+    <div class="global-wallet-copy">
+      <b>موجودی سکه‌های طلایی</b>
+      <small id="globalWalletHint">در همه صفحه‌ها همیشه در دسترس</small>
+    </div>
+    <b class="global-wallet-value" id="globalCoinsLbl">۰</b>
+  </div>
   <div id="bdayBanner" style="display:none"></div>
   <div id="remBanner" style="display:none"></div>
   <header>
@@ -804,6 +890,7 @@
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <span class="progress-label" id="progressPct">۰٪</span>
     </div>
+    <div class="task-cap-note" id="taskCapNote" aria-live="polite">سقف سکه تیک کارهای امروز: ۰ از ۳۰</div>
     <div class="celebrate" id="celebrate" style="display:none"></div>
 
     <div style="margin-top:10px">
@@ -823,12 +910,12 @@
 
   <div class="card">
     <h2 class="section-title">🎲 مأموریت‌های امروز <span id="missionDateLbl" style="font-size:.7rem;color:var(--muted)"></span></h2>
-    <p class="card-hint">هر روز ۳ مأموریت تازه — با انجامشون XP و سکه 🪙 بگیر</p>
+    <p class="card-hint">هر روز ۳ مأموریت تازه — با انجامشون XP و سکه‌های طلایی بگیر</p>
     <div class="xp-line">
       <span class="xp-lbl">⚡ سطح <b id="xpLvlLbl">۱</b></span>
       <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
       <span class="xp-lbl" id="xpLbl">۰ XP</span>
-      <span class="coin-chip">🪙 <span id="coinsLbl">۰</span></span>
+      <span class="coin-chip"><span class="gold-coin" aria-hidden="true"></span><span id="coinsLbl">۰</span></span>
     </div>
     <div id="missionList" style="margin-top:4px"></div>
   </div>
@@ -1066,7 +1153,7 @@
   <div class="card">
     <h2 class="section-title">🐱 <span id="catNameTxt">گربه من</span></h2>
     <div class="cat-wallet" aria-live="polite" aria-atomic="true">
-      <div class="cat-wallet-icon" aria-hidden="true">🪙</div>
+      <div class="cat-wallet-icon"><span class="gold-coin coin-lg" aria-hidden="true"></span></div>
       <div class="cat-wallet-copy">
         <b>موجودی سکه</b>
         <small>برای مراقبت و خرید اسباب‌بازی</small>
@@ -1076,12 +1163,14 @@
     <div id="catStageLbl" aria-live="polite" style="font-size:.78rem;color:var(--muted);margin-bottom:6px"></div>
     <div class="cat-level-row" aria-live="polite">
       <span class="cat-level-pill">سطح <b id="catLevelNum">۱</b></span>
-      <div class="cat-level-track" role="progressbar" aria-label="پیشرفت سطح گربه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cat-level-fill" id="catLevelFill" style="width:0%"></div></div>
+      <div class="cat-level-track" role="progressbar" aria-label="پیشرفت لول روزانه گربه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cat-level-fill" id="catLevelFill" style="width:0%"></div></div>
       <span class="cat-level-pct" id="catLevelPct">۰٪</span>
     </div>
+    <div class="cat-daily-goal" id="catDailyGoal">برای لول بعد، همه‌ی کارهای امروز را کامل کن.</div>
     <div class="cat-stage-wrap"><div id="catArena"></div><div id="catLevelFx"></div></div>
     <div id="catStats"></div>
     <div class="cat-dev" id="catDevLbl"></div>
+    <div class="cat-actions-hint" id="catActionsHint"></div>
     <div class="cat-actions" id="catActions"></div>
     <div class="cat-shop" id="catShop"></div>
     <div class="cat-msg" id="catMsg"></div>
@@ -1224,7 +1313,7 @@
       <div class="xp-bar"><div class="xp-fill" id="pfXpFill" style="width:0%"></div></div>
       <span class="xp-lbl" id="pfXpLbl">۰ XP</span>
     </div>
-    <div style="margin-top:8px"><span class="coin-chip">🪙 <span id="pfCoinLbl">۰</span></span></div>
+    <div style="margin-top:8px"><span class="coin-chip"><span class="gold-coin" aria-hidden="true"></span><span id="pfCoinLbl">۰</span></span></div>
     <div class="pf-stats" id="pfStats"></div>
   </div>
 
@@ -1323,6 +1412,40 @@
   </div>
 
 <div class="toast" id="toast"></div>
+
+<div id="taskRewardModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="taskRewardTitle">
+  <div class="modal-box reward-modal">
+    <div class="reward-head">
+      <button type="button" class="reward-close-x" id="taskRewardCloseX" aria-label="بستن پنجره پاداش">✕</button>
+      <div class="reward-badge" id="taskRewardBadge">✅</div>
+      <h3 id="taskRewardTitle">آفرین! انجامش دادی</h3>
+      <p id="taskRewardTask"></p>
+    </div>
+    <div class="reward-body">
+      <div class="reward-stats">
+        <div class="reward-stat coins">
+          <span class="reward-icon"><span class="gold-coin coin-lg" aria-hidden="true"></span></span>
+          <b id="taskRewardCoins">+۰</b>
+          <small>سکه طلایی</small>
+        </div>
+        <div class="reward-stat xp">
+          <span class="reward-icon">⚡</span>
+          <b id="taskRewardXp">+۰</b>
+          <small>تجربه</small>
+        </div>
+      </div>
+      <div class="reward-note" id="taskRewardNote"></div>
+      <div class="reward-cap">
+        <div class="reward-cap-row"><span>سقف سکه تیک کارهای امروز</span><b id="taskRewardCap">۰ از ۳۰</b></div>
+        <div class="reward-cap-track"><div class="reward-cap-fill" id="taskRewardCapFill"></div></div>
+        <small>هر کار در روز فقط یکبار سکه میدهد؛ ساخت کارهای بیشتر از این سقف بیشتر نمی‌کند.</small>
+      </div>
+      <div class="reward-next" id="taskRewardNext"></div>
+      <div class="reward-progress" id="taskRewardProgress"></div>
+      <button type="button" id="taskRewardOk">متوجه شدم</button>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -1769,11 +1892,77 @@ function toggleDone(id, el) {
     if (!state.tickAward || typeof state.tickAward !== "object") state.tickAward = {};
     var ta = state.tickAward[today];
     if (!ta) { ta = {}; state.tickAward[today] = ta; }
-    if (!ta[id]) {
+    var alreadyClaimed = ta[id] === true;
+    var beforeCatLevel = state.cat ? catLevel(state.cat) : 1;
+    var rewardInfo = null;
+    if (!alreadyClaimed) {
       ta[id] = true;
-      onTickRewards(el, id);
+      rewardInfo = onTickRewards(el, id);
     }
+    catAwardDailyLevel(today, false);
+    var task = null;
+    for (var ti = 0; ti < state.tasks.length; ti++) if (state.tasks[ti].id === id) task = state.tasks[ti];
+    showTaskRewardModal(task, { alreadyClaimed: alreadyClaimed, reward: rewardInfo, levelUp: !!state.cat && catLevel(state.cat) > beforeCatLevel });
   }
+}
+
+function showTaskRewardModal(task, info) {
+  info = info || {};
+  var reward = info.reward || {};
+  var coins = Math.max(0, Number(reward.coins) || 0);
+  var xp = Math.max(0, Number(reward.xp) || 0);
+  var budget = taskCoinBudget();
+  var daily = dayStats(todayKey());
+  var level = state.cat ? catLevel(state.cat) : 1;
+  $("taskRewardBadge").textContent = info.levelUp ? "⭐" : "✅";
+  $("taskRewardTitle").textContent = info.levelUp ? "عالی بود! گربه هم لول گرفت" : "آفرین! انجامش دادی";
+  $("taskRewardTask").textContent = task ? task.title : "کار امروز";
+  $("taskRewardCoins").textContent = "+" + toFa(coins);
+  $("taskRewardXp").textContent = "+" + toFa(xp);
+  var note = $("taskRewardNote");
+  var rewardLimited = !!(reward.tick && reward.tick.allowed < reward.tick.wanted) || !!(reward.full && reward.full.allowed < reward.full.wanted);
+  if (info.alreadyClaimed) {
+    note.textContent = "این کار امروز یکبار پاداش سکه و XP گرفته؛ تیک دوباره فقط وضعیت کار را درست می‌کند و پاداش تکراری نمی‌دهد.";
+    note.className = "reward-note limited";
+  } else if (rewardLimited) {
+    note.textContent = "فقط بخشی از سکه این کار داخل سقف روزانه جا شد؛ باقی سکه برای امروز محدود است و فردا دوباره فعال می‌شود.";
+    note.className = "reward-note limited";
+  } else if (!budget.remaining) {
+    note.textContent = "سقف روزانه سکه تیک کارها پر شده؛ XP و پیشرفت گربه ادامه دارند، اما سکه جدید از کارها فردا دوباره فعال می‌شود.";
+    note.className = "reward-note limited";
+  } else {
+    note.textContent = "کار ثبت شد و پاداش همین حالا به حسابت اضافه شد. با ادامه کارها، گربه هم قوی‌تر می‌شود.";
+    note.className = "reward-note";
+  }
+  $("taskRewardCap").textContent = toFa(budget.earned) + " از " + toFa(budget.cap);
+  $("taskRewardCapFill").style.width = Math.min(100, Math.round((budget.earned / budget.cap) * 100)) + "%";
+  var present = tasksPresentOn(todayKey());
+  var doneMap = state.history[todayKey()] || {};
+  var pending = 0;
+  for (var i = 0; i < present.length; i++) if (!doneMap[present[i].id]) pending++;
+  var next = $("taskRewardNext");
+  if (budget.remaining > 0) {
+    var nextCoins = Math.min(catScaledCoins(2), budget.remaining);
+    next.textContent = (pending ? "تیک بعدی یک کار: " : "کارهای امروز تمام شد؛ تیک فردا: ") + toFa(nextCoins) + " سکه طلایی و ۵ XP. مأموریت‌ها و بازی ذهن هم پاداش روزانه خودشان را دارند.";
+  } else {
+    next.textContent = "سکه کارها تا فردا تمام شد؛ برای سکه بیشتر مأموریت‌ها را بگیر، بازی ذهن حل کن یا کارهای فردا را تیک بزن.";
+  }
+  $("taskRewardProgress").textContent = "پیشرفت امروز: " + (daily.total ? toFa(daily.done) + " از " + toFa(daily.total) + " کار" : "بدون کار") + " · سطح گربه: " + toFa(level) + (state.cat && state.cat.levelDay === todayKey() ? " · لول امروز گرفته شده" : "");
+  var modal = $("taskRewardModal");
+  var rewardBox = modal.querySelector(".reward-modal");
+  if (getComputedStyle(modal).display === "none") modal.dataset.prevOverflow = document.body.style.overflow || "";
+  document.body.style.overflow = "hidden";
+  modal.style.display = "flex";
+  rewardBox.scrollTop = 0;
+  requestAnimationFrame(function () { rewardBox.scrollTop = 0; });
+  setTimeout(function () { try { $("taskRewardCloseX").focus({ preventScroll: true }); } catch (err) { try { $("taskRewardCloseX").focus(); } catch (ignored) {} } }, 60);
+}
+
+function closeTaskRewardModal() {
+  var modal = $("taskRewardModal");
+  if (!modal || getComputedStyle(modal).display === "none") return;
+  modal.style.display = "none";
+  document.body.style.overflow = modal.dataset.prevOverflow || "";
 }
 
 function removeTask(id) {
@@ -1970,6 +2159,7 @@ function renderAll() {
   renderLive();
   renderMissions();
   renderXpBits();
+  if (state.cat) catAwardDailyLevel(todayKey(), true);
 }
 
 // اولویت چیدمان در لیست امروز: روزانه (۰) → سررسیدِ امروز (۱) → دیرکرد (۲)؛ ستاره‌دارتر
@@ -4491,6 +4681,38 @@ function renderLive() {
 function lvlOf(xp) { return Math.max(1, Math.floor(Math.sqrt((xp || 0) / 30)) + 1); }
 function lvlFloorXp(l) { var l2 = l - 1; return l2 * l2 * 30; }
 
+var COIN_ICON = '<span class="gold-coin" aria-hidden="true"></span>';
+var TASK_COIN_DAILY_CAP = 30;
+function catCoinMultiplier() {
+  if (!state.cat) return 1;
+  return 1 + Math.max(0, catLevel(state.cat) - 1) * 0.015;
+}
+function catScaledCoins(n) {
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.round((Number(n) || 0) * catCoinMultiplier())));
+}
+function taskCoinBudget() {
+  var day = todayKey();
+  if (state.taskCoinDay !== day) {
+    state.taskCoinDay = day;
+    state.taskCoinsEarned = 0;
+    scheduleSave();
+  }
+  if (typeof state.taskCoinsEarned !== "number" || !isFinite(state.taskCoinsEarned) || state.taskCoinsEarned < 0) state.taskCoinsEarned = 0;
+  var cap = catScaledCoins(TASK_COIN_DAILY_CAP);
+  state.taskCoinsEarned = Math.min(cap, Math.round(state.taskCoinsEarned));
+  return { day: day, earned: state.taskCoinsEarned, cap: cap, remaining: Math.max(0, cap - state.taskCoinsEarned) };
+}
+function addTaskCoins(n, why) {
+  var budget = taskCoinBudget();
+  var wanted = catScaledCoins(n);
+  var allowed = Math.min(wanted, budget.remaining);
+  if (allowed > 0) {
+    state.taskCoinsEarned += allowed;
+    addCoins(allowed, why, true);
+  }
+  return { wanted: wanted, allowed: allowed, cap: budget.cap, earned: state.taskCoinsEarned, remaining: Math.max(0, budget.cap - state.taskCoinsEarned) };
+}
+
 function floatFx(txt, atEl, cls) {
   var f = document.createElement("div");
   f.className = "float-fx " + (cls || "");
@@ -4543,12 +4765,23 @@ function addXp(n, why) {
 // بررسی باز شدن نشان‌ها (منطق داخل renderBadges است)
 function checkBadges() { if (state && state.badges) renderBadges(); }
 
-function addCoins(n, why) {
+function addCoins(n, why, exact) {
   if (!n) return;
+  if (n > 0 && exact !== true) n = catScaledCoins(n);
   logTx("coins", n, why);
-  state.coins = Math.max(0, (state.coins || 0) + n);
+  state.coins = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, (state.coins || 0) + n));
   scheduleSave();
-  if (n > 0) floatFx("🪙 +" + toFa(n));
+  if (n > 0) {
+    var f = document.createElement("div");
+    f.className = "float-fx";
+    f.innerHTML = COIN_ICON + " +" + toFa(n);
+    var x = window.innerWidth / 2, y = 120;
+    var w = $("globalCoinsLbl");
+    if (w && w.getBoundingClientRect) { var r = w.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + 10; }
+    f.style.left = Math.max(10, x - 30) + "px"; f.style.top = y + "px";
+    document.body.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1500);
+  }
   renderXpBits();
   if (state.cat && $("catActions")) renderCat();
 }
@@ -4560,10 +4793,19 @@ function renderXpBits() {
   var f1 = $("xpFill"), f2 = $("pfXpFill");
   if (f1) { f1.style.width = pct + "%"; $("xpLbl").textContent = toFa(state.xp) + " XP"; $("xpLvlLbl").textContent = toFa(lvl); }
   if (f2) { f2.style.width = pct + "%"; $("pfXpLbl").textContent = toFa(state.xp) + " XP"; $("pfLvl").textContent = toFa(lvl); }
-  var c1 = $("coinsLbl"), c2 = $("pfCoinLbl"), c3 = $("catCoinsLbl");
+  var c0 = $("globalCoinsLbl"), c1 = $("coinsLbl"), c2 = $("pfCoinLbl"), c3 = $("catCoinsLbl");
+  if (c0) c0.textContent = toFa(state.coins || 0);
   if (c1) c1.textContent = toFa(state.coins || 0);
   if (c2) c2.textContent = toFa(state.coins || 0);
   if (c3) c3.textContent = toFa(state.coins || 0);
+  var budget = taskCoinBudget();
+  var capText = "سقف سکه تیک کارهای امروز: " + toFa(budget.earned) + " از " + toFa(budget.cap);
+  var walletHint = $("globalWalletHint"), capNote = $("taskCapNote");
+  if (walletHint) walletHint.textContent = capText;
+  if (capNote) {
+    capNote.textContent = capText + (budget.remaining ? "" : " · سقف پر شد؛ سکه جدید فردا");
+    capNote.className = "task-cap-note" + (budget.remaining ? "" : " full");
+  }
 }
 
 function badgeBlast(newly) {
@@ -4588,12 +4830,13 @@ function badgeBlast(newly) {
 var SPORT_RE = /ورزش|پیاده|دوی|تمرین|ژیم|باشگاه|بدن|کشتی|شنا|دوچرخه|یوگا/;
 
 function onTickRewards(el, taskId) {
+  var beforeCoins = state.coins || 0, beforeXp = state.xp || 0;
   var task = null;
   for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === taskId) task = state.tasks[i];
   var isSport = task && SPORT_RE.test(task.title);
   if (isSport) { state.counters.sport = (state.counters.sport || 0) + 1; }
   addXp(5, "تیک کار");
-  addCoins(2, "تیک کار");
+  var tickReward = addTaskCoins(2, "تیک کار");
   if (isSport && state.cat) { state.cat.e = Math.min(100, state.cat.e + 8); state.cat.j = Math.min(100, state.cat.j + 4); catMsg("ورزش کردی! انرژی گربه‌ات هم بالا رفت 💪"); }
   // پاداش روز کامل: همه‌ی کارهای حاضر در امروز + فقط یک‌بار در هر روز
   var dayKeyNow = todayKey();
@@ -4603,15 +4846,18 @@ function onTickRewards(el, taskId) {
   for (var t = 0; t < presentToday.length; t++) {
     if (!doneTodayMap[presentToday[t].id]) { all = false; break; }
   }
+  var fullReward = null;
   if (all && state.fullDayAwarded !== dayKeyNow) {
     state.fullDayAwarded = dayKeyNow;
-    addCoins(10, "همه‌ی کارهای امروز کامل");
+    fullReward = addTaskCoins(10, "همه‌ی کارهای امروز کامل");
     addXp(10, "همه‌ی کارهای امروز کامل");
     if (state.cat) { state.cat.h = Math.min(100, state.cat.h + 10); state.cat.j = Math.min(100, state.cat.j + 10); }
-    showToast("🌟 همه‌ی کارهای امروز انجام شد! سکه‌ی اضافه + گربه‌ات ذوق کرد");
+    catAwardDailyLevel(dayKeyNow, false);
+    showToast("🌟 همه‌ی کارهای امروز انجام شد! یک سطح برای گربه" + (fullReward.allowed ? " و " + toFa(fullReward.allowed) + " سکه" : "؛ سقف سکه امروز پر است"));
     cloudFeedPost("همه‌ی کارهای امروزش را انجام داد 🌟✅");
   }
   checkMissions();
+  return { xp: Math.max(0, (state.xp || 0) - beforeXp), coins: Math.max(0, (state.coins || 0) - beforeCoins), tick: tickReward, full: fullReward };
 }
 
 function onTrackerChange(id, old, val, def) {
@@ -4697,7 +4943,8 @@ function renderMissions() {
     row.className = "mis-row" + (done ? " done" : "");
     var ico = document.createElement("span"); ico.className = "mis-ico"; ico.textContent = def.icon;
     var txt = document.createElement("span"); txt.className = "mis-txt"; txt.textContent = def.txt;
-    var rew = document.createElement("span"); rew.className = "mis-rew"; rew.textContent = "+" + toFa(def.xp) + "XP 🪙" + toFa(def.coins);
+    var rew = document.createElement("span"); rew.className = "mis-rew";
+    rew.innerHTML = "+" + toFa(def.xp) + "XP " + COIN_ICON + toFa(catScaledCoins(def.coins));
     row.appendChild(ico); row.appendChild(txt); row.appendChild(rew);
     if (claimed) {
       var ok = document.createElement("span"); ok.className = "mis-rew"; ok.textContent = "✔ گرفتی";
@@ -5142,16 +5389,19 @@ var CAT_STAGE_AT = [20, 30, 40, 50, 59, 68, 76, 84, 92];
 var CAT_DEV_AT = [0, 50, 130, 250, 410, 620, 880, 1190, 1550, 1960];
 var CAT_LEVEL_STEP = 500;
 
-// هر مراقبت سکه می‌خواهد؛ روزی هم سقف دارد تا گربه یک‌شبه بزرگ نشود
+// هزینه‌ها در سطح ۱ کم‌اند و با سختی کار و سطح گربه آرام افزایش می‌یابند.
 var CAT_ACTIONS = [
-  { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, cost: 6, cap: 3 },
-  { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, cost: 2, cap: 5 },
-  { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, cost: 8, cap: 1 },
-  { id: "brush", ico: "🪮", name: "شانه", stat: "c", gain: 4, cost: 3, cap: 3 },
-  { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, cost: 5, cap: 3 },
-  { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, cost: 1, cap: 5 }
+  { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, baseCost: 3, difficulty: "متوسط", tier: "medium", cap: 3 },
+  { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, baseCost: 1, difficulty: "آسان", tier: "easy", cap: 5 },
+  { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, baseCost: 6, difficulty: "سخت", tier: "hard", cap: 1 },
+  { id: "brush", ico: "🪮", name: "شانه", stat: "c", gain: 4, baseCost: 2, difficulty: "متوسط", tier: "medium", cap: 3 },
+  { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, baseCost: 4, difficulty: "سخت", tier: "hard", cap: 3 },
+  { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, baseCost: 1, difficulty: "آسان", tier: "easy", cap: 5 }
 ];
 function catActionDef(id) { for (var i = 0; i < CAT_ACTIONS.length; i++) if (CAT_ACTIONS[i].id === id) return CAT_ACTIONS[i]; return null; }
+function catCostMultiplier() { return 1 + Math.max(0, catLevel(state.cat) - 1) * 0.012; }
+function catActionCost(act) { return Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.ceil((act.baseCost || 1) * catCostMultiplier()))); }
+function catItemCost(base) { return Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.ceil((Number(base) || 1) * catCostMultiplier()))); }
 
 function catAvg(cat) { return (cat.h + cat.e + cat.j + cat.c) / 4; }
 function catStatStage(cat) {
@@ -5165,7 +5415,10 @@ function catLevelStart(level) {
   return CAT_DEV_AT[CAT_DEV_AT.length - 1] + (level - CAT_DEV_AT.length) * CAT_LEVEL_STEP;
 }
 function catLevel(cat) {
-  var d = Math.max(0, Number(cat.dev) || 0);
+  if (cat && typeof cat.level === "number" && isFinite(cat.level) && cat.level >= 1) {
+    return Math.min(Number.MAX_SAFE_INTEGER, Math.round(cat.level));
+  }
+  var d = Math.max(0, Number(cat && cat.dev) || 0);
   var level = 1;
   for (var i = 1; i < CAT_DEV_AT.length; i++) if (d >= CAT_DEV_AT[i]) level = i + 1;
   if (d >= CAT_DEV_AT[CAT_DEV_AT.length - 1]) {
@@ -5175,7 +5428,7 @@ function catLevel(cat) {
 }
 function catDevStage(cat) { return Math.min(CAT_STAGES.length - 1, catLevel(cat) - 1); }
 function catStage(cat) { return catDevStage(cat); }
-function catStatFloor(cat) { return Math.min(60, 5 + (catLevel(cat) - 1) * 5); }
+function catStatFloor(cat) { return Math.min(100, 5 + Math.floor((catLevel(cat) - 1) * 1.5)); }
 function catGrowthFromXp(n) { return Math.max(1, Math.round(Math.abs(Number(n) || 0) * 0.8)); }
 function catRaiseToFloor(cat) {
   var floor = catStatFloor(cat);
@@ -5201,16 +5454,21 @@ function catActsReset(cat) {
 
 function ensureCat() {
   if (!state.cat) {
-    state.cat = { born: Date.now(), h: 18, e: 15, j: 12, c: 10, toys: [], last: Date.now(), careToday: 0, playedToday: 0, day: todayKey(), name: "", dev: 0, acts: {}, actsDay: todayKey() };
+    state.cat = { born: Date.now(), h: 18, e: 15, j: 12, c: 10, toys: [], last: Date.now(), careToday: 0, playedToday: 0, day: todayKey(), name: "", dev: 0, level: 1, levelDay: null, acts: {}, actsDay: todayKey() };
     saveState();
   }
-  // مهاجرت: گربه‌های قدیمی رشد قبلی‌شان را از دست نمی‌دهند
+  // مهاجرت: سطح قبیمی که از رشد XP ساخته شده حفظ می‌شود.
   if (typeof state.cat.dev !== "number" || !isFinite(state.cat.dev) || state.cat.dev < 0) {
     var ss = catStatStage(state.cat);
     state.cat.dev = CAT_DEV_AT[Math.min(ss, CAT_DEV_AT.length - 1)] || 0;
     saveState();
   }
-  state.cat.dev = Math.min(99999, Math.round(state.cat.dev));
+  if (typeof state.cat.level !== "number" || !isFinite(state.cat.level) || state.cat.level < 1) {
+    state.cat.level = catLevel(state.cat);
+    saveState();
+  }
+  state.cat.level = Math.min(Number.MAX_SAFE_INTEGER, Math.round(state.cat.level));
+  state.cat.dev = Math.min(Number.MAX_SAFE_INTEGER, Math.round(state.cat.dev));
   if (catRaiseToFloor(state.cat)) saveState();
   // افت تدریجی — هرگز نمی‌میرد و از کف سطحش هم پایین‌تر نمی‌رود
   var now = Date.now();
@@ -5240,11 +5498,15 @@ function ensureCat() {
   catActsReset(state.cat);
 }
 
-function catLevelUp(before, after) {
-  showToast("🐱 گربه به سطح " + toFa(after) + " رسید!");
-  haptic([30, 60, 30]);
-  cloudFeedPost("گربه‌اش به سطح " + toFa(after) + " رسید 🐱✨");
+function catLevelUp(before, after, quiet) {
+  if (!quiet) {
+    showToast("🐱 گربه به سطح " + toFa(after) + " رسید!");
+    haptic([30, 60, 30]);
+    cloudFeedPost("گربه‌اش به سطح " + toFa(after) + " رسید 🐱✨");
+  }
   renderCat();
+  renderXpBits();
+  if (quiet) return;
   catFx("⭐", 6);
   var host = $("catLevelFx");
   if (!host) return;
@@ -5256,7 +5518,7 @@ function catLevelUp(before, after) {
   var level = document.createElement("b");
   level.textContent = "سطح " + toFa(after);
   var text = document.createElement("span");
-  text.textContent = after > before + 1 ? "چند سطح پیشرفت!" : "قوی‌تر شد!";
+  text.textContent = "همه‌ی کارهای امروز کامل شد؛ قوی‌تر شد!";
   box.appendChild(level);
   box.appendChild(text);
   overlay.appendChild(box);
@@ -5266,12 +5528,23 @@ function catLevelUp(before, after) {
 
 function catGrow(n) {
   ensureCat();
-  var before = catLevel(state.cat);
-  state.cat.dev = Math.min(99999, state.cat.dev + catGrowthFromXp(n));
-  var after = catLevel(state.cat);
+  state.cat.dev = Math.min(Number.MAX_SAFE_INTEGER, state.cat.dev + catGrowthFromXp(n));
   catRaiseToFloor(state.cat);
-  if (after > before) catLevelUp(before, after);
-  else renderCat();
+  renderCat();
+}
+
+function catAwardDailyLevel(day, quiet) {
+  ensureCat();
+  day = day || todayKey();
+  var progress = dayStats(day);
+  if (!progress.total || progress.pct !== 100 || state.cat.levelDay === day) return false;
+  var before = catLevel(state.cat);
+  state.cat.level = Math.min(Number.MAX_SAFE_INTEGER, before + 1);
+  state.cat.levelDay = day;
+  catRaiseToFloor(state.cat);
+  saveState();
+  catLevelUp(before, state.cat.level, quiet === true);
+  return true;
 }
 
 function catMsg(t) { var m = $("catMsg"); if (m) m.textContent = t; }
@@ -5366,17 +5639,25 @@ function renderCat() {
   var cat = state.cat;
   var stage = catStage(cat);
   var level = catLevel(cat);
-  var levelStart = catLevelStart(level);
-  var nextLevelAt = catLevelStart(level + 1);
-  var levelPct = Math.max(0, Math.min(100, Math.round((cat.dev - levelStart) / (nextLevelAt - levelStart) * 100)));
+  var daily = dayStats(todayKey());
+  var levelPct = daily.pct || 0;
   $("catNameTxt").textContent = cat.name ? cat.name : "گربه من";
   $("catStageLbl").textContent = "مرحله " + toFa(stage + 1) + " از " + toFa(CAT_STAGES.length) + ": " + CAT_STAGES[stage].name + " — " + CAT_STAGES[stage].hint;
   $("catLevelNum").textContent = toFa(level);
   $("catLevelFill").style.width = levelPct + "%";
-  $("catLevelPct").textContent = toFa(levelPct) + "٪";
+  $("catLevelPct").textContent = daily.total ? toFa(daily.done) + "/" + toFa(daily.total) : "—";
   var levelTrack = $("catLevelFill").parentNode;
   levelTrack.setAttribute("aria-valuenow", String(levelPct));
-  levelTrack.setAttribute("aria-valuetext", "سطح " + toFa(level) + "، " + toFa(levelPct) + " درصد");
+  levelTrack.setAttribute("aria-valuetext", "امروز " + toFa(daily.done) + " از " + toFa(daily.total) + " کار");
+  var goal = $("catDailyGoal");
+  if (goal) {
+    goal.className = "cat-daily-goal" + (cat.levelDay === todayKey() ? " done" : "");
+    if (cat.levelDay === todayKey()) goal.textContent = "✅ لول امروز گرفته شده؛ هر روز حداکثر یک لول. فردا دوباره!";
+    else if (!daily.total) goal.textContent = "برای لول بعد، حداقل یک کار برای امروز اضافه کن و همه را کامل کن.";
+    else goal.textContent = "برای لول بعد، همه‌ی کارهای امروز را کامل کن: " + toFa(daily.done) + " از " + toFa(daily.total);
+  }
+  var hint = $("catActionsHint");
+  if (hint) hint.textContent = "سطح " + toFa(level) + " · هزینه مراقبت +" + toFa(Math.round((catCostMultiplier() - 1) * 100)) + "٪ · پاداش سکه ×" + toFa(Math.round(catCoinMultiplier() * 100) / 100);
   var arena = $("catArena");
   arena.textContent = "";
   var wrap = document.createElement("div");
@@ -5429,22 +5710,22 @@ function renderCat() {
     var act = CAT_ACTIONS[a];
     var used = catActCount(cat, act.id);
     var left = act.cap - used;
+    var cost = catActionCost(act);
     var b = document.createElement("button");
-    b.type = "button"; b.className = "cat-act";
-    if (left <= 0 || (state.coins || 0) < act.cost) b.className += " dim";
+    b.type = "button"; b.className = "cat-act " + act.tier;
+    if (left <= 0 || (state.coins || 0) < cost) b.className += " dim";
     if (left <= 0) b.disabled = true;
-    b.innerHTML = '<span class="cai">' + act.ico + "</span>" + act.name +
-      '<span class="cac">' + toFa(act.cost) + "🪙 · " + (left > 0 ? toFa(left) + " بار" : "تمام") + "</span>";
+    b.innerHTML = '<span class="cai">' + act.ico + '</span><span class="can">' + act.name + '</span>' +
+      '<span class="cad"><span class="difficulty">' + act.difficulty + '</span></span>' +
+      '<span class="cac">' + COIN_ICON + '<b>' + toFa(cost) + '</b><small> · ' + (left > 0 ? toFa(left) + " بار" : "تمام") + '</small></span>';
     (function (def) { b.addEventListener("click", function () { catDoAction(def.id); }); })(act);
     acts.appendChild(b);
   }
   // پیشرفت رشد
   var devLbl = $("catDevLbl");
   if (devLbl) {
-    var dev = cat.dev || 0;
-    var txt = "🌱 رشد دائمی: " + toFa(dev);
-    if (stage >= CAT_STAGES.length - 1) txt += " — بالاترین ظاهر";
-    if (dev < 99999) txt += " · تا سطح " + toFa(level + 1) + " نیاز به " + toFa(nextLevelAt - dev) + " رشد بیشتر";
+    var txt = "🌱 رشد تجربه‌ای: " + toFa(cat.dev || 0) + " · سطح گربه بدون سقف و فقط با کامل‌کردن کارهای روز";
+    if (stage >= CAT_STAGES.length - 1) txt += " · بالاترین ظاهر";
     devLbl.textContent = txt;
   }
   // فروشگاه
@@ -5458,16 +5739,17 @@ function renderCat() {
   for (var t2 = 0; t2 < TOYS.length; t2++) {
     var toy = TOYS[t2];
     var own = cat.toys.indexOf(toy.id) !== -1;
+    var price = catItemCost(toy.price);
     var chip = document.createElement("button");
     chip.type = "button"; chip.className = "toy-chip" + (own ? " own" : "");
-    chip.textContent = toy.icon + " " + toy.name + (own ? " ✔" : " — " + toFa(toy.price) + "🪙");
+    chip.innerHTML = toy.icon + " " + toy.name + (own ? " ✔" : " — " + COIN_ICON + toFa(price));
     if (!own) {
       (function (ty) {
         chip.addEventListener("click", function () {
-          // کلیک دوباره روی همان دکمه نباید سکه را دوباره کم کند
           if (state.cat.toys.indexOf(ty.id) !== -1) return;
-          if ((state.coins || 0) < ty.price) { catMsg("سکه کمه! کارها و مأموریت‌ها رو انجام بده 🪙"); return; }
-          state.coins -= ty.price;
+          var currentPrice = catItemCost(ty.price);
+          if ((state.coins || 0) < currentPrice) { catMsg("سکه کمه! کارها و مأموریت‌ها رو انجام بده"); return; }
+          state.coins -= currentPrice;
           state.cat.toys.push(ty.id);
           state.cat.j = Math.min(100, state.cat.j + 8);
           saveState();
@@ -5511,10 +5793,10 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
       catMsg("سقف امروزِ «" + def.name + "» پر شد؛ فردا ادامه بده ⏳");
       return false;
     }
-    cost = def.cost;
+    cost = catActionCost(def);
   }
   if (cost && (state.coins || 0) < cost) {
-    catMsg("سکه کافی نداری — بازی کن، کار تیک بزن یا مأموریت بگیر تا سکه بیاد 🪙");
+    catMsg("سکه کافی نداری — بازی کن، کار تیک بزن یا مأموریت بگیر تا سکه بیاد");
     return false;
   }
   if (cost) state.coins -= cost;
@@ -5552,7 +5834,7 @@ function catDoAction(id) {
   var def = catActionDef(id);
   if (!def) return;
   var msg = CAT_ACTION_MSG[id] || ["", ""];
-  var ok = catCare(def.stat, def.gain, msg[0], msg[1], def.cost, def.id);
+  var ok = catCare(def.stat, def.gain, msg[0], msg[1], catActionCost(def), def.id);
   if (!ok) return;
   if (id === "brush") state.cat.j = Math.min(100, state.cat.j + 2);
   if (id === "play") state.cat.h = Math.min(100, state.cat.h + 2);
@@ -5636,7 +5918,7 @@ function renderProfile() {
     [toFa(bestStreak), "بهترین زنجیره"],
     [toFa(lvlOf(state.xp || 0)), "سطح"],
     [toFa(state.xp || 0), "XP"],
-    [toFa(state.coins || 0), "🪙 سکه"],
+    [toFa(state.coins || 0), "سکه طلایی"],
     [toFa(Object.keys(state.badges).length), "نشان"]
   ];
   for (var s = 0; s < stats.length; s++) {
@@ -7153,7 +7435,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.7.3";
+var APP_VER = "3.8.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -8103,7 +8385,7 @@ function renderImportPreview() {
   body.appendChild(impLine("⏰ یادآورها", toFa(inc.reminders.length)));
   body.appendChild(impLine("💌 نامه‌ها", toFa(inc.letters.length)));
   body.appendChild(impLine("🏅 نشان‌ها", toFa(countKeys(inc.badges))));
-  body.appendChild(impLine("⚡ XP / 🪙 سکه", toFa(inc.xp || 0) + " / " + toFa(inc.coins || 0)));
+  body.appendChild(impLine("⚡ XP / سکه طلایی", toFa(inc.xp || 0) + " / " + toFa(inc.coins || 0)));
   body.appendChild(impLine("🐱 گربه", inc.cat ? (inc.cat.name || "بدون نام") : "ندارد"));
   var note = document.createElement("p");
   note.className = "imp-note";
@@ -8137,6 +8419,8 @@ function mergeImport() {
     state.tasks.push(t); seenId[t.id] = 1; seenKey[taskKeyOf(t)] = 1; addedTasks++;
   }
   unionDays(state.history, inc.history);
+  unionDays(state.tickAward, inc.tickAward);
+  if (inc.fullDayAwarded && (!state.fullDayAwarded || inc.fullDayAwarded > state.fullDayAwarded)) state.fullDayAwarded = inc.fullDayAwarded;
   for (var dk in inc.notes) if (!state.notes[dk]) state.notes[dk] = inc.notes[dk];
   for (var mk in inc.moods) if (!state.moods[mk]) state.moods[mk] = inc.moods[mk];
   for (var gk in inc.gratitude) if (!state.gratitude[gk]) state.gratitude[gk] = inc.gratitude[gk];
@@ -8164,6 +8448,12 @@ function mergeImport() {
   }
   if (typeof inc.xp === "number" && inc.xp > (state.xp || 0)) state.xp = inc.xp;
   if (typeof inc.coins === "number" && inc.coins > (state.coins || 0)) state.coins = inc.coins;
+  if (inc.taskCoinDay && (!state.taskCoinDay || inc.taskCoinDay > state.taskCoinDay)) {
+    state.taskCoinDay = inc.taskCoinDay;
+    state.taskCoinsEarned = inc.taskCoinsEarned || 0;
+  } else if (inc.taskCoinDay && inc.taskCoinDay === state.taskCoinDay) {
+    state.taskCoinsEarned = Math.max(state.taskCoinsEarned || 0, inc.taskCoinsEarned || 0);
+  }
   if (inc.counters && inc.counters.sport > (state.counters.sport || 0)) state.counters.sport = inc.counters.sport;
   if (inc.games) {
     for (var gr in inc.games.rec) state.games.rec[gr] = Math.max(state.games.rec[gr] || 0, inc.games.rec[gr] || 0);
@@ -8179,6 +8469,8 @@ function mergeImport() {
       state.cat.c = Math.max(state.cat.c, inc.cat.c);
       if (typeof state.cat.dev !== "number" && typeof inc.cat.dev !== "number") state.cat.dev = null;
       else state.cat.dev = Math.max(state.cat.dev || 0, inc.cat.dev || 0);
+      if (typeof inc.cat.level === "number" && inc.cat.level > (state.cat.level || 0)) state.cat.level = inc.cat.level;
+      if (typeof inc.cat.levelDay === "string" && inc.cat.levelDay > (state.cat.levelDay || "")) state.cat.levelDay = inc.cat.levelDay;
       if (!state.cat.name && inc.cat.name) state.cat.name = inc.cat.name;
       for (var ty = 0; ty < inc.cat.toys.length; ty++) if (state.cat.toys.indexOf(inc.cat.toys[ty]) === -1) state.cat.toys.push(inc.cat.toys[ty]);
     }
@@ -8453,7 +8745,7 @@ function sanitize(s) {
   if (typeof s.myName === "string" && s.myName.trim() && s.myName.length <= 30) clean.myName = s.myName.trim();
   // ⚡ ارتقا: XP/سکه، شمارنده‌ها، بازی‌ها، گربه، مأموریت‌ها، پروفایل
   clean.xp = (typeof s.xp === "number" && s.xp >= 0 && s.xp <= 9999999) ? Math.round(s.xp) : 0;
-  clean.coins = (typeof s.coins === "number" && s.coins >= 0 && s.coins <= 999999) ? Math.round(s.coins) : 0;
+  clean.coins = (typeof s.coins === "number" && isFinite(s.coins) && s.coins >= 0 && s.coins <= Number.MAX_SAFE_INTEGER) ? Math.round(s.coins) : 0;
   clean.counters = { sport: (s.counters && typeof s.counters.sport === "number" && s.counters.sport >= 0 && s.counters.sport <= 99999) ? Math.round(s.counters.sport) : 0 };
   clean.games = { rec: {}, wins: {}, earned: {} };
   if (s.games && typeof s.games === "object") {
@@ -8485,7 +8777,9 @@ function sanitize(s) {
       careToday: (typeof s.cat.careToday === "number" && s.cat.careToday >= 0 && s.cat.careToday <= 30) ? Math.round(s.cat.careToday) : 0,
       playedToday: (typeof s.cat.playedToday === "number" && s.cat.playedToday >= 0 && s.cat.playedToday <= 30) ? Math.round(s.cat.playedToday) : 0,
       name: (typeof s.cat.name === "string" && s.cat.name.trim() && s.cat.name.length <= 20) ? s.cat.name.trim() : "",
-      dev: (typeof s.cat.dev === "number" && isFinite(s.cat.dev) && s.cat.dev >= 0 && s.cat.dev <= 99999) ? Math.round(s.cat.dev) : null,
+      dev: (typeof s.cat.dev === "number" && isFinite(s.cat.dev) && s.cat.dev >= 0 && s.cat.dev <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.dev) : null,
+      level: (typeof s.cat.level === "number" && isFinite(s.cat.level) && s.cat.level >= 1 && s.cat.level <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.level) : null,
+      levelDay: (typeof s.cat.levelDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.levelDay)) ? s.cat.levelDay : null,
       acts: {},
       actsDay: (typeof s.cat.actsDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.actsDay)) ? s.cat.actsDay : todayKey()
     };
@@ -8540,6 +8834,8 @@ function sanitize(s) {
     online: !!(s.privacy && typeof s.privacy === "object" && s.privacy.online === true)
   };
   clean.fullDayAwarded = (typeof s.fullDayAwarded === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.fullDayAwarded)) ? s.fullDayAwarded : null;
+  clean.taskCoinDay = (typeof s.taskCoinDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.taskCoinDay)) ? s.taskCoinDay : null;
+  clean.taskCoinsEarned = (typeof s.taskCoinsEarned === "number" && isFinite(s.taskCoinsEarned) && s.taskCoinsEarned >= 0 && s.taskCoinsEarned <= Number.MAX_SAFE_INTEGER) ? Math.round(s.taskCoinsEarned) : 0;
   clean.moodAwarded = (typeof s.moodAwarded === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.moodAwarded)) ? s.moodAwarded : null;
   // ردپای پاداش‌ها برای جلوگیری از تکرار: هر کار/شمارنده در هر روز فقط یک‌بار
   clean.tickAward = {};
@@ -8730,6 +9026,7 @@ function finishUnlock() {
   refreshLockButtons();
   lockFailCount = 0;
   ensureCat();
+  catAwardDailyLevel(todayKey(), true);
   ensureProfile();
   ensureMissions();
   if (!state.tz) state.tz = browserTz();
@@ -8990,6 +9287,14 @@ $("impPin").addEventListener("keydown", function (e) {
 $("impModal").addEventListener("click", function (e) {
   if (e.target === $("impModal")) closeImportModal();
 });
+$("taskRewardOk").addEventListener("click", closeTaskRewardModal);
+$("taskRewardCloseX").addEventListener("click", closeTaskRewardModal);
+$("taskRewardModal").addEventListener("click", function (e) {
+  if (e.target === $("taskRewardModal")) closeTaskRewardModal();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeTaskRewardModal();
+});
 $("importFile").addEventListener("change", function (e) {
   if (e.target.files && e.target.files[0]) {
     importData(e.target.files[0]);
@@ -9126,6 +9431,7 @@ if (bootEncrypted) {
   if (bootEncrypted) return; // بعد از بازکردن قفل، applyLockUI تب‌ها را برمی‌گرداند
   if (!state.tz) state.tz = browserTz();
   ensureCat();
+  catAwardDailyLevel(todayKey(), true);
   ensureProfile();
   ensureMissions();
   restorePomo();
