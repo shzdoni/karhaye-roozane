@@ -598,6 +598,22 @@
   .cat-zzz { position: absolute; top: 8px; left: 8px; font-size: 1.05rem; background: rgba(255,255,255,.72); border-radius: 10px; padding: 1px 7px; }
   .cat-toys { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 4px; }
   .cat-toys span { font-size: 1.05rem; background: rgba(255,255,255,.75); border-radius: 10px; padding: 1px 6px; }
+  .cat-wallet {
+    display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; padding: 10px 12px;
+    border: 1px solid #fcd34d; border-radius: 16px; background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    box-shadow: 0 4px 14px rgba(245,158,11,.10);
+  }
+  .cat-wallet-icon {
+    width: 42px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(180,83,9,.12); font-size: 1.45rem;
+  }
+  .cat-wallet-copy { flex: 1; min-width: 0; }
+  .cat-wallet-copy b { display: block; font-size: .82rem; color: #92400e; }
+  .cat-wallet-copy small { display: block; margin-top: 2px; font-size: .66rem; color: #a16207; }
+  .cat-wallet-value {
+    flex: none; direction: ltr; white-space: nowrap; font-size: 1.35rem; font-weight: bold;
+    color: #92400e; font-variant-numeric: tabular-nums;
+  }
   .cat-level-row { display: flex; align-items: center; gap: 8px; margin: 0 0 7px; }
   .cat-level-pill { flex: none; background: var(--primary); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: .74rem; font-weight: bold; white-space: nowrap; }
   .cat-level-track { flex: 1; height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
@@ -1049,6 +1065,14 @@
   <div class="tabsec" id="tabCat" style="display:none">
   <div class="card">
     <h2 class="section-title">🐱 <span id="catNameTxt">گربه من</span></h2>
+    <div class="cat-wallet" aria-live="polite" aria-atomic="true">
+      <div class="cat-wallet-icon" aria-hidden="true">🪙</div>
+      <div class="cat-wallet-copy">
+        <b>موجودی سکه</b>
+        <small>برای مراقبت و خرید اسباب‌بازی</small>
+      </div>
+      <b class="cat-wallet-value" id="catCoinsLbl">۰</b>
+    </div>
     <div id="catStageLbl" aria-live="polite" style="font-size:.78rem;color:var(--muted);margin-bottom:6px"></div>
     <div class="cat-level-row" aria-live="polite">
       <span class="cat-level-pill">سطح <b id="catLevelNum">۱</b></span>
@@ -4536,9 +4560,10 @@ function renderXpBits() {
   var f1 = $("xpFill"), f2 = $("pfXpFill");
   if (f1) { f1.style.width = pct + "%"; $("xpLbl").textContent = toFa(state.xp) + " XP"; $("xpLvlLbl").textContent = toFa(lvl); }
   if (f2) { f2.style.width = pct + "%"; $("pfXpLbl").textContent = toFa(state.xp) + " XP"; $("pfLvl").textContent = toFa(lvl); }
-  var c1 = $("coinsLbl"), c2 = $("pfCoinLbl");
+  var c1 = $("coinsLbl"), c2 = $("pfCoinLbl"), c3 = $("catCoinsLbl");
   if (c1) c1.textContent = toFa(state.coins || 0);
   if (c2) c2.textContent = toFa(state.coins || 0);
+  if (c3) c3.textContent = toFa(state.coins || 0);
 }
 
 function badgeBlast(newly) {
@@ -7128,7 +7153,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.7.2";
+var APP_VER = "3.7.3";
 var pendingImport = null;
 var importTries = 0;
 
