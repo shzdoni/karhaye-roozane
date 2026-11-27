@@ -682,13 +682,7 @@
   .cat-act.hard { border-color: #f9a8d4; background: linear-gradient(180deg,#fff,#fdf2f8); }
   .cat-act .cai { font-size: 1.45rem; display: block; margin-bottom: 2px; }
   .cat-act .can { font-weight: bold; color: var(--text); }
-  .cat-act .cad { margin: 3px 0 5px; }
-  .cat-act .difficulty { display: inline-block; border-radius: 999px; padding: 1px 7px; font-size: .58rem; font-weight: bold; }
-  .cat-act.easy .difficulty { color: #047857; background: #d1fae5; }
-  .cat-act.medium .difficulty { color: #1d4ed8; background: #dbeafe; }
-  .cat-act.hard .difficulty { color: #be185d; background: #fce7f3; }
   .cat-act .cac { display: flex; align-items: center; justify-content: center; gap: 4px; color: #92400e; font-size: .7rem; font-weight: bold; }
-  .cat-act .cac small { color: var(--muted); font-size: .6rem; font-weight: normal; }
   .cat-act.dim { opacity: .58; }
   .cat-act:active { transform: scale(.95); }
   .cat-act:disabled { opacity: .42; cursor: default; }
@@ -5389,14 +5383,14 @@ var CAT_STAGE_AT = [20, 30, 40, 50, 59, 68, 76, 84, 92];
 var CAT_DEV_AT = [0, 50, 130, 250, 410, 620, 880, 1190, 1550, 1960];
 var CAT_LEVEL_STEP = 500;
 
-// هزینه‌ها در سطح ۱ کم‌اند و با سختی کار و سطح گربه آرام افزایش می‌یابند.
+// هزینه‌ها در سطح ۱ کم‌اند و با سطح گربه آرام افزایش می‌یابند.
 var CAT_ACTIONS = [
-  { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, baseCost: 3, difficulty: "متوسط", tier: "medium", cap: 3 },
-  { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, baseCost: 1, difficulty: "آسان", tier: "easy", cap: 5 },
-  { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, baseCost: 6, difficulty: "سخت", tier: "hard", cap: 1 },
-  { id: "brush", ico: "🪮", name: "شانه", stat: "c", gain: 4, baseCost: 2, difficulty: "متوسط", tier: "medium", cap: 3 },
-  { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, baseCost: 4, difficulty: "سخت", tier: "hard", cap: 3 },
-  { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, baseCost: 1, difficulty: "آسان", tier: "easy", cap: 5 }
+  { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, baseCost: 3, tier: "medium", cap: 3 },
+  { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, baseCost: 1, tier: "easy", cap: 5 },
+  { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, baseCost: 6, tier: "hard", cap: 1 },
+  { id: "brush", ico: "🪮", name: "شانه", stat: "c", gain: 4, baseCost: 2, tier: "medium", cap: 3 },
+  { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, baseCost: 4, tier: "hard", cap: 3 },
+  { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, baseCost: 1, tier: "easy", cap: 5 }
 ];
 function catActionDef(id) { for (var i = 0; i < CAT_ACTIONS.length; i++) if (CAT_ACTIONS[i].id === id) return CAT_ACTIONS[i]; return null; }
 function catCostMultiplier() { return 1 + Math.max(0, catLevel(state.cat) - 1) * 0.012; }
@@ -5443,20 +5437,83 @@ function catActCount(cat, id) {
   if (!cat.acts || cat.actsDay !== todayKey()) return 0;
   return cat.acts[id] || 0;
 }
+function catActRemaining(cat, id) {
+  var def = catActionDef(id);
+  if (!def) return 0;
+  var carry = id === "pet" && typeof cat.petCarry === "number" && isFinite(cat.petCarry) ? Math.max(0, Math.round(cat.petCarry)) : 0;
+  var available = Math.min(Number.MAX_SAFE_INTEGER, carry + def.cap);
+  return Math.max(0, available - catActCount(cat, id));
+}
 function catActsReset(cat) {
   if (cat.actsDay !== todayKey()) {
+    var carry = typeof cat.petCarry === "number" && isFinite(cat.petCarry) ? Math.max(0, Math.round(cat.petCarry)) : 0;
+    var petUsed = cat.acts && typeof cat.acts.pet === "number" && isFinite(cat.acts.pet) ? Math.max(0, Math.round(cat.acts.pet)) : 0;
+    var missedDays = 1;
+    var cursor = cat.actsDay;
+    if (typeof cursor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(cursor) && cursor < todayKey()) {
+      missedDays = 0;
+      var guard = 0;
+      while (cursor < todayKey() && guard < 3660) {
+        var next = catNextDayKey(cursor);
+        if (!next || next <= cursor || next > todayKey()) break;
+        cursor = next;
+        missedDays++;
+        guard++;
+      }
+    }
+    var available = Math.min(Number.MAX_SAFE_INTEGER, carry + missedDays * 5);
+    cat.petCarry = Math.max(0, available - petUsed);
     cat.actsDay = todayKey();
     cat.acts = {};
     cat.careToday = 0;
     cat.playedToday = 0;
   }
 }
+function catNextDayKey(key) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || "");
+  if (!m) return null;
+  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (dateKey(d) !== key) return null;
+  d.setDate(d.getDate() + 1);
+  return dateKey(d);
+}
+function catSyncLevelDebt() {
+  var cat = state.cat;
+  var today = todayKey();
+  var changed = false;
+  if (typeof cat.levelDebt !== "number" || !isFinite(cat.levelDebt) || cat.levelDebt < 0) {
+    cat.levelDebt = 0;
+    changed = true;
+  }
+  cat.levelDebt = Math.min(Number.MAX_SAFE_INTEGER, Math.round(cat.levelDebt));
+  if (typeof cat.levelDebtDay !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(cat.levelDebtDay) || cat.levelDebtDay > today) {
+    cat.levelDebtDay = today;
+    changed = true;
+  }
+  var cursor = cat.levelDebtDay;
+  var guard = 0;
+  while (cursor < today && guard < 3660) {
+    var next = catNextDayKey(cursor);
+    if (!next || next <= cursor || next > today) break;
+    var progress = dayStats(cursor);
+    if (progress.total > 0 && progress.pct !== 100 && cat.levelDay !== cursor) {
+      cat.levelDebt = Math.min(Number.MAX_SAFE_INTEGER, cat.levelDebt + 1);
+    }
+    cursor = next;
+    guard++;
+    changed = true;
+  }
+  if (cat.levelDebtDay !== cursor) cat.levelDebtDay = cursor;
+  if (changed) saveState();
+}
 
 function ensureCat() {
   if (!state.cat) {
-    state.cat = { born: Date.now(), h: 18, e: 15, j: 12, c: 10, toys: [], last: Date.now(), careToday: 0, playedToday: 0, day: todayKey(), name: "", dev: 0, level: 1, levelDay: null, acts: {}, actsDay: todayKey() };
+    state.cat = { born: Date.now(), h: 18, e: 15, j: 12, c: 10, toys: [], last: Date.now(), careToday: 0, playedToday: 0, day: todayKey(), name: "", dev: 0, level: 1, levelDay: null, petCarry: 0, levelDebt: 0, levelDebtDay: todayKey(), acts: {}, actsDay: todayKey() };
     saveState();
   }
+  if (typeof state.cat.petCarry !== "number" || !isFinite(state.cat.petCarry) || state.cat.petCarry < 0) state.cat.petCarry = 0;
+  catSyncLevelDebt();
   // مهاجرت: سطح قبیمی که از رشد XP ساخته شده حفظ می‌شود.
   if (typeof state.cat.dev !== "number" || !isFinite(state.cat.dev) || state.cat.dev < 0) {
     var ss = catStatStage(state.cat);
@@ -5518,7 +5575,7 @@ function catLevelUp(before, after, quiet) {
   var level = document.createElement("b");
   level.textContent = "سطح " + toFa(after);
   var text = document.createElement("span");
-  text.textContent = "همه‌ی کارهای امروز کامل شد؛ قوی‌تر شد!";
+  text.textContent = after - before > 1 ? "همه‌ی کارهای امروز کامل شد و لول‌های ذخیره‌شده هم اضافه شد!" : "همه‌ی کارهای امروز کامل شد؛ قوی‌تر شد!";
   box.appendChild(level);
   box.appendChild(text);
   overlay.appendChild(box);
@@ -5539,7 +5596,11 @@ function catAwardDailyLevel(day, quiet) {
   var progress = dayStats(day);
   if (!progress.total || progress.pct !== 100 || state.cat.levelDay === day) return false;
   var before = catLevel(state.cat);
-  state.cat.level = Math.min(Number.MAX_SAFE_INTEGER, before + 1);
+  var room = Number.MAX_SAFE_INTEGER - before;
+  if (room <= 0) return false;
+  var bankedUsed = Math.min(state.cat.levelDebt || 0, room - 1);
+  state.cat.level = before + bankedUsed + 1;
+  state.cat.levelDebt = Math.max(0, (state.cat.levelDebt || 0) - bankedUsed);
   state.cat.levelDay = day;
   catRaiseToFloor(state.cat);
   saveState();
@@ -5651,10 +5712,11 @@ function renderCat() {
   levelTrack.setAttribute("aria-valuetext", "امروز " + toFa(daily.done) + " از " + toFa(daily.total) + " کار");
   var goal = $("catDailyGoal");
   if (goal) {
+    var bankedLevels = Math.max(0, cat.levelDebt || 0);
     goal.className = "cat-daily-goal" + (cat.levelDay === todayKey() ? " done" : "");
-    if (cat.levelDay === todayKey()) goal.textContent = "✅ لول امروز گرفته شده؛ هر روز حداکثر یک لول. فردا دوباره!";
-    else if (!daily.total) goal.textContent = "برای لول بعد، حداقل یک کار برای امروز اضافه کن و همه را کامل کن.";
-    else goal.textContent = "برای لول بعد، همه‌ی کارهای امروز را کامل کن: " + toFa(daily.done) + " از " + toFa(daily.total);
+    if (cat.levelDay === todayKey()) goal.textContent = "✅ لول امروز گرفته شد؛ فرصت‌های ذخیره‌شده هم پرداخت شدند. فردا دوباره!";
+    else if (!daily.total) goal.textContent = bankedLevels ? toFa(bankedLevels) + " لول ذخیره‌شده داری؛ برای دریافتشان حداقل یک کار برای امروز اضافه کن و همه را کامل کن." : "برای لول بعد، حداقل یک کار برای امروز اضافه کن و همه را کامل کن.";
+    else goal.textContent = (bankedLevels ? toFa(bankedLevels) + " لول ذخیره‌شده داری؛ " : "") + "همه‌ی کارهای امروز را کامل کن: " + toFa(daily.done) + " از " + toFa(daily.total);
   }
   var hint = $("catActionsHint");
   if (hint) hint.textContent = "سطح " + toFa(level) + " · هزینه مراقبت +" + toFa(Math.round((catCostMultiplier() - 1) * 100)) + "٪ · پاداش سکه ×" + toFa(Math.round(catCoinMultiplier() * 100) / 100);
@@ -5708,16 +5770,14 @@ function renderCat() {
   acts.textContent = "";
   for (var a = 0; a < CAT_ACTIONS.length; a++) {
     var act = CAT_ACTIONS[a];
-    var used = catActCount(cat, act.id);
-    var left = act.cap - used;
+    var left = catActRemaining(cat, act.id);
     var cost = catActionCost(act);
     var b = document.createElement("button");
     b.type = "button"; b.className = "cat-act " + act.tier;
     if (left <= 0 || (state.coins || 0) < cost) b.className += " dim";
     if (left <= 0) b.disabled = true;
     b.innerHTML = '<span class="cai">' + act.ico + '</span><span class="can">' + act.name + '</span>' +
-      '<span class="cad"><span class="difficulty">' + act.difficulty + '</span></span>' +
-      '<span class="cac">' + COIN_ICON + '<b>' + toFa(cost) + '</b><small> · ' + (left > 0 ? toFa(left) + " بار" : "تمام") + '</small></span>';
+      '<span class="cac">' + COIN_ICON + '<b>' + toFa(cost) + '</b></span>';
     (function (def) { b.addEventListener("click", function () { catDoAction(def.id); }); })(act);
     acts.appendChild(b);
   }
@@ -5789,8 +5849,8 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
   ensureCat();
   var def = actionId ? catActionDef(actionId) : null;
   if (def) {
-    if (catActCount(state.cat, def.id) >= def.cap) {
-      catMsg("سقف امروزِ «" + def.name + "» پر شد؛ فردا ادامه بده ⏳");
+    if (catActRemaining(state.cat, def.id) <= 0) {
+      catMsg(def.id === "pet" ? "فرصت‌های محبت تمام شد؛ استفاده‌نشده‌ها برای روزهای بعد حفظ می‌شوند." : "سقف امروزِ «" + def.name + "» پر شد؛ فردا ادامه بده ⏳");
       return false;
     }
     cost = catActionCost(def);
@@ -7435,7 +7495,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.8.0";
+var APP_VER = "3.8.1";
 var pendingImport = null;
 var importTries = 0;
 
@@ -8471,6 +8531,9 @@ function mergeImport() {
       else state.cat.dev = Math.max(state.cat.dev || 0, inc.cat.dev || 0);
       if (typeof inc.cat.level === "number" && inc.cat.level > (state.cat.level || 0)) state.cat.level = inc.cat.level;
       if (typeof inc.cat.levelDay === "string" && inc.cat.levelDay > (state.cat.levelDay || "")) state.cat.levelDay = inc.cat.levelDay;
+      state.cat.petCarry = Math.max(state.cat.petCarry || 0, inc.cat.petCarry || 0);
+      state.cat.levelDebt = Math.max(state.cat.levelDebt || 0, inc.cat.levelDebt || 0);
+      if (inc.cat.levelDebtDay > (state.cat.levelDebtDay || "")) state.cat.levelDebtDay = inc.cat.levelDebtDay;
       if (!state.cat.name && inc.cat.name) state.cat.name = inc.cat.name;
       for (var ty = 0; ty < inc.cat.toys.length; ty++) if (state.cat.toys.indexOf(inc.cat.toys[ty]) === -1) state.cat.toys.push(inc.cat.toys[ty]);
     }
@@ -8769,6 +8832,7 @@ function sanitize(s) {
   }
   clean.cat = null;
   if (s.cat && typeof s.cat === "object") {
+    // مهاجرت اولیه بدهی لول گذشته نمی‌سازد؛ ذخیره از همین روز به بعد شروع می‌شود.
     var cc = {
       born: (typeof s.cat.born === "number" && s.cat.born > 0) ? s.cat.born : Date.now(),
       h: 18, e: 15, j: 12, c: 10,
@@ -8780,6 +8844,9 @@ function sanitize(s) {
       dev: (typeof s.cat.dev === "number" && isFinite(s.cat.dev) && s.cat.dev >= 0 && s.cat.dev <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.dev) : null,
       level: (typeof s.cat.level === "number" && isFinite(s.cat.level) && s.cat.level >= 1 && s.cat.level <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.level) : null,
       levelDay: (typeof s.cat.levelDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.levelDay)) ? s.cat.levelDay : null,
+      petCarry: (typeof s.cat.petCarry === "number" && isFinite(s.cat.petCarry) && s.cat.petCarry >= 0 && s.cat.petCarry <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.petCarry) : 0,
+      levelDebt: (typeof s.cat.levelDebt === "number" && isFinite(s.cat.levelDebt) && s.cat.levelDebt >= 0 && s.cat.levelDebt <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.levelDebt) : 0,
+      levelDebtDay: (typeof s.cat.levelDebtDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.levelDebtDay)) ? s.cat.levelDebtDay : todayKey(),
       acts: {},
       actsDay: (typeof s.cat.actsDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.actsDay)) ? s.cat.actsDay : todayKey()
     };
@@ -8787,7 +8854,8 @@ function sanitize(s) {
       var actIds = ["feed", "water", "bath", "brush", "play", "pet"];
       for (var ai = 0; ai < actIds.length; ai++) {
         var av = s.cat.acts[actIds[ai]];
-        if (typeof av === "number" && av >= 0 && av <= 30) cc.acts[actIds[ai]] = Math.round(av);
+        var actMax = actIds[ai] === "pet" ? Number.MAX_SAFE_INTEGER : 30;
+        if (typeof av === "number" && isFinite(av) && av >= 0 && av <= actMax) cc.acts[actIds[ai]] = Math.round(av);
       }
     }
     var stKeys = [["h", "h"], ["e", "e"], ["j", "j"], ["c", "c"]];

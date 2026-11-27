@@ -1,4 +1,4 @@
-var CACHE = "karhaye-roozane-v15";
+var CACHE = "karhaye-roozane-v16";
 var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg?v=3.7.1", "./icon-192.png?v=3.7.1", "./icon-512.png?v=3.7.1", "./apple-touch-icon.png?v=3.7.1", "./favicon-32.png?v=3.7.1"];
 var ART = [];
 for (var i = 1; i <= 10; i++) ART.push("./cat-stage-" + (i < 10 ? "0" + i : i) + ".webp");
