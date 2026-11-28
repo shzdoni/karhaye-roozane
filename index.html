@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.1">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.2">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -1383,7 +1383,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 
   <div class="card">
     <div class="trk-head">
-      <h2 class="section-title">پیگیری سریع</h2>
+      <h2 class="section-title">پیگیری‌های روزانه</h2>
       <button type="button" class="trk-manage-btn" id="trkManageBtn">⚙️ مدیریت</button>
     </div>
     <div id="trackerList"></div>
@@ -2334,9 +2334,10 @@ var DEFAULT_TRACKER_DEFS = [
   { id: "book", name: "کتاب", icon: "📖", unit: "دقیقه", goal: 30, step: 10, max: 480, color: "linear-gradient(90deg,#8b5cf6,#c4b5fd)", updatedAt: 0 },
   { id: "sport", name: "ورزش", icon: "🏃", unit: "دقیقه", goal: 30, step: 10, max: 240, color: "linear-gradient(90deg,#f97316,#fb923c)", updatedAt: 0 },
   { id: "meditation", name: "مدیتیشن", icon: "🧘", unit: "دقیقه", goal: 10, step: 5, max: 60, color: "linear-gradient(90deg,#10b981,#6ee7b7)", updatedAt: 0 },
-  { id: "food", name: "تغذیه", icon: "🥗", unit: "وعده", goal: 3, step: 1, max: 10, color: "linear-gradient(90deg,#84cc16,#bef264)", updatedAt: 0 }
+  { id: "reading", name: "خواندن", icon: "📚", unit: "دقیقه", goal: 20, step: 10, max: 240, color: "linear-gradient(90deg,#14b8a6,#5eead4)", updatedAt: 0 },
+  { id: "lang", name: "تمرین زبان", icon: "🗣️", unit: "دقیقه", goal: 15, step: 5, max: 180, color: "linear-gradient(90deg,#8b5cf6,#a5b4fc)", updatedAt: 0 }
 ];
-var TRK_ID_RE = /^(water|book|sport|meditation|food|sleep|c[0-9a-z]{3,14})$/;
+var TRK_ID_RE = /^(water|book|sport|meditation|food|reading|lang|sleep|c[0-9a-z]{3,14})$/;
 var TRK_LEGACY_CAPS = { water: 20, book: 480, sport: 240, meditation: 60, food: 10, sleep: 960 };
 var TRK_MAX_DEFS = 10;
 // شناسه‌های معتبر گربه (قبل از state init برای sanitize)
@@ -2379,6 +2380,29 @@ function sanitizeTrackerDefs(arr) {
 
 function trackerDefs() {
   return Array.isArray(state.trackerDefs) ? state.trackerDefs : DEFAULT_TRACKER_DEFS;
+}
+
+// مهاجرت ۳.۱۷.۲: جایگزینی پیش‌فرض «تغذیه» با «خواندن» و «تمرین زبان» — داده‌های قدیمی دست‌نخورده می‌مانند
+function migrateTrackerDefaults() {
+  if (!Array.isArray(state.trackerDefs)) return;
+  var foodIdx = -1, hasReading = false, hasLang = false;
+  for (var i = 0; i < state.trackerDefs.length; i++) {
+    var d = state.trackerDefs[i];
+    if (d && d.id === "food") foodIdx = i;
+    if (d && d.id === "reading") hasReading = true;
+    if (d && d.id === "lang") hasLang = true;
+  }
+  if (foodIdx === -1 || hasReading || hasLang) return;
+  var repl = [
+    { id: "reading", name: "خواندن", icon: "📚", unit: "دقیقه", goal: 20, step: 10, max: 240, color: "linear-gradient(90deg,#14b8a6,#5eead4)", updatedAt: Date.now() },
+    { id: "lang", name: "تمرین زبان", icon: "🗣️", unit: "دقیقه", goal: 15, step: 5, max: 180, color: "linear-gradient(90deg,#8b5cf6,#a5b4fc)", updatedAt: Date.now() }
+  ];
+  var args = [foodIdx, 1].concat(repl);
+  Array.prototype.splice.apply(state.trackerDefs, args);
+  if (state.trackerDefs.length > TRK_MAX_DEFS) state.trackerDefs = sanitizeTrackerDefs(state.trackerDefs);
+  if (!state.trackers.reading) state.trackers.reading = {};
+  if (!state.trackers.lang) state.trackers.lang = {};
+  saveState();
 }
 
 // مقدار امروز یک پیگیر؛ حتی اگر پیگیر حذف شده یا کلیدش در state نباشد خطا نمی‌دهد
@@ -6228,7 +6252,6 @@ var TRK_PRESETS = [
   { name: "خواب", icon: "😴", unit: "دقیقه", goal: 480, step: 30, color: TRK_COLORS[1] },
   { name: "قدم", icon: "🚶", unit: "قدم", goal: 6000, step: 500, color: TRK_COLORS[3] },
   { name: "قرآن", icon: "📗", unit: "دقیقه", goal: 20, step: 5, color: TRK_COLORS[4] },
-  { name: "زبان", icon: "🗣️", unit: "دقیقه", goal: 30, step: 10, color: TRK_COLORS[7] },
   { name: "پس‌انداز", icon: "💰", unit: "بار", goal: 1, step: 1, color: TRK_COLORS[5] },
   { name: "نظافت", icon: "🧹", unit: "بار", goal: 2, step: 1, color: TRK_COLORS[6] }
 ];
@@ -7336,7 +7359,7 @@ function onTickRewards(el, taskId) {
 
 // نرخ پاداش هر پیگیر به‌ازای هر «گام» (واحد) — افزایش و کاهش دقیقاً هم‌نرخ
 function trackerRate(id) {
-  return { water: { x: 0, c: 1 }, book: { x: 2, c: 2 }, sport: { x: 3, c: 2 }, meditation: { x: 2, c: 1 }, food: { x: 0, c: 1 } }[id] || { x: 1, c: 1 };
+  return { water: { x: 0, c: 1 }, book: { x: 2, c: 2 }, sport: { x: 3, c: 2 }, meditation: { x: 2, c: 1 }, food: { x: 0, c: 1 }, reading: { x: 2, c: 1 }, lang: { x: 1, c: 1 } }[id] || { x: 1, c: 1 };
 }
 
 function onTrackerChange(id, old, val, def) {
@@ -7370,6 +7393,8 @@ function onTrackerChange(id, old, val, def) {
     if (state.cat) {
       if (id === "water") state.cat.e = Math.min(100, state.cat.e + 2 * delta);
       if (id === "book") state.cat.j = Math.min(100, state.cat.j + 2 * delta);
+      if (id === "reading") state.cat.j = Math.min(100, state.cat.j + 2 * delta);
+      if (id === "lang") state.cat.j = Math.min(100, state.cat.j + 2 * delta);
       if (id === "sport") { state.cat.e = Math.min(100, state.cat.e + 3 * delta); state.cat.j = Math.min(100, state.cat.j + 2 * delta); }
       if (id === "meditation") { state.cat.j = Math.min(100, state.cat.j + 2 * delta); state.cat.c = Math.min(100, state.cat.c + 2 * delta); }
       if (id === "food") state.cat.h = Math.min(100, state.cat.h + 2 * delta);
@@ -7388,6 +7413,8 @@ function onTrackerChange(id, old, val, def) {
     if (state.cat) {
       if (id === "water") state.cat.e = Math.max(floor, state.cat.e - 2 * gone);
       if (id === "book") state.cat.j = Math.max(floor, state.cat.j - 2 * gone);
+      if (id === "reading") state.cat.j = Math.max(floor, state.cat.j - 2 * gone);
+      if (id === "lang") state.cat.j = Math.max(floor, state.cat.j - 2 * gone);
       if (id === "sport") { state.cat.e = Math.max(floor, state.cat.e - 3 * gone); state.cat.j = Math.max(floor, state.cat.j - 2 * gone); }
       if (id === "meditation") { state.cat.j = Math.max(floor, state.cat.j - 2 * gone); state.cat.c = Math.max(floor, state.cat.c - 2 * gone); }
       if (id === "food") state.cat.h = Math.max(floor, state.cat.h - 2 * gone);
@@ -10283,7 +10310,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.17.1";
+var APP_VER = "3.17.2";
 var pendingImport = null;
 var importTries = 0;
 
@@ -12514,6 +12541,7 @@ if (bootEncrypted) {
   ensureMissions();
   ensureStreak();
   ensurePlanCfg();
+  migrateTrackerDefaults();
   applyStreakFreezeIfNeeded();
   restorePomo();
   renderBackupInfo();
