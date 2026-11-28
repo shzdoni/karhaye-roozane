@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.13.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.13.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.14.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.14.0">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -494,6 +494,69 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   .hm-mid { background: #4ade80; }
   .hm-full { background: #16a34a; }
 
+  /* ---------- 📊 داشبورد تحلیلی ---------- */
+  .ana-range { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+  .ana-title { font-size: .74rem; font-weight: 700; color: var(--muted); margin: 16px 0 6px; }
+  .ana-bars { display: flex; align-items: flex-end; gap: 1px; height: 74px; background: var(--bg); border-radius: var(--r-sm); padding: 5px 4px 0; }
+  .ana-bar { flex: 1; min-width: 2px; height: 100%; display: flex; align-items: flex-end; justify-content: center; background: none; border: none; cursor: pointer; padding: 0; border-radius: 3px 3px 0 0; }
+  .ana-bar-fill { width: 100%; max-width: 14px; min-height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; transition: height var(--tr); }
+  .ana-bar-fill.full { background: var(--success); }
+  .ana-bar.empty .ana-bar-fill { background: var(--border); }
+  .ana-bar.sel { outline: 2px solid var(--primary); outline-offset: 1px; border-radius: 3px; }
+  .ana-axis { display: flex; justify-content: space-between; font-size: .62rem; color: var(--muted); margin-top: 3px; }
+  .ana-trend-svg { width: 100%; height: 80px; display: block; background: var(--bg); border-radius: var(--r-sm); }
+  .ana-badge { display: inline-block; border-radius: var(--r-full); padding: 4px 11px; font-size: .74rem; font-weight: 700; margin-top: 6px; }
+  .ana-badge.up { background: var(--success-light); color: #166534; }
+  .ana-badge.down { background: #fee2e2; color: #991b1b; }
+  .ana-badge.flat { background: var(--primary-light); color: var(--primary); }
+  html[data-theme="dark"] .ana-badge.up { color: #4ade80; }
+  html[data-theme="dark"] .ana-badge.down { color: #fca5a5; }
+  .ana-hbars { display: flex; flex-direction: column; gap: 7px; }
+  .ana-hbar-row { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
+  .ana-hbar-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 500; }
+  .ana-hbar-track { width: 110px; height: 8px; background: var(--border); border-radius: var(--r-full); overflow: hidden; flex: none; }
+  .ana-hbar-fill { height: 100%; background: var(--primary); border-radius: var(--r-full); transition: width var(--tr); }
+  .ana-hbar-fill.good { background: var(--success); }
+  .ana-hbar-fill.bad { background: var(--danger); }
+  .ana-hbar-val { width: 44px; text-align: left; color: var(--muted); font-size: .72rem; flex: none; }
+  .ana-runs { display: flex; flex-direction: column; gap: 6px; }
+  .ana-run { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: var(--r-sm); padding: 8px 10px; font-size: .8rem; color: var(--text); }
+  .ana-run b { color: var(--primary); font-size: .9rem; }
+  .ana-run .ana-run-when { color: var(--muted); font-size: .72rem; margin-inline-start: auto; }
+  .ana-run.now { border: 1.5px solid var(--success); background: var(--success-light); }
+  .ana-detail { background: var(--bg); border-radius: var(--r-sm); padding: 10px 12px; }
+  .ana-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .ana-detail-head b { font-size: .86rem; color: var(--text); }
+  .ana-detail-pct { font-size: .78rem; color: var(--muted); }
+  .ana-legend { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 6px; font-size: .62rem; color: var(--muted); }
+  .ana-legend .lg { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .lg-empty { background: #eef0f3; }
+  .lg-zero { background: #fecaca; }
+  .lg-low { background: #9be9a8; }
+  .lg-mid { background: #40c463; }
+  .lg-full { background: #216e39; }
+
+  /* هیت‌مپ سبک GitHub — ستون‌ها = هفته، قدیمی‌ترین چپ */
+  .ana-heat { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: 11px; gap: 3px; overflow-x: auto; direction: ltr; padding-bottom: 4px; }
+  .ana-heat .hm-cell { width: 11px; height: 11px; min-height: 11px; border-radius: 2.5px; border: none; cursor: pointer; padding: 0; background: #eef0f3; }
+  .ana-heat .hm-cell.hm-empty { background: #eef0f3; border: none; }
+  .ana-heat .hm-cell.hm-zero { background: #fecaca; }
+  .ana-heat .hm-cell.hm-low { background: #9be9a8; }
+  .ana-heat .hm-cell.hm-mid { background: #40c463; }
+  .ana-heat .hm-cell.hm-full { background: #216e39; }
+  .ana-heat .hm-cell.hm-future { background: transparent; cursor: default; }
+  .ana-heat .hm-cell:hover { outline: 1.5px solid var(--primary); }
+  html[data-theme="dark"] .ana-heat .hm-cell.hm-empty { background: #1e293b; }
+  html[data-theme="dark"] .ana-heat .hm-cell.hm-zero { background: #7f1d1d; }
+  html[data-theme="dark"] .ana-heat .hm-cell.hm-low { background: #0e4429; }
+  html[data-theme="dark"] .ana-heat .hm-cell.hm-mid { background: #006d32; }
+  html[data-theme="dark"] .ana-heat .hm-cell.hm-full { background: #26a641; }
+  html[data-theme="dark"] .lg-empty { background: #1e293b; }
+  html[data-theme="dark"] .lg-zero { background: #7f1d1d; }
+  html[data-theme="dark"] .lg-low { background: #0e4429; }
+  html[data-theme="dark"] .lg-mid { background: #006d32; }
+  html[data-theme="dark"] .lg-full { background: #26a641; }
+
   .wr-line { font-size: .88rem; padding: 6px 0; border-bottom: 1px dashed var(--border); }
   .wr-line:last-child { border-bottom: none; }
 
@@ -596,6 +659,8 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   .hs-pct { color: var(--muted); font-size: .78rem; white-space: nowrap; }
   .hs-track { height: 7px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 5px; }
   .hs-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #4ade80); border-radius: 999px; }
+  .hs-fill.hs-good { background: linear-gradient(90deg, var(--success), #4ade80); }
+  .hs-fill.hs-bad { background: linear-gradient(90deg, var(--danger), #fca5a5); }
 
   /* 🏅 نشان‌ها */
   .badge-count { font-size: .75rem; color: var(--muted); font-weight: normal; }
@@ -1329,18 +1394,37 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     </div>
   </details>
 
-  <details class="acc">
+  <details class="acc" id="statsAcc">
     <summary>آمار و تحلیل من</summary>
     <div class="acc-body">
       <div id="levelLine"></div>
       <div class="stats-grid" id="statsGrid"></div>
-      <h2 class="section-title" style="margin-top:16px">📅 هفت روز اخیر</h2>
-      <div id="weekBars"></div>
-      <h2 class="section-title" style="margin-top:16px">🗺️ سی روز اخیر</h2>
-      <div id="heatmap" class="heatmap"></div>
       <div id="weekReview" style="margin-top:12px"></div>
-      <h2 class="section-title" style="margin-top:16px">📈 آمار عادت‌ها</h2>
+      <div class="ana-range" id="anaRange" role="group" aria-label="بازه‌ی زمانی">
+        <button type="button" class="chip" data-ar="7">۷ روز</button>
+        <button type="button" class="chip active" data-ar="30">۳۰ روز</button>
+        <button type="button" class="chip" data-ar="60">۶۰ روز</button>
+        <button type="button" class="chip" data-ar="90">۹۰ روز</button>
+      </div>
+      <div class="ana-title">نرخ تکمیل روزانه — روی ستاره‌ای بزن تا جزئیات روز را ببینی</div>
+      <div id="anaDaily"></div>
+      <div class="ana-title">روند بهره‌وری (میانگین متحرک ۷ روزه)</div>
+      <div id="anaTrend"></div>
+      <div class="ana-title">بهره‌وری هفتگی (۱۰ هفته اخیر)</div>
+      <div id="anaWeekly"></div>
+      <div class="ana-title">بهره‌وری ماهانه (۶ ماه اخیر)</div>
+      <div id="anaMonthly"></div>
+      <div class="ana-title">استمرار عادت‌ها</div>
       <div id="habitStats"></div>
+      <div class="ana-title">تاریخچه زنجیره‌ها</div>
+      <div id="anaStreaks"></div>
+      <div class="ana-title">ترکیب کارهای انجام‌شده</div>
+      <div id="anaMix"></div>
+      <div class="ana-title">نقشه‌ی فعالیت — روی هر روز بزن</div>
+      <div id="heatmap" class="heatmap ana-heat"></div>
+      <div class="ana-legend" aria-hidden="true"><span>کمتر</span><i class="lg lg-empty"></i><i class="lg lg-zero"></i><i class="lg lg-low"></i><i class="lg lg-mid"></i><i class="lg lg-full"></i><span>بیشتر</span></div>
+      <div class="ana-title">جزئیات روز</div>
+      <div id="anaDetail"></div>
     </div>
   </details>
 
@@ -2389,13 +2473,13 @@ function renderTickViews() {
   renderHabitQuick();
   renderStats();
   renderLevel();
-  renderHeatmap();
   renderWeekReview();
   renderHabitStats();
   renderGoals();
   renderChallenges();
   renderBadges();
   if (state.tab === "calendar") renderCalendar();
+  renderAnaIfOpen();
 }
 
 function toggleDone(id, el) {
@@ -2687,7 +2771,6 @@ function renderAll() {
   renderBrain();
   renderStats();
   renderLevel();
-  renderHeatmap();
   renderWeekReview();
   renderHabitStats();
   renderGoals();
@@ -2706,6 +2789,7 @@ function renderAll() {
   renderMissions();
   renderXpBits();
   if (state.tab === "calendar") renderCalendar();
+  renderAnaIfOpen();
   if (state.cat) catAwardDailyLevel(todayKey(), true);
 }
 
@@ -3884,35 +3968,37 @@ function renderStats() {
     grid.appendChild(buyRow);
   }
 
-  // نوارهای هفت روز
+  // نوارهای هفت روز (در صورت وجود نگهدارنده)
   var bars = $("weekBars");
-  bars.textContent = "";
-  for (var i = 6; i >= 0; i--) {
-    var key = keyDaysAgo(i);
-    var s = dayStats(key);
-    var row = document.createElement("div");
-    row.className = "week-bar-row";
+  if (bars) {
+    bars.textContent = "";
+    for (var i = 6; i >= 0; i--) {
+      var key = keyDaysAgo(i);
+      var s = dayStats(key);
+      var row = document.createElement("div");
+      row.className = "week-bar-row";
 
-    var dayName = i === 0 ? "امروز" : (i === 1 ? "دیروز" : weekdayNameFromKey(key));
-    var dayEl = document.createElement("span");
-    dayEl.className = "week-day";
-    dayEl.textContent = dayName;
+      var dayName = i === 0 ? "امروز" : (i === 1 ? "دیروز" : weekdayNameFromKey(key));
+      var dayEl = document.createElement("span");
+      dayEl.className = "week-day";
+      dayEl.textContent = dayName;
 
-    var track = document.createElement("div");
-    track.className = "week-track";
-    var fill = document.createElement("div");
-    fill.className = "week-fill" + (i === 0 ? " today" : "");
-    fill.style.width = (s.pct || 0) + "%";
-    track.appendChild(fill);
+      var track = document.createElement("div");
+      track.className = "week-track";
+      var fill = document.createElement("div");
+      fill.className = "week-fill" + (i === 0 ? " today" : "");
+      fill.style.width = (s.pct || 0) + "%";
+      track.appendChild(fill);
 
-    var pctEl = document.createElement("span");
-    pctEl.className = "week-pct";
-    pctEl.textContent = s.pct === null ? "—" : toFa(s.pct) + "٪";
+      var pctEl = document.createElement("span");
+      pctEl.className = "week-pct";
+      pctEl.textContent = s.pct === null ? "—" : toFa(s.pct) + "٪";
 
-    row.appendChild(dayEl);
-    row.appendChild(track);
-    row.appendChild(pctEl);
-    bars.appendChild(row);
+      row.appendChild(dayEl);
+      row.appendChild(track);
+      row.appendChild(pctEl);
+      bars.appendChild(row);
+    }
   }
 }
 
@@ -4508,24 +4594,419 @@ function renderLevel() {
 
 /* ==================# 🗺️ نقشه‌ی حرارتی + مرور هفته #================== */
 
+/* ==================# 📊 داشبورد تحلیلی #================== */
+
+var anaSt = { range: 30, detailKey: null };
+
+function renderAnaIfOpen() {
+  var acc = $("statsAcc");
+  if (acc && !acc.open) return;
+  renderAnaAll();
+}
+
+function renderAnaAll() {
+  if (!$("anaDaily")) return;
+  renderHeatmap();
+  renderAnaDaily();
+  renderAnaTrend();
+  renderAnaWeekly();
+  renderAnaMonthly();
+  renderAnaStreaks();
+  renderAnaMix();
+  renderAnaDetail();
+}
+
+// نقشه‌ی فعالیت سبک GitHub — ستون‌ها = هفته (شنبه‌محور)، شدت رنگ = درصد روز
 function renderHeatmap() {
   var el = $("heatmap");
   if (!el) return;
+  var range = anaSt.range;
+  var today = todayKey();
+  var startDate = keyToDateNoon(keyDaysAgo(range - 1));
+  var off = (startDate.getDay() + 1) % 7;
+  startDate.setDate(startDate.getDate() - off);
+  var end = keyToDateNoon(today);
+  var totalDays = Math.round((end - startDate) / 86400000) + 1;
+  var cols = Math.ceil(totalDays / 7);
   el.textContent = "";
-  for (var i = 29; i >= 0; i--) {
-    var key = keyDaysAgo(i);
-    var s = dayStats(key);
-    var cell = document.createElement("div");
-    cell.className = "hm-cell";
-    if (s.pct === null) cell.classList.add("hm-empty");
-    else if (s.pct === 0) cell.classList.add("hm-zero");
-    else if (s.pct < 50) cell.classList.add("hm-low");
-    else if (s.pct < 100) cell.classList.add("hm-mid");
-    else cell.classList.add("hm-full");
-    cell.title = faDate(key) + " — " + (s.pct === null ? "بدون کار" : toFa(s.pct) + "٪");
-    el.appendChild(cell);
+  var d = new Date(startDate);
+  for (var c = 0; c < cols; c++) {
+    for (var r = 0; r < 7; r++) {
+      var cell = document.createElement("button");
+      cell.type = "button";
+      if (d > end) {
+        cell.className = "hm-cell hm-future";
+        cell.disabled = true;
+        cell.tabIndex = -1;
+      } else {
+        var key = dateKey(d);
+        var s = dayStats(key);
+        cell.className = "hm-cell " + (s.total === 0 || s.pct === null ? "hm-empty" : s.pct === 0 ? "hm-zero" : s.pct < 50 ? "hm-low" : s.pct < 100 ? "hm-mid" : "hm-full");
+        cell.title = faDate(key) + " — " + (s.total === 0 ? "بدون کار" : toFa(s.pct) + "٪ (" + toFa(s.done) + " از " + toFa(s.total) + ")");
+        cell.setAttribute("aria-label", cell.title);
+        (function (k) { cell.addEventListener("click", function () { anaSetDetail(k); }); })(key);
+      }
+      el.appendChild(cell);
+      d.setDate(d.getDate() + 1);
+    }
   }
 }
+
+// نرخ تکمیل روزانه — یک ستون برای هر روزِ بازه
+function renderAnaDaily() {
+  var host = $("anaDaily");
+  if (!host) return;
+  host.textContent = "";
+  var wrap = document.createElement("div");
+  wrap.className = "ana-bars";
+  for (var i = anaSt.range - 1; i >= 0; i--) {
+    var key = keyDaysAgo(i);
+    var s = dayStats(key);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ana-bar" + (s.total === 0 ? " empty" : "") + (anaSt.detailKey === key ? " sel" : "");
+    var h = s.pct === null ? 3 : Math.max(3, Math.round((s.pct / 100) * 64));
+    var f = document.createElement("span");
+    f.className = "ana-bar-fill" + (s.pct === 100 ? " full" : "");
+    f.style.height = h + "px";
+    b.appendChild(f);
+    b.title = faDate(key) + " — " + (s.total === 0 ? "بدون کار" : toFa(s.pct) + "٪ (" + toFa(s.done) + " از " + toFa(s.total) + ")");
+    b.setAttribute("aria-label", b.title);
+    (function (k) { b.addEventListener("click", function () { anaSetDetail(k); }); })(key);
+    wrap.appendChild(b);
+  }
+  host.appendChild(wrap);
+  var axis = document.createElement("div");
+  axis.className = "ana-axis";
+  var a1 = document.createElement("span");
+  a1.textContent = toFa(anaSt.range) + " روز قبل";
+  var a2 = document.createElement("span");
+  a2.textContent = "امروز";
+  axis.appendChild(a1);
+  axis.appendChild(a2);
+  host.appendChild(axis);
+}
+
+// روند بهره‌وری — میانگین متحرک ۷ روزه به‌صورت نمودار خطی SVG
+function renderAnaTrend() {
+  var host = $("anaTrend");
+  if (!host) return;
+  host.textContent = "";
+  var n = anaSt.range;
+  var pts = [];
+  for (var i = n - 1; i >= 0; i--) {
+    var sum = 0, cnt = 0;
+    for (var j = 0; j < 7; j++) {
+      var s = dayStats(keyDaysAgo(i + j));
+      if (s.pct !== null && s.total > 0) { sum += s.pct; cnt++; }
+    }
+    pts.push(cnt ? Math.round(sum / cnt) : null);
+  }
+  var W = 300, H = 80, padY = 8;
+  var valid = [];
+  for (var p = 0; p < pts.length; p++) if (pts[p] !== null) valid.push(pts[p]);
+  var svg = '<svg class="ana-trend-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="روند بهره‌وری">';
+  svg += '<line x1="0" y1="' + (H - padY - (50 / 100) * (H - 2 * padY)) + '" x2="' + W + '" y2="' + (H - padY - (50 / 100) * (H - 2 * padY)) + '" stroke="var(--border)" stroke-dasharray="4 3" stroke-width="1"/>';
+  var polyPts = [];
+  for (var q = 0; q < pts.length; q++) {
+    if (pts[q] === null) continue;
+    var x = (pts.length === 1) ? W / 2 : (q / (pts.length - 1)) * W;
+    var y = H - padY - (pts[q] / 100) * (H - 2 * padY);
+    polyPts.push(x.toFixed(1) + "," + y.toFixed(1));
+    if (q === pts.length - 1) svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.5" fill="var(--primary)"/>';
+  }
+  if (polyPts.length) svg += '<polyline points="' + polyPts.join(" ") + '" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  svg += '</svg>';
+  var box = document.createElement("div");
+  box.innerHTML = svg; // فقط اعداد و ثابت‌ها — بدون ورودی کاربر
+  host.appendChild(box);
+  // جهت روند: میانگین یک‌سوم اول در برابر یک‌سوم آخر
+  var third = Math.max(1, Math.floor(valid.length / 3));
+  var firstAvg = 0, lastAvg = 0;
+  if (valid.length >= 3) {
+    for (var a = 0; a < third; a++) firstAvg += valid[a];
+    firstAvg = Math.round(firstAvg / third);
+    for (var b2 = valid.length - third; b2 < valid.length; b2++) lastAvg += valid[b2];
+    lastAvg = Math.round(lastAvg / third);
+  } else { firstAvg = lastAvg = valid.length ? valid[0] : 0; }
+  var badge = document.createElement("span");
+  var diff = lastAvg - firstAvg;
+  if (valid.length < 3) { badge.className = "ana-badge flat"; badge.textContent = "داده کافی نیست — ادامه بده 🌱"; }
+  else if (diff >= 5) { badge.className = "ana-badge up"; badge.textContent = "روند صعودی ↗ +" + toFa(diff) + "٪"; }
+  else if (diff <= -5) { badge.className = "ana-badge down"; badge.textContent = "روند نزولی ↘ " + toFa(diff) + "٪"; }
+  else { badge.className = "ana-badge flat"; badge.textContent = "پایدار →"; }
+  host.appendChild(badge);
+}
+
+// بهره‌وری هفتگی — ۱۰ هفته اخیر (شنبه‌محور)
+function renderAnaWeekly() {
+  var host = $("anaWeekly");
+  if (!host) return;
+  host.textContent = "";
+  var wrap = document.createElement("div");
+  wrap.className = "ana-bars";
+  for (var w = 9; w >= 0; w--) {
+    // شروع هفته‌ی w هفته قبل
+    var ws = keyToDateNoon(weekStartKey());
+    ws.setDate(ws.getDate() - 7 * w);
+    var sum = 0, cnt = 0, ticks = 0;
+    for (var d = 0; d < 7; d++) {
+      var dd = new Date(ws);
+      dd.setDate(dd.getDate() + d);
+      if (dd > new Date()) break;
+      var key = dateKey(dd);
+      var s = dayStats(key);
+      if (s.pct !== null) { sum += s.pct; cnt++; }
+      var h = state.history[key] || {};
+      for (var id in h) if (h[id] === true) ticks++;
+    }
+    var avg = cnt ? Math.round(sum / cnt) : null;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "ana-bar";
+    var hh = avg === null ? 3 : Math.max(3, Math.round((avg / 100) * 64));
+    var f = document.createElement("span");
+    f.className = "ana-bar-fill" + (avg === 100 ? " full" : "");
+    f.style.height = hh + "px";
+    b.appendChild(f);
+    b.title = "هفته‌ی " + toFa(10 - w) + " — " + (avg === null ? "بدون داده" : "میانگین " + toFa(avg) + "٪ • " + toFa(ticks) + " تیک");
+    b.setAttribute("aria-label", b.title);
+    wrap.appendChild(b);
+  }
+  host.appendChild(wrap);
+  var axis = document.createElement("div");
+  axis.className = "ana-axis";
+  var l1 = document.createElement("span");
+  l1.textContent = "۱۰ هفته قبل";
+  var l2 = document.createElement("span");
+  l2.textContent = "این هفته";
+  axis.appendChild(l1);
+  axis.appendChild(l2);
+  host.appendChild(axis);
+}
+
+// بهره‌وری ماهانه — ۶ ماه جلالی اخیر
+function renderAnaMonthly() {
+  var host = $("anaMonthly");
+  if (!host) return;
+  host.textContent = "";
+  // گروه‌بندی روزهای بازه بر اساس ماه جلالی
+  var buckets = {};
+  var order = [];
+  for (var i = anaSt.range - 1; i >= 0; i--) {
+    var key = keyDaysAgo(i);
+    var j = g2jParts(keyToDateNoon(key));
+    var mk = j.jy + "-" + j.jm;
+    if (!buckets[mk]) { buckets[mk] = { sum: 0, cnt: 0, label: JAL_MONTHS[j.jm - 1] + " " + toFa(j.jy), done: 0 }; order.push(mk); }
+    var s = dayStats(key);
+    if (s.pct !== null) { buckets[mk].sum += s.pct; buckets[mk].cnt++; buckets[mk].done += s.done; }
+  }
+  var months = order.slice(-6);
+  var wrap = document.createElement("div");
+  wrap.className = "ana-hbars";
+  for (var m = 0; m < months.length; m++) {
+    var bk = buckets[months[m]];
+    var avg = bk.cnt ? Math.round(bk.sum / bk.cnt) : 0;
+    var row = document.createElement("div");
+    row.className = "ana-hbar-row";
+    var lb = document.createElement("span");
+    lb.className = "ana-hbar-label";
+    lb.textContent = bk.label;
+    var tr = document.createElement("div");
+    tr.className = "ana-hbar-track";
+    var fl = document.createElement("div");
+    fl.className = "ana-hbar-fill" + (avg >= 80 ? " good" : avg < 30 && bk.cnt ? " bad" : "");
+    fl.style.width = avg + "%";
+    tr.appendChild(fl);
+    var val = document.createElement("span");
+    val.className = "ana-hbar-val";
+    val.textContent = toFa(avg) + "٪ • " + toFa(bk.done);
+    row.appendChild(lb);
+    row.appendChild(tr);
+    row.appendChild(val);
+    wrap.appendChild(row);
+  }
+  host.appendChild(wrap);
+}
+
+// تاریخچه زنجیره‌ها — رکوردهای روز کامل در بازه
+function renderAnaStreaks() {
+  var host = $("anaStreaks");
+  if (!host) return;
+  host.textContent = "";
+  var runs = [];
+  var cur = 0, startIdx = -1;
+  for (var i = anaSt.range - 1; i >= 0; i--) {
+    var key = keyDaysAgo(i);
+    var s = dayStats(key);
+    var full = s.total > 0 && (s.pct === 100 || (state.freezeUsed && state.freezeUsed[key]));
+    if (full) { if (cur === 0) startIdx = i; cur++; }
+    else if (cur > 0) { runs.push({ len: cur, from: keyDaysAgo(startIdx + cur - 1), to: keyDaysAgo(startIdx), now: false }); cur = 0; }
+  }
+  if (cur > 0) runs.push({ len: cur, from: keyDaysAgo(startIdx + cur - 1), to: keyDaysAgo(startIdx), now: true });
+  runs.sort(function (a, b) { return b.len - a.len; });
+  var wrap = document.createElement("div");
+  wrap.className = "ana-runs";
+  if (!runs.length) {
+    var e = document.createElement("div");
+    e.className = "cal-empty-small";
+    e.textContent = "هنوز زنجیره‌ای در این بازه نداشتی — یک روز کامل بساز 🔥";
+    wrap.appendChild(e);
+  }
+  for (var r = 0; r < Math.min(4, runs.length); r++) {
+    var run = runs[r];
+    var row = document.createElement("div");
+    row.className = "ana-run" + (run.now ? " now" : "");
+    var b = document.createElement("b");
+    b.textContent = "🔥 " + toFa(run.len) + " روز";
+    var when = document.createElement("span");
+    when.className = "ana-run-when";
+    when.textContent = faDate(run.from) + " تا " + faDate(run.to) + (run.now ? " — در جریان ✨" : "");
+    row.appendChild(b);
+    row.appendChild(when);
+    wrap.appendChild(row);
+  }
+  var best = document.createElement("div");
+  best.className = "ana-run";
+  var bb = document.createElement("b");
+  bb.textContent = "🏆 بهترین همیشگی: " + toFa(bestStreak()) + " روز";
+  best.appendChild(bb);
+  wrap.appendChild(best);
+  host.appendChild(wrap);
+}
+
+// ترکیب کارهای انجام‌شده در بازه
+function renderAnaMix() {
+  var host = $("anaMix");
+  if (!host) return;
+  host.textContent = "";
+  var taskById = {};
+  for (var i = 0; i < state.tasks.length; i++) taskById[state.tasks[i].id] = state.tasks[i];
+  var c = { habit: 0, normal: 0, star: 0, am: 0, pm: 0 };
+  for (var d = anaSt.range - 1; d >= 0; d--) {
+    var h = state.history[keyDaysAgo(d)] || {};
+    for (var id in h) {
+      if (h[id] !== true) continue;
+      var t = taskById[id];
+      if (!t) continue;
+      if (t.rep === true) c.habit++; else c.normal++;
+      if (t.star) c.star++;
+      if (t.slot === "am") c.am++; else if (t.slot === "pm") c.pm++;
+    }
+  }
+  var total = c.habit + c.normal;
+  var wrap = document.createElement("div");
+  wrap.className = "ana-hbars";
+  function addRow(label, val, max, cls) {
+    var row = document.createElement("div");
+    row.className = "ana-hbar-row";
+    var lb = document.createElement("span");
+    lb.className = "ana-hbar-label";
+    lb.textContent = label;
+    var tr = document.createElement("div");
+    tr.className = "ana-hbar-track";
+    var fl = document.createElement("div");
+    fl.className = "ana-hbar-fill " + (cls || "");
+    fl.style.width = (max ? Math.round((val / max) * 100) : 0) + "%";
+    tr.appendChild(fl);
+    var v = document.createElement("span");
+    v.className = "ana-hbar-val";
+    v.textContent = toFa(val);
+    row.appendChild(lb);
+    row.appendChild(tr);
+    row.appendChild(v);
+    wrap.appendChild(row);
+  }
+  var mx = Math.max(1, c.habit, c.normal);
+  addRow("🔁 عادت‌های روزانه", c.habit, mx, "good");
+  addRow("📌 کارهای عادی", c.normal, mx, "");
+  addRow("⭐ ستاره‌دار", c.star, mx, "");
+  addRow("🌅 صبح", c.am, mx, "");
+  addRow("🌙 شب", c.pm, mx, "");
+  host.appendChild(wrap);
+  var note = document.createElement("div");
+  note.className = "cal-empty-small";
+  note.textContent = "مجموع تیک‌های " + toFa(anaSt.range) + " روز اخیر: " + toFa(total) + " کار" + (total === 0 ? " — با اولین تیک شروع کن ⚡" : "");
+  host.appendChild(note);
+}
+
+// جزئیات روز انتخاب‌شده
+function anaSetDetail(key) {
+  anaSt.detailKey = key;
+  renderAnaDaily();
+  renderHeatmap();
+  renderAnaDetail();
+}
+
+function renderAnaDetail() {
+  var host = $("anaDetail");
+  if (!host) return;
+  var key = anaSt.detailKey || todayKey();
+  var s = dayStats(key);
+  host.textContent = "";
+  var box = document.createElement("div");
+  box.className = "ana-detail";
+  var head = document.createElement("div");
+  head.className = "ana-detail-head";
+  var t = document.createElement("b");
+  t.textContent = faDate(key);
+  var pct = document.createElement("span");
+  pct.className = "ana-detail-pct";
+  pct.textContent = s.total === 0 ? "بدون کار ثبت‌شده" : toFa(s.pct) + "٪ — " + toFa(s.done) + " از " + toFa(s.total) + " کار";
+  head.appendChild(t);
+  head.appendChild(pct);
+  box.appendChild(head);
+  if (s.total > 0) {
+    var done = doneMapFor(key);
+    var list = [];
+    var present = tasksPresentOn(key);
+    for (var i = 0; i < present.length; i++) {
+      list.push({ title: (present[i].rep === true ? "🔁 " : "") + present[i].title, done: !!done[present[i].id] });
+    }
+    for (var li = 0; li < list.length && li < 12; li++) {
+      var row = document.createElement("div");
+      row.className = "cal-row" + (list[li].done ? " cal-done" : "");
+      var ico = document.createElement("span");
+      ico.textContent = list[li].done ? "✅" : "⬜";
+      var tt = document.createElement("span");
+      tt.className = "cal-rtitle";
+      tt.textContent = list[li].title;
+      row.appendChild(ico);
+      row.appendChild(tt);
+      box.appendChild(row);
+    }
+    if (list.length > 12) {
+      var more = document.createElement("div");
+      more.className = "cal-empty-small";
+      more.textContent = "و " + toFa(list.length - 12) + " مورد دیگر…";
+      box.appendChild(more);
+    }
+    if (!list.length) {
+      var e0 = document.createElement("div");
+      e0.className = "cal-empty-small";
+      e0.textContent = "در این روز کاری برنامه‌ریزی نشده بود (شاید کارها بعداً ساخته شدند)";
+      box.appendChild(e0);
+    }
+  }
+  host.appendChild(box);
+}
+
+(function () {
+  var chips = $("anaRange") ? $("anaRange").querySelectorAll(".chip") : [];
+  for (var i = 0; i < chips.length; i++) {
+    (function (b) {
+      b.addEventListener("click", function () {
+        for (var j = 0; j < chips.length; j++) chips[j].className = "chip";
+        b.className = "chip active";
+        anaSt.range = parseInt(b.dataset.ar, 10) || 30;
+        renderAnaAll();
+        renderHabitStats();
+      });
+    })(chips[i]);
+  }
+  var acc = $("statsAcc");
+  if (acc) acc.addEventListener("toggle", function () { if (acc.open) renderAnaAll(); });
+})();
 
 // شروع هفته: شنبه (هفته‌ی ایرانی)
 function weekStartKey() {
@@ -5575,11 +6056,12 @@ function renderHabitStats() {
     return;
   }
   var today = todayKey();
+  var rangeWin = Math.max(7, Math.min(anaSt.range, 90));
   for (var i = 0; i < reps.length; i++) {
     var t = reps[i];
     var createdKey = dateKey(new Date(t.createdAt));
     var age = diffDays(today, createdKey) + 1;
-    var win = Math.max(1, Math.min(30, age));
+    var win = Math.max(1, Math.min(rangeWin, age));
     // فقط روزهای برنامه‌ریزی‌شده‌ی هفته در مخرج می‌آیند
     var exp = 0;
     var done = 0;
@@ -5608,7 +6090,7 @@ function renderHabitStats() {
     var track = document.createElement("div");
     track.className = "hs-track";
     var fill = document.createElement("div");
-    fill.className = "hs-fill";
+    fill.className = "hs-fill" + (pct >= 80 ? " hs-good" : pct < 30 ? " hs-bad" : "");
     fill.style.width = pct + "%";
     track.appendChild(fill);
     row.appendChild(top);
@@ -9046,7 +9528,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.13.0";
+var APP_VER = "3.14.0";
 var pendingImport = null;
 var importTries = 0;
 

@@ -82,6 +82,8 @@
         // ---- زنجیره با تاریخچه مصنوعی ----
         var base = w.sanitize({});
         w.state.tasks = base.tasks; w.state.history = {};
+        // روزهای اسنپ‌شده‌ی قدیمی (مثلاً از بازیابی آینه) را هم پاک کن تا dayStats تمیز باشد
+        w.state.daySnap = {};
         w.state.tasks.push({ id: 9001, title: "تست زنجیره", createdAt: 1, rep: true, due: "2020-01-01" });
         var today = w.todayKey();
         function keyOf(offset) { return w.keyDaysAgo(offset); }
@@ -165,6 +167,15 @@
 
         document.getElementById("summary").textContent = "نتیجه: " + pass + " موفق، " + fail + " ناموفق " + (fail === 0 ? "🎉" : "❌");
         document.getElementById("summary").style.color = fail === 0 ? "#22c55e" : "#ef4444";
+        // پاک‌سازی محیط تست برای اجرای بعدی (داده‌ی آزمایشی جایی ذخیره نمی‌ماند)
+        try {
+          w.localStorage.clear();
+        } catch (e2) {}
+        try {
+          if (w.indexedDB && w.indexedDB.databases) {
+            w.indexedDB.databases().then(function (dbs) { dbs.forEach(function (db) { if (db.name) w.indexedDB.deleteDatabase(db.name); }); }).catch(function () {});
+          }
+        } catch (e3) {}
       } catch (e) {
         out("خطای کلی اجرا", false, e.message);
         document.getElementById("summary").textContent = "نتیجه: " + pass + " موفق، " + fail + " ناموفق (با خطا)";
