@@ -1,5 +1,5 @@
-var CACHE = "karhaye-roozane-v16";
-var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg?v=3.7.1", "./icon-192.png?v=3.7.1", "./icon-512.png?v=3.7.1", "./apple-touch-icon.png?v=3.7.1", "./favicon-32.png?v=3.7.1"];
+var CACHE = "karhaye-roozane-v19";
+var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg?v=3.10.0", "./icon-192.png?v=3.10.0", "./icon-512.png?v=3.10.0", "./apple-touch-icon.png?v=3.10.0", "./favicon-32.png?v=3.10.0"];
 var ART = [];
 for (var i = 1; i <= 10; i++) ART.push("./cat-stage-" + (i < 10 ? "0" + i : i) + ".webp");
 
@@ -43,5 +43,28 @@ self.addEventListener("fetch", function (e) {
         return Response.error();
       });
     })
+  );
+});
+
+// اعلان از صفحه (حتی وقتی صفحه پشت‌زمینه است) — پیام از notifyUser می‌آید
+self.addEventListener("message", function (e) {
+  var d = e.data || {};
+  if (d.type !== "notify") return;
+  var title = typeof d.title === "string" && d.title ? d.title.slice(0, 120) : "کارهای روزانه";
+  var body = typeof d.body === "string" ? d.body.slice(0, 300) : "";
+  var opts = { body: body, icon: "./icon-192.png?v=3.10.0", badge: "./icon-192.png?v=3.10.0", dir: "rtl", lang: "fa", tag: typeof d.tag === "string" ? d.tag.slice(0, 40) : "kr" };
+  e.waitUntil(
+    self.registration.showNotification(title, opts).catch(function () {})
+  );
+});
+
+// کلیک روی اعلان: بازکردن/فوکوس کردن برنامه
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) if ("focus" in list[i]) return list[i].focus();
+      return self.clients.openWindow("./");
+    }).catch(function () {})
   );
 });

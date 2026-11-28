@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تست منطق — کارهای روزانه</title>
+<style>
+  body { font-family: Tahoma, sans-serif; background: #0f172a; color: #e2e8f0; padding: 20px; max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.1rem; color: #818cf8; }
+  .row { padding: 7px 10px; border-radius: 8px; margin-bottom: 6px; font-size: .85rem; background: #1e293b; }
+  .pass { border-right: 4px solid #22c55e; }
+  .fail { border-right: 4px solid #ef4444; color: #fca5a5; }
+  #summary { font-weight: bold; margin: 12px 0; }
+  .hint { font-size: .75rem; color: #94a3b8; line-height: 1.8; }
+  iframe { display: none; }
+</style>
+</head>
+<body>
+<h1>🧪 تست منطق برنامه (sanitize / ادغام / زنجیره / پیگیرها)</h1>
+<p class="hint">این صفحه فقط با سرور HTTP کار می‌کند (کلون هم‌مبدأ). اجرا:
+<code>python -m http.server</code> و باز کردن <code>/tests/logic_test.html</code></p>
+<div id="summary">در حال اجرا…</div>
+<div id="out"></div>
+<iframe id="app" src="../index.html"></iframe>
+<script>
+(function () {
+  var pass = 0, fail = 0;
+  function out(name, ok, extra) {
+    var d = document.createElement("div");
+    d.className = "row " + (ok ? "pass" : "fail");
+    d.textContent = (ok ? "✅ " : "❌ ") + name + (extra ? " — " + extra : "");
+    document.getElementById("out").appendChild(d);
+    if (ok) pass++; else fail++;
+  }
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      var w = document.getElementById("app").contentWindow;
+      try {
+        // ---- sanitize پایه ----
+        var s1 = w.sanitize({ tasks: [{ id: 1, title: "کار آزمایشی", createdAt: 1700000000000, rep: true, repDays: [6, 3, 9, "x", 3], due: "2026-01-01" }] });
+        out("sanitize کار تکراری با repDays نامعتبر", s1.tasks.length === 1 && s1.tasks[0].rep === true &&
+          JSON.stringify(s1.tasks[0].repDays) === "[3,6]", JSON.stringify(s1.tasks[0].repDays));
+        var s2 = w.sanitize({ tasks: [{ id: 2, title: "هفت‌روزه", createdAt: 1700000000000, rep: true, repDays: [0, 1, 2, 3, 4, 5, 6] }] });
+        out("repDays کامل ۷ روزه حذف می‌شود (یعنی هر روز)", s2.tasks[0].repDays === undefined);
+        var s3 = w.sanitize({ tasks: [{ id: 3, title: " ", createdAt: 1 }] });
+        out("کار بی‌نام رد می‌شود", s3.tasks.length === 0);
+
+        // ---- پیگیرها ----
+        var d4 = w.sanitizeTrackerDefs([{ id: "cabc1", name: " خواب ", icon: "😴", unit: "دقیقه", goal: 480, step: 30, max: 4800, color: "linear-gradient(90deg,#8b5cf6,#c4b5fd)", updatedAt: 123 }]);
+        out("sanitizeTrackerDefs پیگیر معتبر", d4.length === 1 && d4[0].name === "خواب" && d4[0].updatedAt === 123);
+        var d5 = w.sanitizeTrackerDefs([{ id: "hack<img>", name: "x", goal: 1 }, { id: "water", name: "", goal: 8 }, { id: "cabc2", name: "قدم", goal: 99999 }]);
+        out("defs خراب رد می‌شود (هدف خارج از بازه هم رد می‌شود)", d5.length === 0, "n=" + d5.length);
+        var d5b = w.sanitizeTrackerDefs([{ id: "cabc2", name: "قدم", icon: "🚶", unit: "قدم", goal: 6000, step: 500, max: 60000, color: "", updatedAt: 5 }]);
+        out("پیگیر معتبر با هدف ۶۰۰۰ پذیرفته می‌شود", d5b.length === 1 && d5b[0].goal === 6000);
+        var d6 = w.sanitizeTrackerDefs(undefined);
+        out("defs غایب → پیش‌فرض‌ها", d6.length === 5);
+        var d7 = w.sanitizeTrackerDefs([]);
+        out("defs خالیِ آگاهانه → خالی می‌ماند", Array.isArray(d7) && d7.length === 0);
+        var s8 = w.sanitize({ trackers: { water: { "2026-01-01": 8 }, cabc9: { "2026-01-01": 5000 }, evil: { "2026-01-01": 5 } } });
+        out("sanitize مقدار پیگیر دلخواه + رد کلید بیگانه", s8.trackers.cabc9 && s8.trackers.cabc9["2026-01-01"] === 5000 && !s8.trackers.evil && s8.trackers.water["2026-01-01"] === 8);
+        var s9 = w.sanitize({ trackers: { water: { "2026-01-01": 999 } } });
+        out("سقف آب ۲۰ لیوان", !s9.trackers.water || !s9.trackers.water["2026-01-01"]);
+
+        // ---- توابع روز/تکرار ----
+        out("weekdayOfKey", w.weekdayOfKey("2026-11-28") === new Date(2026, 10, 28).getDay());
+        out("repTaskOn روز برنامه‌ریزی‌شده", w.repTaskOn({ rep: true, repDays: [3] }, "2026-11-25") === true); // چهارشنبه=getDay 3
+        out("repTaskOn روز خارج از برنامه", w.repTaskOn({ rep: true, repDays: [3] }, "2026-11-28") === false);
+        out("repTaskOn بدون repDays = هر روز", w.repTaskOn({ rep: true }, "2026-11-28") === true);
+        out("repTaskOn کار غیرتکراری", w.repTaskOn({ rep: false }, "2026-11-28") === false);
+
+        // ---- ادغام defs در syncMergeStates ----
+        var local = { trackerDefs: [{ id: "water", name: "آب", icon: "💧", unit: "لیوان", goal: 8, step: 1, max: 20, color: "", updatedAt: 0 }, { id: "ca1", name: "قدم", icon: "🚶", unit: "قدم", goal: 100, step: 50, max: 1000, color: "", updatedAt: 1000 }] };
+        var cloud = { trackerDefs: [{ id: "water", name: "آب", icon: "💧", unit: "لیوان", goal: 12, step: 1, max: 20, color: "", updatedAt: 5000 }, { id: "cb2", name: "قرآن", icon: "📗", unit: "دقیقه", goal: 20, step: 5, max: 200, color: "", updatedAt: 3000 }] };
+        var m1 = w.syncMergeStates(local, { trackerDefs: 2000 }, cloud, { trackerDefs: 5000 }, {}, {});
+        out("ادغام defs: اجتماع + جدیدتر برنده", m1.state.trackerDefs.length === 3 &&
+          m1.state.trackerDefs.find(function (d) { return d.id === "water"; }).goal === 12 &&
+          !!m1.state.trackerDefs.find(function (d) { return d.id === "ca1"; }) &&
+          !!m1.state.trackerDefs.find(function (d) { return d.id === "cb2"; }));
+        var m2 = w.syncMergeStates(local, { trackerDefs: 2000 }, { trackerDefs: [] }, { trackerDefs: 5000 }, {}, { trackerDefs: { ca1: 9000 } });
+        out("سنگ‌قبر حذف defs", m2.state.trackerDefs.length === 1 && m2.state.trackerDefs[0].id === "water");
+
+        // ---- زنجیره با تاریخچه مصنوعی ----
+        var base = w.sanitize({});
+        w.state.tasks = base.tasks; w.state.history = {};
+        w.state.tasks.push({ id: 9001, title: "تست زنجیره", createdAt: 1, rep: true, due: "2020-01-01" });
+        var today = w.todayKey();
+        function keyOf(offset) { return w.keyDaysAgo(offset); }
+        w.state.history[keyOf(1)] = { 9001: true };
+        w.state.history[keyOf(2)] = { 9001: true };
+        w.state.history[keyOf(3)] = { 9001: true };
+        out("streakInfo سه روزه", w.streakInfo(9001, w.state.tasks[0]).n === 3);
+        w.state.history[keyOf(5)] = { 9001: true };
+        var info = w.streakInfo(9001, w.state.tasks[0]);
+        out("🧊 بخشش یک روز جاافتاده", info.n === 4 && info.forgave === true, "n=" + info.n);
+        w.state.tasks[0].repDays = [new Date().getDay()];
+        var info2 = w.streakInfo(9001, w.state.tasks[0]);
+        out("زنجیره با محدودیت روز هفته فقط روز امروز را می‌شمارد", info2.n === (w.state.history[today] ? 1 : 0), "n=" + info2.n);
+        w.state.tasks[0].repDays = undefined;
+
+        // ---- یخ زنجیره ----
+        w.ensureStreak();
+        out("ensureStreak مقدار پیش‌فرض", typeof w.state.streakFreezes === "number" && w.state.freezeUsed && typeof w.state.streakMilestoneRun === "number");
+        w.state.streakFreezes = 2; w.state.streakMilestoneRun = 0;
+        w.state.freezeUsed = {}; w.state.freezeUsed[keyOf(2)] = 123;
+        // streak با روز پل‌شده: امروز و دیروز کامل، پس‌پس‌روز پل‌شده
+        w.state.history[today] = { 9001: true };
+        var s = w.currentStreakTodayState();
+        out("پل یخ زنجیره در شمارش استریک", s >= 3, "s=" + s);
+        w.state.freezeUsed = {};
+        w.state.streakFreezes = 1; w.state.streakMilestoneRun = 0;
+
+        // ---- badgeContext پیگیر دلخواه ----
+        var ctx = w.badgeContext();
+        out("badgeContext شمارش پیگیر دلخواه", typeof ctx.customCount === "number" && typeof ctx.customDays === "number");
+        var bad = w.BADGES.find(function (b) { return b.id === "trkmaker"; });
+        out("نشان پیگیرساز ثبت شده", !!bad && bad.test({ customCount: 1, customDays: 0 }) === true);
+        var bad2 = w.BADGES.find(function (b) { return b.id === "trk30"; });
+        out("نشان مستمر ۳۰ روزه", !!bad2 && bad2.test({ customCount: 0, customDays: 30 }) === true && bad2.test({ customCount: 0, customDays: 29 }) === false);
+
+        // ---- سقف defs در ادغام محلی ----
+        w.state.trackerDefs = [];
+        for (var i = 0; i < 12; i++) w.state.trackerDefs.push({ id: "caa" + i, name: "پیگیر" + i, icon: "🎯", unit: "بار", goal: 1, step: 1, max: 10, color: "", updatedAt: 0 });
+        w.state.trackerDefs = w.sanitizeTrackerDefs(w.state.trackerDefs);
+        out("سقف ۱۰ پیگیر در اعتبارسنجی", w.state.trackerDefs.length === 10, "n=" + w.state.trackerDefs.length);
+        w.state.trackerDefs = w.defaultTrackerDefs();
+
+        document.getElementById("summary").textContent = "نتیجه: " + pass + " موفق، " + fail + " ناموفق " + (fail === 0 ? "🎉" : "❌");
+        document.getElementById("summary").style.color = fail === 0 ? "#22c55e" : "#ef4444";
+      } catch (e) {
+        out("خطای کلی اجرا", false, e.message);
+        document.getElementById("summary").textContent = "نتیجه: " + pass + " موفق، " + fail + " ناموفق (با خطا)";
+        document.getElementById("summary").style.color = "#ef4444";
+      }
+    }, 900);
+  });
+})();
+</script>
+</body>
+</html>

@@ -9,9 +9,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="کارهای روزانه">
 <title>کارهای روزانه من</title>
+<script>
+// اعمال تم قبل از رندر (بدون فلش) — حالت تاریک و رنگ دلخواه در localStorage
+(function () {
+  try {
+    var th = localStorage.getItem("kr_theme") || "light";
+    if (th === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    var ac = localStorage.getItem("kr_accent");
+    if (ac && /^#[0-9a-fA-F]{6}$/.test(ac)) {
+      document.documentElement.style.setProperty("--primary", ac);
+      var r = parseInt(ac.slice(1, 3), 16), g = parseInt(ac.slice(3, 5), 16), b = parseInt(ac.slice(5, 7), 16);
+      document.documentElement.style.setProperty("--primary-light", "rgba(" + r + "," + g + "," + b + ",0.12)");
+      var mt = document.querySelector('meta[name="theme-color"]');
+      if (mt) mt.setAttribute("content", ac);
+    }
+  } catch (e) {}
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.7.1">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.7.1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.10.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.10.0">
 <style>
   :root {
     --bg: #f0f4f8;
@@ -39,6 +56,55 @@
     justify-content: center;
   }
   .app { width: 100%; max-width: 620px; }
+
+  /* ---------- 🌙 حالت تاریک ---------- */
+  html[data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --primary-light: rgba(99,102,241,.18);
+    --success-light: rgba(16,185,129,.16);
+    --danger: #f87171;
+    --border: #334155;
+  }
+  html[data-theme="dark"] body { background: linear-gradient(160deg,#0b1120 0%,#0f172a 40%,#1e1b3a 100%); color: var(--text); }
+  html[data-theme="dark"] .card { box-shadow: 0 2px 14px rgba(0,0,0,.35); }
+  html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select {
+    background: #0f172a; color: var(--text); border-color: var(--border);
+  }
+  html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #64748b; }
+  html[data-theme="dark"] .chip { background: #1e293b; color: var(--muted); }
+  html[data-theme="dark"] .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  html[data-theme="dark"] .footer-btn { background: #0f172a; color: var(--text); border: 1px solid var(--border); }
+  html[data-theme="dark"] .tr-btn { background: var(--primary); }
+  html[data-theme="dark"] .tr-btn.minus, html[data-theme="dark"] .trk-mini, html[data-theme="dark"] .trk-manage-btn,
+  html[data-theme="dark"] .trk-chip, html[data-theme="dark"] .tr-track, html[data-theme="dark"] .hs-track,
+  html[data-theme="dark"] .progress-track, html[data-theme="dark"] .level-track { background: #0f172a; }
+  html[data-theme="dark"] .tr-btn.minus { color: var(--muted); border: 2px solid var(--border); }
+  html[data-theme="dark"] .trk-mini { color: var(--text); border: 2px solid var(--border); }
+  html[data-theme="dark"] .trk-manage-btn { color: var(--muted); border: 2px solid var(--border); }
+  html[data-theme="dark"] .trk-chip { color: var(--primary); border: 1.5px solid var(--border); }
+  html[data-theme="dark"] .modal-box { background: #1e293b; color: var(--text); }
+  html[data-theme="dark"] .badge-cell { background: #0f172a; border-color: var(--border); color: var(--text); }
+  html[data-theme="dark"] .badge-cell.unlocked { border-color: #f59e0b; background: rgba(245,158,11,.12); }
+  html[data-theme="dark"] .badge-cell .bh { color: var(--muted); }
+  html[data-theme="dark"] .week-bar-row, html[data-theme="dark"] .hm-cell { outline-color: var(--border); }
+  html[data-theme="dark"] .empty-msg, html[data-theme="dark"] .wr-line, html[data-theme="dark"] .grat-when,
+  html[data-theme="dark"] .letter-meta, html[data-theme="dark"] .tr-val, html[data-theme="dark"] .hs-pct,
+  html[data-theme="dark"] .trk-row-goal { color: var(--muted); }
+  html[data-theme="dark"] .letter-seal { color: #fbbf24; }
+  html[data-theme="dark"] .toast { background: #334155; color: var(--text); }
+  html[data-theme="dark"] .imp-note, html[data-theme="dark"] .card-hint { color: var(--muted); }
+  html[data-theme="dark"] .section-title, html[data-theme="dark"] .task-title, html[data-theme="dark"] .hs-name { color: var(--text); }
+  html[data-theme="dark"] .trk-dot { border-color: #1e293b; box-shadow: 0 0 0 1px var(--border); }
+  html[data-theme="dark"] .trk-dot.sel { border-color: #e2e8f0; }
+  html[data-theme="dark"] .streak-badge { background: rgba(249,115,22,.18); }
+  html[data-theme="dark"] .acct-in { background: #0f172a; color: var(--text); }
+  html[data-theme="dark"] .reward-modal { background: #1e293b; color: var(--text); }
+  html[data-theme="dark"] .imp-line { border-color: var(--border); }
+  html[data-theme="dark"] .day-card, html[data-theme="dark"] .done-row { background: #1e293b; }
+  html[data-theme="dark"] .brow input, html[data-theme="dark"] .brow select { background: #0f172a; color: var(--text); }
 
   header { text-align: center; margin-bottom: 12px; }
   header h1 { font-size: 1.4rem; color: var(--primary); }
@@ -234,6 +300,10 @@
   .bday-when { font-size: .82rem; white-space: nowrap; }
   .bday-soon { color: #9d174d; font-weight: bold; }
   #bdayBanner { background: linear-gradient(90deg, #fdf2f8, #fef9c3); border: 2px solid #fbcfe8; color: #9d174d; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; text-align: center; font-weight: bold; }
+#bkBanner { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: linear-gradient(90deg, #fffbeb, #fef3c7); border: 2px solid #fcd34d; color: #92400e; border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; font-size: .88rem; font-weight: bold; }
+html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-color: #92400e; color: #fbbf24; }
+#bkBanner button { font-family: inherit; font-size: .8rem; border: none; border-radius: 10px; padding: 8px 12px; cursor: pointer; background: #92400e; color: #fff; }
+#bkBanner button.bk-x { background: transparent; color: inherit; font-size: 1rem; padding: 4px 6px; }
 
   #remBanner { background: linear-gradient(90deg, #eef2ff, #e0f2fe); border: 2px solid #c7d2fe; color: #3730a3; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-weight: bold; align-items: center; gap: 10px; }
   #remBanner .rem-banner-text { flex: 1; word-break: break-word; }
@@ -328,9 +398,35 @@
   .tr-val { font-size: .74rem; color: var(--muted); margin-top: 3px; }
   .tr-btn { background: var(--primary); color: #fff; border: none; border-radius: 10px; width: 36px; height: 34px; font-size: 1rem; cursor: pointer; flex: none; }
   .tr-btn.minus { background: #fff; color: var(--muted); border: 2px solid var(--border); }
-  .tr-sleep input { width: 74px; flex: none; border: 2px solid var(--border); border-radius: 10px; padding: 7px 8px; font-family: inherit; font-size: .85rem; box-sizing: border-box; outline: none; text-align: center; }
-  .tr-sleep input:focus { border-color: var(--primary); }
-  .tr-sleep .tr-fill { background: linear-gradient(90deg, #8b5cf6, #c4b5fd); }
+
+  /* ⚙️ مدیریت پیگیرها */
+  .trk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .trk-manage-btn { background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 6px 12px; font-family: inherit; font-size: .8rem; cursor: pointer; color: var(--muted); flex: none; }
+  .trk-manage-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .trk-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: .88rem; }
+  .trk-row:last-child { border-bottom: none; }
+  .trk-row-name { flex: 1; min-width: 0; word-break: break-word; }
+  .trk-row-goal { color: var(--muted); font-size: .74rem; white-space: nowrap; }
+  .trk-mini { background: #f1f5f9; border: 2px solid var(--border); border-radius: 8px; width: 34px; height: 30px; cursor: pointer; font-size: .85rem; flex: none; font-family: inherit; }
+  .trk-mini.del { color: var(--danger); }
+  .trk-act { background: var(--primary); color: #fff; }
+  .trk-act2 { background: #f1f5f9 !important; color: var(--muted) !important; }
+  .trk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .trk-chip { background: var(--primary-light); color: var(--primary); border: 1.5px solid transparent; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: .8rem; cursor: pointer; }
+  .trk-chip:hover { border-color: var(--primary); }
+  #trkForm .brow { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .trk-form-in { border: 2px solid var(--border); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: .9rem; outline: none; box-sizing: border-box; min-width: 0; flex: 1; }
+  .trk-form-in:focus { border-color: var(--primary); }
+  .trk-colors { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .trk-dot { width: 30px; height: 30px; border-radius: 999px; cursor: pointer; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--border); box-sizing: border-box; }
+  .trk-dot.sel { border-color: #1f2937; }
+
+  /* 🔁 روزهای تکرار */
+  .rep-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .rep-day { background: #fff; border: 2px solid var(--border); border-radius: 999px; padding: 7px 12px; font-family: inherit; font-size: .85rem; cursor: pointer; color: var(--muted); }
+  .rep-day.sel { background: var(--primary); color: #fff; border-color: var(--primary); }
+  html[data-theme="dark"] .rep-day { background: #0f172a; color: var(--muted); }
+  html[data-theme="dark"] .rep-day.sel { background: var(--primary); color: #fff; }
 
   /* 📈 آمار عادت‌ها */
   .hs-row { padding: 9px 2px; border-bottom: 1px dashed var(--border); }
@@ -845,6 +941,7 @@
     <b class="global-wallet-value" id="globalCoinsLbl">۰</b>
   </div>
   <div id="bdayBanner" style="display:none"></div>
+<div id="bkBanner" style="display:none"></div>
   <div id="remBanner" style="display:none"></div>
   <header>
     <h1>✅ کارهای روزانه من</h1>
@@ -959,17 +1056,11 @@
   </div>
 
   <div class="card">
-    <h2 class="section-title">💧 پیگیری سریع</h2>
-    <div id="trackerList"></div>
-    <div class="tr-row tr-sleep">
-      <span class="tr-name">😴 خواب دیشب</span>
-      <div class="tr-main">
-        <div class="tr-track"><div class="tr-fill" id="sleepFill"></div></div>
-        <div class="tr-val" id="sleepVal">—</div>
-      </div>
-      <input type="number" id="sleepInput" min="0" max="16" step="0.5" placeholder="ساعت" inputmode="decimal">
-      <button type="button" class="tr-btn" id="sleepSave">💾</button>
+    <div class="trk-head">
+      <h2 class="section-title">📊 پیگیری سریع</h2>
+      <button type="button" class="trk-manage-btn" id="trkManageBtn">⚙️ مدیریت</button>
     </div>
+    <div id="trackerList"></div>
   </div>
 
   <div class="card">
@@ -1296,6 +1387,15 @@
   </div>
 
   <div class="card">
+    <h2 class="section-title">🎨 ظاهر برنامه</h2>
+    <div class="footer-row">
+      <button type="button" class="footer-btn" id="themeToggle">🌙 حالت تاریک</button>
+    </div>
+    <div class="trk-colors" id="accentRow" style="margin-top:12px"></div>
+    <p class="card-hint" style="margin-top:8px">رنگ اصلی برنامه را انتخاب کن.</p>
+  </div>
+
+  <div class="card">
     <h2 class="section-title">👤 پروفایل من</h2>
     <div id="pfAvRow"></div>
     <div class="pf-row">
@@ -1401,6 +1501,58 @@
       <div class="modal-actions">
         <button type="button" id="pwdCancel">انصراف</button>
         <button type="button" id="pwdOk">تأیید</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trkModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="trkMTitle">
+    <div class="modal-box">
+      <h3 id="trkMTitle">⚙️ مدیریت پیگیرها</h3>
+      <p class="imp-note">هر پیگیری بخوای بساز: اسم، ایموجی، واحد و هدف روزانه‌اش را خودت انتخاب کن. داده‌های پیگیر حذف‌شده نگه داشته می‌شود و با ساختن دوباره برمی‌گردد. پیگیرهای دلخواه سکه و XP نمی‌دهند.</p>
+      <div id="trkManageList"></div>
+      <div class="modal-actions" style="margin-top:10px">
+        <button type="button" id="trkAddBtn" class="trk-act">➕ پیگیر تازه</button>
+        <button type="button" id="trkResetBtn" class="trk-act trk-act2">♻️ پیش‌فرض‌ها</button>
+      </div>
+      <div id="trkPresets">
+        <p class="imp-note" style="margin-top:10px;margin-bottom:0">برای شروع سریع یکی را بزن:</p>
+        <div class="trk-chips" id="trkChipRow"></div>
+      </div>
+      <form id="trkForm" style="display:none;margin-top:14px">
+        <div class="brow">
+          <input type="text" id="trkName" class="trk-form-in" placeholder="نام (مثلاً خواب)" maxlength="30" autocomplete="off">
+          <input type="text" id="trkIcon" class="trk-form-in" placeholder="ایموجی" maxlength="12" autocomplete="off" style="flex:none;width:88px;text-align:center">
+        </div>
+        <div class="brow">
+          <input type="text" id="trkUnit" class="trk-form-in" placeholder="واحد (مثلاً دقیقه)" maxlength="15" autocomplete="off">
+          <input type="number" id="trkGoal" class="trk-form-in" placeholder="هدف روزانه" min="1" max="9999" inputmode="numeric">
+        </div>
+        <div class="brow">
+          <input type="number" id="trkStep" class="trk-form-in" placeholder="گامِ هر بار (+)" min="1" max="9999" inputmode="numeric">
+        </div>
+        <div class="trk-colors" id="trkColorRow"></div>
+        <p class="acct-msg" id="trkErr"></p>
+        <div class="modal-actions">
+          <button type="button" id="trkFormCancel">انصراف</button>
+          <button type="submit" id="trkFormSave">💾 ذخیره</button>
+        </div>
+      </form>
+      <div class="modal-actions">
+        <button type="button" id="trkClose">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="repModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="repMTitle">
+    <div class="modal-box">
+      <h3 id="repMTitle">🔁 روزهای تکرار</h3>
+      <p class="imp-note">این کار فقط در روزهای انتخاب‌شده به لیست برمی‌گردد. هیچ روزی انتخاب نکنی یعنی همه‌ی روزها.</p>
+      <div class="rep-days" id="repDayRow"></div>
+      <p class="acct-msg" id="repErr"></p>
+      <div class="modal-actions">
+        <button type="button" id="repCancel">انصراف</button>
+        <button type="button" id="repRemove" style="display:none">🚫 برداشتن تکرار</button>
+        <button type="button" id="repSave">💾 ذخیره</button>
       </div>
     </div>
   </div>
@@ -1718,7 +1870,115 @@ var bootHadNoStoredState = false;
   if (!raw) bootHadNoStoredState = true;
   if (typeof raw === "string" && raw.indexOf("ENC1:") === 0) bootEncrypted = true;
 })();
-var state = bootEncrypted ? { tasks: [], history: {}, birthdays: [], brain: [], notes: {}, reminders: [], goals: [], pomos: {}, moods: {}, gratitude: {}, badges: {}, letters: [], challenges: [], trackers: { water: {}, book: {}, sleep: {} }, journals: {}, friends: [], myName: "" } : loadState();
+/* ==================# 📊 پیگیرهای قابل ویرایش #================== */
+// تعریف پیگیرها در خود state ذخیره می‌شود تا هر کاربر بتواند هر پیگیری بسازد/ویرایش کند.
+// شناسه‌های قدیمی (water/book/sport/meditation/food/sleep) حفظ شده‌اند تا پاداش‌ها و آمار بشکنند.
+var DEFAULT_TRACKER_DEFS = [
+  { id: "water", name: "آب", icon: "💧", unit: "لیوان", goal: 8, step: 1, max: 20, color: "linear-gradient(90deg,#0ea5e9,#38bdf8)", updatedAt: 0 },
+  { id: "book", name: "کتاب", icon: "📖", unit: "دقیقه", goal: 30, step: 10, max: 480, color: "linear-gradient(90deg,#8b5cf6,#c4b5fd)", updatedAt: 0 },
+  { id: "sport", name: "ورزش", icon: "🏃", unit: "دقیقه", goal: 30, step: 10, max: 240, color: "linear-gradient(90deg,#f97316,#fb923c)", updatedAt: 0 },
+  { id: "meditation", name: "مدیتیشن", icon: "🧘", unit: "دقیقه", goal: 10, step: 5, max: 60, color: "linear-gradient(90deg,#10b981,#6ee7b7)", updatedAt: 0 },
+  { id: "food", name: "تغذیه", icon: "🥗", unit: "وعده", goal: 3, step: 1, max: 10, color: "linear-gradient(90deg,#84cc16,#bef264)", updatedAt: 0 }
+];
+var TRK_ID_RE = /^(water|book|sport|meditation|food|sleep|c[0-9a-z]{3,14})$/;
+var TRK_LEGACY_CAPS = { water: 20, book: 480, sport: 240, meditation: 60, food: 10, sleep: 960 };
+var TRK_MAX_DEFS = 10;
+
+function defaultTrackerDefs() { return JSON.parse(JSON.stringify(DEFAULT_TRACKER_DEFS)); }
+
+function sanitizeTrackerDefs(arr) {
+  var out = [];
+  if (Array.isArray(arr)) {
+    var ids = {};
+    for (var i = 0; i < arr.length && out.length < TRK_MAX_DEFS; i++) {
+      var d = arr[i];
+      if (!d || typeof d !== "object") continue;
+      var id = typeof d.id === "string" ? d.id : "";
+      if (!TRK_ID_RE.test(id) || ids[id]) continue;
+      var name = typeof d.name === "string" ? d.name.trim().slice(0, 30) : "";
+      if (!name) continue;
+      var goal = Math.round(Number(d.goal));
+      if (!isFinite(goal) || goal < 1 || goal > 9999) continue;
+      var icon = typeof d.icon === "string" && d.icon.trim() ? d.icon.trim().slice(0, 12) : "🎯";
+      var unit = typeof d.unit === "string" && d.unit.trim() ? d.unit.trim().slice(0, 15) : "بار";
+      var step = Math.round(Number(d.step));
+      if (!isFinite(step) || step < 1 || step > 9999) step = 1;
+      var max = Math.round(Number(d.max));
+      if (!isFinite(max) || max < goal) max = goal;
+      if (max > 100000) max = 100000;
+      var color = (typeof d.color === "string" && d.color.indexOf("linear-gradient(") === 0 && d.color.length <= 130) ? d.color : "";
+      var up = Math.round(Number(d.updatedAt));
+      ids[id] = 1;
+      out.push({ id: id, name: name, icon: icon, unit: unit, goal: goal, step: step, max: max, color: color, updatedAt: (isFinite(up) && up > 0) ? up : 0 });
+    }
+  }
+  // آرایه‌ی خالی یعنی کاربر همه را حذف کرده — همان خالی می‌ماند؛ فقط کلیدِ غایب/نامعتبر به پیش‌فرض برمی‌گردد
+  if (!Array.isArray(arr)) return defaultTrackerDefs();
+  return out;
+}
+
+function trackerDefs() {
+  return Array.isArray(state.trackerDefs) ? state.trackerDefs : DEFAULT_TRACKER_DEFS;
+}
+
+// مقدار امروز یک پیگیر؛ حتی اگر پیگیر حذف شده یا کلیدش در state نباشد خطا نمی‌دهد
+function tkVal(id) {
+  var t = state.trackers && state.trackers[id];
+  return (t && t[todayKey()]) || 0;
+}
+
+// گارد فیلدهای یخ زنجیره برای stateهای قدیمی/بازیابی‌شده
+function ensureStreak() {
+  if (typeof state.streakFreezes !== "number" || !isFinite(state.streakFreezes)) state.streakFreezes = 1;
+  state.streakFreezes = Math.max(0, Math.min(5, Math.round(state.streakFreezes)));
+  if (!state.freezeUsed || typeof state.freezeUsed !== "object") state.freezeUsed = {};
+  if (typeof state.streakMilestoneRun !== "number" || !isFinite(state.streakMilestoneRun)) state.streakMilestoneRun = 0;
+}
+
+var STREAK_MILESTONE_STEP = 7; // هر ۷ روز زنجیره کامل، پاداش
+
+// پاداش زنجیره‌ی چندروزه — فقط یک‌بار در هر رکورد زنجیره
+function checkStreakMilestone() {
+  ensureStreak();
+  var s = currentStreakTodayState();
+  var last = state.streakMilestoneRun || 0;
+  if (s > 0 && s % STREAK_MILESTONE_STEP === 0 && s > last) {
+    state.streakMilestoneRun = s;
+    addXp(20, "پاداش زنجیره‌ی " + STREAK_MILESTONE_STEP + "روزه");
+    addCoins(10, "پاداش زنجیره‌ی " + STREAK_MILESTONE_STEP + "روزه");
+    showToast("🔥 " + toFa(s) + " روز پشت‌سرهم کامل! پاداش زنجیره گرفت (+۲۰ XP، +۱۰ سکه)");
+    cloudFeedPost("زنجیره‌ی " + toFa(s) + " روزه‌اش را حفظ کرد 🔥");
+  } else if (s < last) {
+    // زنجیره شکسته؛ رکورد مایل‌استون از نو
+    state.streakMilestoneRun = 0;
+  }
+}
+
+// اگر دیروز کامل نشده بود، یک یخ زنجیره آن را پل می‌زند (روزی یک‌بار در شروع اپ)
+function applyStreakFreezeIfNeeded() {
+  ensureStreak();
+  try {
+    var today = todayKey();
+    if (window.localStorage.getItem("kr_freezeChecked") === today) return;
+    window.localStorage.setItem("kr_freezeChecked", today);
+  } catch (e) { return; }
+  var yKey = keyDaysAgo(1);
+  if (state.freezeUsed[yKey]) return;
+  var s = dayStats(yKey);
+  if (s.total > 0 && s.pct !== null && s.pct < 100 && state.streakFreezes > 0) {
+    state.streakFreezes--;
+    state.freezeUsed[yKey] = Date.now();
+    var fuKeys = Object.keys(state.freezeUsed);
+    if (fuKeys.length > 60) {
+      fuKeys.sort();
+      for (var i = 0; i < fuKeys.length - 60; i++) delete state.freezeUsed[fuKeys[i]];
+    }
+    saveState();
+    showToast("🧊 دیروز کامل نشده بود ولی یخِ زنجیره مصرف شد — زنجیره‌ات زنده ماند!");
+  }
+}
+
+var state = bootEncrypted ? { tasks: [], history: {}, birthdays: [], brain: [], notes: {}, reminders: [], goals: [], pomos: {}, moods: {}, gratitude: {}, badges: {}, letters: [], challenges: [], trackers: { water: {}, book: {}, sport: {}, meditation: {}, food: {} }, trackerDefs: defaultTrackerDefs(), streakFreezes: 1, freezeUsed: {}, streakMilestoneRun: 0, journals: {}, friends: [], myName: "" } : loadState();
 
 function loadState() {
   return sanitize(storageGet() || {});
@@ -2016,10 +2276,24 @@ function firstDoneDay(id) {
   return typeof v === "undefined" ? null : v;
 }
 
+// شماره‌ی روز هفته برای کلید تاریخ (۰=یکشنبه تا ۶=شنبه)
+function weekdayOfKey(key) {
+  var p = key.split("-");
+  return new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+}
+// آیا کار تکراری در این روز برنامه دارد؟ (repDays خالی یعنی هر روز)
+function repTaskOn(task, key) {
+  if (task.rep !== true) return false;
+  if (Array.isArray(task.repDays) && task.repDays.length) {
+    return task.repDays.indexOf(weekdayOfKey(key)) !== -1;
+  }
+  return true;
+}
+
 // آیا کار یک‌بازی در روز key حاضر است؟
 function oneOffPresent(task, key) {
-  // کار تکراری: از روزِ سررسید به بعد هر روز حاضر است (تکرارش مهم نیست)
-  if (task.rep === true) return key >= task.due;
+  // کار تکراری: از روزِ سررسید به بعد، فقط در روزهای انتخاب‌شده‌ی هفته
+  if (task.rep === true) return key >= task.due && repTaskOn(task, key);
   var fd = firstDoneDay(task.id);
   if (fd !== null && fd < key) return false;      // قبلاً (قبل از این روز) تمام شده
   if (fd === key) return key >= task.due;          // همین امروز تمام شده: فقط اگر در روزِ سررسید/بعدِ آن
@@ -2037,8 +2311,8 @@ function tasksPresentOn(key) {
     if (t.due) {
       if (oneOffPresent(t, key)) list.push(t);
     } else if (t.createdAt <= endMs) {
-      // کار تکراری هر روز برمی‌گردد؛ کار عادی یک‌بارمصرف است و بعد از تیک حذف می‌شود
-      if (t.rep === true || fd === null || fd >= key) list.push(t);
+      // کار تکراری در روزهای برنامه‌ریزی‌شده برمی‌گردد؛ کار عادی یک‌بارمصرف است و بعد از تیک حذف می‌شود
+      if (t.rep === true ? repTaskOn(t, key) : (fd === null || fd >= key)) list.push(t);
     }
   }
   return list;
@@ -2081,10 +2355,11 @@ function currentStreakTodayState() {
   var start = dayStats(todayKey()).pct === 100 ? 0 : 1;
   var streak = 0;
   for (var i = start; i < 3650; i++) {
-    var s = dayStats(keyDaysAgo(i));
+    var k = keyDaysAgo(i);
+    var s = dayStats(k);
     if (s.total === 0) continue; // روز بی‌کار، نمی‌شکند و نمی‌شمارد
-    if (s.pct === 100) streak++;
-    else break;
+    if (s.pct === 100 || (state.freezeUsed && state.freezeUsed[k])) { streak++; continue; } // روز کامل یا پل‌زده‌شده با 🧊
+    break;
   }
   return streak;
 }
@@ -2127,6 +2402,7 @@ function renderAll() {
   renderHeader();
   renderQuote();
   renderBdayBanner();
+  renderBackupBanner();
   renderRemBanner();
   renderTasks();
   renderDone();
@@ -2313,7 +2589,7 @@ function buildDoneRow(task, dayKey, isOlder) {
   title.textContent = task.title;
 
   if (task.rep === true) {
-    var st = taskStreak(task.id);
+    var st = taskStreak(task.id, task);
     if (st >= 1) {
       var sb = document.createElement("span");
       sb.className = "streak-badge";
@@ -2466,7 +2742,7 @@ function buildTaskRow(task, done, opts) {
   badge.textContent = "✔ انجام شد";
 
   if (task.rep === true) {
-    var st = taskStreak(task.id);
+    var st = taskStreak(task.id, task);
     if (st >= 1) {
       var sb = document.createElement("span");
       sb.className = "streak-badge";
@@ -2552,14 +2828,8 @@ function openJournal(taskId) {
 }
 
 function toggleRep(id) {
-  for (var i = 0; i < state.tasks.length; i++) {
-    if (state.tasks[i].id === id) { state.tasks[i].rep = !state.tasks[i].rep; break; }
-  }
-  snapshotDay();
-  saveState();
-  markDirty();
-  renderAll();
-  showToast(state.tasks.some(function (t) { return t.id === id && t.rep === true; }) ? "این کار هر روز تکرار می‌شود 🔁" : "تکرار برداشته شد (یک‌بارمصرف)");
+  // باز کردن انتخابگر روزهای هفته؛ روشن/خاموش کردن تکرار داخل همان مودال انجام می‌شود
+  repModalOpen(id);
 }
 
 function toggleStar(id) {
@@ -2734,6 +3004,32 @@ function renderStats() {
   grid.appendChild(statBox("🏆", toFa(best), "بهترین رکورد"));
   grid.appendChild(statBox("✅", toFa(totalN), "مجموع کارهای انجام‌شده"));
   grid.appendChild(statBox("📈", avg === null ? "—" : toFa(avg) + "٪", "میانگین هفت روز"));
+  grid.appendChild(statBox("🧊", toFa(state.streakFreezes || 0), "یخ زنجیره"));
+
+  // دکمه خرید یخ زنجیره (حداکثر ۲ عدد در جیب)
+  if ((state.streakFreezes || 0) < 2) {
+    var buyRow = document.createElement("div");
+    buyRow.style.cssText = "display:flex;justify-content:center;margin-top:8px";
+    var buyBtn = document.createElement("button");
+    buyBtn.type = "button";
+    buyBtn.className = "footer-btn";
+    buyBtn.textContent = "🧊 خرید یخ زنجیره (۳۰ سکه)";
+    buyBtn.title = "اگر یک روز کارها کامل نشود، یخ زنجیره را نجات می‌دهد";
+    buyBtn.addEventListener("click", function () {
+      ensureStreak();
+      if ((state.coins || 0) < 30) { showToast("برای یخ زنجیره ۳۰ سکه لازم است ❌"); return; }
+      if ((state.streakFreezes || 0) >= 2) { showToast("حداکثر ۲ یخ در جیب داری 🧊"); return; }
+      addCoins(-30, "خرید یخ زنجیره");
+      state.streakFreezes++;
+      scheduleSave();
+      markDirty();
+      renderStats();
+      renderXpBits();
+      showToast("یک یخ زنجیره خریدی 🧊 (جیب: " + toFa(state.streakFreezes) + ")");
+    });
+    buyRow.appendChild(buyBtn);
+    grid.appendChild(buyRow);
+  }
 
   // نوارهای هفت روز
   var bars = $("weekBars");
@@ -2816,6 +3112,43 @@ function renderBdayBanner() {
   var txt = todays.map(function (t) { return "«" + t.name + "» (" + toFa(t.age) + " سالگی)"; }).join(" و ");
   el.textContent = "🎂🎉 امروز تولد " + txt + " مبارک!";
   el.style.display = "block";
+}
+
+// یادآور پشتیبان‌گیری: اگر بیشتر از ۳۰ روز از آخرین پشتیبان گذشته باشد، بنر آرام بالای خانه
+function renderBackupBanner() {
+  var el = $("bkBanner");
+  if (!el) return;
+  el.textContent = "";
+  var hasData = state.tasks.length > 0 || Object.keys(state.history || {}).length > 2 || Object.keys(state.notes || {}).length > 0;
+  if (!hasData) { el.style.display = "none"; return; }
+  var last = state.lastBackupAt;
+  if (last && (Date.now() - last) < 30 * 86400000) { el.style.display = "none"; return; }
+  try {
+    if (window.localStorage.getItem("kr_bkDismiss") === todayKey()) { el.style.display = "none"; return; }
+  } catch (e) {}
+  var msg = document.createElement("span");
+  msg.textContent = "⚠️ خیلی وقته پشتیبان نگرفتی — همه‌ی داده‌ها فقط روی همین دستگاه‌اند";
+  var row = document.createElement("span");
+  row.style.cssText = "display:flex;gap:6px;align-items:center";
+  var go = document.createElement("button");
+  go.type = "button";
+  go.textContent = "💾 پشتیبان بگیر";
+  go.addEventListener("click", function () {
+    el.style.display = "none";
+    exportData();
+  });
+  var x = document.createElement("button");
+  x.type = "button";
+  x.className = "bk-x";
+  x.textContent = "✕";
+  x.setAttribute("aria-label", "بستن یادآور پشتیبان");
+  x.addEventListener("click", function () {
+    el.style.display = "none";
+    try { window.localStorage.setItem("kr_bkDismiss", todayKey()); } catch (e) {}
+  });
+  row.appendChild(go); row.appendChild(x);
+  el.appendChild(msg); el.appendChild(row);
+  el.style.display = "flex";
 }
 
 function renderBirthdays() {
@@ -2970,6 +3303,28 @@ $("notifyBtn").addEventListener("click", function () {
   }).catch(function () { showToast("درخواست اجازه ناموفق بود"); });
 });
 
+// اعلان از طریق سرویس‌ورکر (حتی وقتی صفحه پشت‌زمینه است) با بازگشت به Notification معمولی
+function notifyUser(title, body, tag) {
+  if (!state.notifyOn) return;
+  var payload = { type: "notify", title: title, body: body || "", tag: tag || "kr" };
+  var fallback = function () {
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification(title, { body: body || "" });
+    } catch (e) {}
+  };
+  try {
+    if (!("serviceWorker" in navigator)) { fallback(); return; }
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage(payload);
+      return;
+    }
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (reg && reg.active) reg.active.postMessage(payload);
+      else fallback();
+    }).catch(fallback);
+  } catch (e) { fallback(); }
+}
+
 function maybeNotifyBirthday() {
   if (!state.notifyOn) return;
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
@@ -2981,7 +3336,7 @@ function maybeNotifyBirthday() {
     if (info && info.inDays === 0) names.push(state.birthdays[i].name);
   }
   if (names.length === 0) return;
-  try { new Notification("🎂 تولد!", { body: "امروز تولد " + names.join(" و ") + " است!" }); } catch (e) {}
+  notifyUser("🎂 تولد!", "امروز تولد " + names.join(" و ") + " است!", "bday");
   state.lastNotifyDay = today;
   saveState();
 }
@@ -3039,11 +3394,7 @@ function checkReminders() {
   if (changed) {
     saveState();
     for (var j = 0; j < fired.length; j++) {
-      try {
-        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-          new Notification("⏰ یادآور", { body: fired[j].text });
-        }
-      } catch (e) {}
+      notifyUser("⏰ یادآور", fired[j].text, "rem" + fired[j].id);
     }
     showToast("⏰ یادآور: " + fired[0].text);
     renderAll();
@@ -3243,12 +3594,15 @@ function renderQuote() {
 
 // چند روز پشت‌سرهم این کار تیک خورده (اگر امروز نخورده، تا دیروز می‌شماریم)
 // قانون 🧊: یک روزِ جاافتاده زنجیره را نمی‌شکند — اگر فردایش جبران کنی، زنجیره زنده می‌ماند
-function streakInfo(id) {
+// روزهای خارج از برنامه‌ی هفتگی (repDays) نه شمرده می‌شوند و نه زنجیره را می‌شکنند
+function streakInfo(id, task) {
   var n = 0, i = 0;
   if (!doneMapFor(todayKey())[id]) i = 1;
   var forgave = false;
   for (; i < 3650; i++) {
-    var h = state.history[keyDaysAgo(i)];
+    var k = keyDaysAgo(i);
+    if (task && Array.isArray(task.repDays) && task.repDays.length && !repTaskOn(task, k)) continue;
+    var h = state.history[k];
     if (h && h[id]) { n++; continue; }
     if (!forgave && n > 0) { forgave = true; continue; } // 🧊 یک‌بار بخشش
     break;
@@ -3256,8 +3610,8 @@ function streakInfo(id) {
   return { n: n, forgave: forgave };
 }
 
-function taskStreak(id) {
-  return streakInfo(id).n;
+function taskStreak(id, task) {
+  return streakInfo(id, task).n;
 }
 
 /* ==================# 🏆 امتیاز و سطح #================== */
@@ -3361,6 +3715,24 @@ function renderWeekReview() {
   l2.className = "wr-line";
   l2.textContent = "بهترین روز: " + weekdayNameFromKey(bestDay) + " (" + toFa(bestPct) + "٪) • " + toFa(ticks) + " کار انجام دادی 💪";
   el.appendChild(l2);
+  // جمع هفته‌ی هر پیگیر (پیش‌فرض و دلخواه)
+  var defs = trackerDefs();
+  for (var di = 0; di < defs.length; di++) {
+    var def = defs[di];
+    var dayMap = state.trackers[def.id] || {};
+    var wsum = 0;
+    for (var wj = 0; ; wj++) {
+      var wk = keyDaysAgo(wj);
+      if (wk < ws) break;
+      wsum += dayMap[wk] || 0;
+    }
+    if (wsum > 0) {
+      var wl = document.createElement("div");
+      wl.className = "wr-line wr-trk";
+      wl.textContent = def.icon + " " + def.name + ": " + toFa(wsum) + " " + def.unit + " این هفته" + (wsum >= def.goal * 7 ? " 🎉" : "");
+      el.appendChild(wl);
+    }
+  }
 }
 
 /* ==================# 🎯 هدف هفتگی #================== */
@@ -3568,11 +3940,7 @@ function pomoRender() {
 }
 
 function pomoNotify(msg) {
-  try {
-    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      new Notification("🍅 پومودورو", { body: msg });
-    }
-  } catch (e) {}
+  notifyUser("🍅 پومودورو", msg, "pomo");
   showToast(msg);
 }
 
@@ -3961,14 +4329,11 @@ $("chalForm").addEventListener("submit", function (e) {
   showToast("چالش ۳۰ روزه شروع شد! 🚀 روز اولش همین امروزه");
 });
 
-/* ==================# 💧 پیگیری سریع (آب/کتاب/خواب) #================== */
-
-var TRACKERS = [
-  { id: "water", name: "💧 آب", unit: "لیوان", goal: 8, step: 1, max: 20 },
-  { id: "book", name: "📖 کتاب‌خوانی", unit: "دقیقه", goal: 30, step: 10, max: 480 }
-];
+/* ==================# 📊 پیگیری سریع #================== */
+// تعریف پیگیرها حالا در state.trackerDefs است (بخش «پیگیرهای قابل ویرایش» بالای فایل).
 
 function setTracker(id, val, def) {
+  if (!state.trackers[id]) state.trackers[id] = {};
   var old = state.trackers[id][todayKey()] || 0;
   val = Math.max(0, Math.min(def.max, val));
   if (val === 0) delete state.trackers[id][todayKey()];
@@ -3986,15 +4351,24 @@ function renderTrackers() {
   if (!list) return;
   var today = todayKey();
   list.textContent = "";
-  for (var i = 0; i < TRACKERS.length; i++) {
-    var tr = TRACKERS[i];
+  var defs = trackerDefs();
+  if (!defs.length) {
+    var em = document.createElement("div");
+    em.className = "empty-msg";
+    em.textContent = "هنوز هیچ پیگیری نداری — دکمه‌ی «⚙️ مدیریت» را بزن و هر پیگیری خواستی بساز 🎯";
+    list.appendChild(em);
+    return;
+  }
+  for (var i = 0; i < defs.length; i++) {
+    var tr = defs[i];
+    if (!state.trackers[tr.id]) state.trackers[tr.id] = {};
     var val = state.trackers[tr.id][today] || 0;
     var row = document.createElement("div");
     row.className = "tr-row";
 
     var name = document.createElement("span");
     name.className = "tr-name";
-    name.textContent = tr.name;
+    name.textContent = (tr.icon ? tr.icon + " " : "") + tr.name;
 
     var main = document.createElement("div");
     main.className = "tr-main";
@@ -4003,6 +4377,7 @@ function renderTrackers() {
     var fill = document.createElement("div");
     fill.className = "tr-fill" + (val >= tr.goal ? " full" : "");
     fill.style.width = Math.min(100, Math.round((val / tr.goal) * 100)) + "%";
+    if (val < tr.goal && tr.color) fill.style.background = tr.color;
     track.appendChild(fill);
     var vtxt = document.createElement("div");
     vtxt.className = "tr-val";
@@ -4013,7 +4388,8 @@ function renderTrackers() {
     var minus = document.createElement("button");
     minus.type = "button";
     minus.className = "tr-btn minus";
-    minus.title = "کم کردن";
+    minus.title = "کم کردن " + tr.name;
+    minus.setAttribute("aria-label", "کم کردن " + tr.name);
     minus.textContent = "−";
     minus.addEventListener("click", function (tid, nv, td) { return function () { setTracker(tid, nv, td); }; }(tr.id, val - tr.step, tr));
 
@@ -4031,25 +4407,305 @@ function renderTrackers() {
     row.appendChild(plus);
     list.appendChild(row);
   }
-  // 😴 خواب دیشب
-  var sv = state.trackers.sleep[today] || 0;
-  var h = sv / 60;
-  $("sleepFill").style.width = Math.min(100, Math.round((h / 8) * 100)) + "%";
-  $("sleepVal").textContent = sv ? toFa((Math.round(h * 10) / 10).toLocaleString("fa-IR")) + " ساعت خوابیدی (هدف ۸)" : "امشب چند ساعت می‌خوابی؟";
 }
 
-$("sleepSave").addEventListener("click", function () {
-  var v = parseFloat($("sleepInput").value);
-  if (isNaN(v) || v < 0 || v > 16) { showToast("عدد بین ۰ تا ۱۶ وارد کن"); return; }
-  var m = Math.round(v * 60);
-  if (m === 0) delete state.trackers.sleep[todayKey()];
-  else state.trackers.sleep[todayKey()] = m;
-  $("sleepInput").value = "";
+/* ==================# ⚙️ مدیریت پیگیرها #================== */
+
+var TRK_COLORS = [
+  "linear-gradient(90deg,#0ea5e9,#38bdf8)",
+  "linear-gradient(90deg,#8b5cf6,#c4b5fd)",
+  "linear-gradient(90deg,#f97316,#fb923c)",
+  "linear-gradient(90deg,#10b981,#6ee7b7)",
+  "linear-gradient(90deg,#84cc16,#bef264)",
+  "linear-gradient(90deg,#ec4899,#f9a8d4)",
+  "linear-gradient(90deg,#ef4444,#fca5a5)",
+  "linear-gradient(90deg,#6366f1,#a5b4fc)"
+];
+
+// پیش‌فرض‌های آماده برای ساختن سریع؛ روی چیپ بزنی همان لحظه ساخته می‌شود
+var TRK_PRESETS = [
+  { name: "خواب", icon: "😴", unit: "دقیقه", goal: 480, step: 30, color: TRK_COLORS[1] },
+  { name: "قدم", icon: "🚶", unit: "قدم", goal: 6000, step: 500, color: TRK_COLORS[3] },
+  { name: "قرآن", icon: "📗", unit: "دقیقه", goal: 20, step: 5, color: TRK_COLORS[4] },
+  { name: "زبان", icon: "🗣️", unit: "دقیقه", goal: 30, step: 10, color: TRK_COLORS[7] },
+  { name: "پس‌انداز", icon: "💰", unit: "بار", goal: 1, step: 1, color: TRK_COLORS[5] },
+  { name: "نظافت", icon: "🧹", unit: "بار", goal: 2, step: 1, color: TRK_COLORS[6] }
+];
+
+var trkEditId = null;
+var trkColorSel = TRK_COLORS[0];
+
+function trkModalOpen() {
+  // گارد: اگر به هر دلیل state.trackerDefs آرایه نبود، همان لحظه مقدار پیش‌فرض بگیرد
+  if (!Array.isArray(state.trackerDefs)) state.trackerDefs = trackerDefs();
+  $("trkModal").style.display = "flex";
+  trkFormHide();
+  trkRenderManage();
+}
+function trkModalClose() {
+  $("trkModal").style.display = "none";
+  trkFormHide();
+}
+function trkById(id) {
+  var defs = trackerDefs();
+  for (var i = 0; i < defs.length; i++) if (defs[i].id === id) return defs[i];
+  return null;
+}
+function trkNewId() {
+  // شناسه‌ی یکتا با پیشوند c تا از شناسه‌های قدیمی جدا بماند
+  var id;
+  do { id = "c" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); } while (trkById(id));
+  return id;
+}
+
+function trkRenderManage() {
+  var host = $("trkManageList");
+  if (!host) return;
+  host.textContent = "";
+  var defs = trackerDefs();
+  for (var i = 0; i < defs.length; i++) {
+    var d = defs[i];
+    var row = document.createElement("div");
+    row.className = "trk-row";
+    var nm = document.createElement("span");
+    nm.className = "trk-row-name";
+    nm.textContent = d.icon + " " + d.name;
+    var gl = document.createElement("span");
+    gl.className = "trk-row-goal";
+    gl.textContent = "هدف: " + toFa(d.goal) + " " + d.unit;
+    var up = document.createElement("button");
+    up.type = "button"; up.className = "trk-mini"; up.textContent = "⬆"; up.title = "بردن به بالا";
+    up.setAttribute("aria-label", "بردن " + d.name + " به بالای فهرست");
+    up.addEventListener("click", function (idx) { return function () { trkMove(idx, -1); }; }(i));
+    var dn = document.createElement("button");
+    dn.type = "button"; dn.className = "trk-mini"; dn.textContent = "⬇"; dn.title = "بردن به پایین";
+    dn.setAttribute("aria-label", "بردن " + d.name + " به پایین فهرست");
+    dn.addEventListener("click", function (idx) { return function () { trkMove(idx, 1); }; }(i));
+    var ed = document.createElement("button");
+    ed.type = "button"; ed.className = "trk-mini"; ed.textContent = "✏️"; ed.title = "ویرایش";
+    ed.setAttribute("aria-label", "ویرایش " + d.name);
+    ed.addEventListener("click", function (tid) { return function () { trkFormOpen(tid); }; }(d.id));
+    var dl = document.createElement("button");
+    dl.type = "button"; dl.className = "trk-mini del"; dl.textContent = "🗑"; dl.title = "حذف";
+    dl.setAttribute("aria-label", "حذف " + d.name);
+    dl.addEventListener("click", function (tid, nm2) { return function () { trkDelete(tid, nm2); }; }(d.id, d.name));
+    row.appendChild(nm); row.appendChild(gl); row.appendChild(up); row.appendChild(dn); row.appendChild(ed); row.appendChild(dl);
+    host.appendChild(row);
+  }
+  var chipRow = $("trkChipRow");
+  chipRow.textContent = "";
+  for (var p = 0; p < TRK_PRESETS.length; p++) {
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "trk-chip";
+    chip.textContent = TRK_PRESETS[p].icon + " " + TRK_PRESETS[p].name;
+    chip.addEventListener("click", function (pr) { return function () { trkAddPreset(pr); }; }(TRK_PRESETS[p]));
+    chipRow.appendChild(chip);
+  }
+  var addBtn = $("trkAddBtn");
+  if (defs.length >= TRK_MAX_DEFS) { addBtn.disabled = true; addBtn.textContent = "سقف " + toFa(TRK_MAX_DEFS) + " پیگیر"; }
+  else { addBtn.disabled = false; addBtn.textContent = "➕ پیگیر تازه"; }
+}
+
+function trkMaxOf(goal) { return Math.min(100000, Math.max(goal, goal * 10)); }
+
+function trkMove(idx, dir) {
+  if (!Array.isArray(state.trackerDefs)) return;
+  var j = idx + dir;
+  if (j < 0 || j >= state.trackerDefs.length) return;
+  var tmp = state.trackerDefs[idx];
+  state.trackerDefs[idx] = state.trackerDefs[j];
+  state.trackerDefs[j] = tmp;
+  // ترتیب، ترجیح همین دستگاه است؛ updatedAt دست نمی‌خورد تا تعارض ادغام نسازد
+  scheduleSave();
+  markDirty();
+  renderAll();
+  trkRenderManage();
+}
+
+function trkAddPreset(pr) {
+  if (trackerDefs().length >= TRK_MAX_DEFS) { showToast("حداکثر " + toFa(TRK_MAX_DEFS) + " پیگیر می‌توانی داشته باشی ❌"); return; }
+  var def = { id: trkNewId(), name: pr.name, icon: pr.icon, unit: pr.unit, goal: pr.goal, step: pr.step, max: trkMaxOf(pr.goal), color: pr.color, updatedAt: Date.now() };
+  state.trackerDefs.push(def);
+  if (!state.trackers[def.id]) state.trackers[def.id] = {};
+  trkAfterChange("پیگیر «" + pr.name + "» ساخته شد ✅");
+}
+
+function trkDelete(id, nm) {
+  if (!confirm("پیگیر «" + nm + "» حذف شود؟\nداده‌های ثبت‌شده‌اش حذف نمی‌شود و با ساختن دوباره برمی‌گردد.")) return;
+  state.trackerDefs = state.trackerDefs.filter(function (d) { return d && d.id !== id; });
+  trkAfterChange("پیگیر «" + nm + "» حذف شد 🗑");
+}
+
+function trkResetDefaults() {
+  if (!confirm("همه‌ی پیگیرها با ۵ پیگیر پیش‌فرض جایگزین شوند؟\nداده‌های ثبت‌شده پاک نمی‌شود.")) return;
+  state.trackerDefs = defaultTrackerDefs();
+  trkAfterChange("پیگیرهای پیش‌فرض برگشتند ♻️");
+}
+
+function trkFormHide() {
+  $("trkForm").style.display = "none";
+  $("trkForm").reset();
+  $("trkErr").textContent = "";
+  trkEditId = null;
+}
+
+function trkFormOpen(editId) {
+  trkEditId = editId || null;
+  var d = trkEditId ? trkById(trkEditId) : null;
+  if (trkEditId && !d) trkEditId = null;
+  $("trkName").value = d ? d.name : "";
+  $("trkIcon").value = d ? (d.icon || "🎯") : "";
+  $("trkUnit").value = d ? d.unit : "";
+  $("trkGoal").value = d ? d.goal : "";
+  $("trkStep").value = d ? d.step : "";
+  $("trkErr").textContent = "";
+  renderTrkColors(d && d.color ? d.color : TRK_COLORS[0]);
+  $("trkForm").style.display = "block";
+  setTimeout(function () { try { $("trkName").focus(); } catch (e) {} }, 60);
+}
+
+function renderTrkColors(sel) {
+  var row = $("trkColorRow");
+  if (!row) return;
+  row.textContent = "";
+  trkColorSel = sel || TRK_COLORS[0];
+  for (var i = 0; i < TRK_COLORS.length; i++) {
+    (function (c) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "trk-dot" + (c === trkColorSel ? " sel" : "");
+      dot.style.background = c;
+      dot.title = "رنگ نوار پیشرفت";
+      dot.setAttribute("aria-label", "انتخاب رنگ");
+      dot.addEventListener("click", function () { trkColorSel = c; renderTrkColors(c); });
+      row.appendChild(dot);
+    })(TRK_COLORS[i]);
+  }
+}
+
+function trkFormSave(e) {
+  e.preventDefault();
+  var name = ($("trkName").value || "").trim().slice(0, 30);
+  if (!name) { $("trkErr").textContent = "نام پیگیر را بنویس ❌"; return; }
+  var goal = parseInt($("trkGoal").value, 10);
+  if (!isFinite(goal) || goal < 1 || goal > 9999) { $("trkErr").textContent = "هدف روزانه باید عددی بین ۱ تا ۹۹۹۹ باشد ❌"; return; }
+  var step = parseInt($("trkStep").value, 10);
+  if (!isFinite(step) || step < 1 || step > 9999) step = 1;
+  var icon = ($("trkIcon").value || "").trim().slice(0, 12) || "🎯";
+  var unit = ($("trkUnit").value || "").trim().slice(0, 15) || "بار";
+  if (trkEditId) {
+    var d = trkById(trkEditId);
+    if (d) {
+      d.name = name; d.icon = icon; d.unit = unit; d.goal = goal; d.step = step;
+      d.max = trkMaxOf(goal); d.color = trkColorSel; d.updatedAt = Date.now();
+    }
+    trkAfterChange("پیگیر «" + name + "» به‌روز شد ✅");
+  } else {
+    if (trackerDefs().length >= TRK_MAX_DEFS) { $("trkErr").textContent = "حداکثر " + toFa(TRK_MAX_DEFS) + " پیگیر می‌توانی داشته باشی ❌"; return; }
+    var def = { id: trkNewId(), name: name, icon: icon, unit: unit, goal: goal, step: step, max: trkMaxOf(goal), color: trkColorSel, updatedAt: Date.now() };
+    state.trackerDefs.push(def);
+    if (!state.trackers[def.id]) state.trackers[def.id] = {};
+    trkAfterChange("پیگیر «" + name + "» ساخته شد ✅");
+  }
+}
+
+function trkAfterChange(msg) {
+  trkFormHide();
+  scheduleSave(); markDirty();
+  renderAll();
+  trkRenderManage();
+  if (msg) showToast(msg);
+}
+
+$("trkManageBtn").addEventListener("click", trkModalOpen);
+$("trkClose").addEventListener("click", trkModalClose);
+$("trkModal").addEventListener("click", function (e) { if (e.target === $("trkModal")) trkModalClose(); });
+$("trkAddBtn").addEventListener("click", function () { trkFormOpen(null); });
+$("trkResetBtn").addEventListener("click", trkResetDefaults);
+$("trkFormCancel").addEventListener("click", trkFormHide);
+$("trkForm").addEventListener("submit", trkFormSave);
+
+/* ==================# 🔁 روزهای تکرار کار #================== */
+
+var WEEKDAY_LABELS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+var repTargetId = null;
+var repSelDays = [];
+
+function repModalOpen(id) {
+  var t = null;
+  for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === id) t = state.tasks[i];
+  if (!t) return;
+  repTargetId = id;
+  if (t.rep === true) {
+    // تکراریِ بدون محدودیت = همه‌ی روزها انتخاب شده
+    repSelDays = Array.isArray(t.repDays) ? t.repDays.slice() : [0, 1, 2, 3, 4, 5, 6];
+  } else {
+    repSelDays = [0, 1, 2, 3, 4, 5, 6];
+  }
+  $("repRemove").style.display = t.rep === true ? "block" : "none";
+  renderRepDays();
+  $("repErr").textContent = "";
+  $("repModal").style.display = "flex";
+}
+function repModalClose() {
+  $("repModal").style.display = "none";
+  repTargetId = null;
+}
+function renderRepDays() {
+  var row = $("repDayRow");
+  if (!row) return;
+  row.textContent = "";
+  for (var i = 0; i < 7; i++) {
+    (function (d) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rep-day" + (repSelDays.indexOf(d) !== -1 ? " sel" : "");
+      b.textContent = WEEKDAY_LABELS[d];
+      b.setAttribute("aria-label", "تکرار در " + WEEKDAY_LABELS[d]);
+      b.addEventListener("click", function () {
+        var at = repSelDays.indexOf(d);
+        if (at === -1) repSelDays.push(d); else repSelDays.splice(at, 1);
+        repSelDays.sort();
+        renderRepDays();
+      });
+      row.appendChild(b);
+    })(i);
+  }
+}
+function repSave() {
+  if (!repTargetId) { repModalClose(); return; }
+  for (var i = 0; i < state.tasks.length; i++) {
+    if (state.tasks[i].id === repTargetId) {
+      state.tasks[i].rep = true;
+      if (repSelDays.length && repSelDays.length < 7) state.tasks[i].repDays = repSelDays.slice();
+      else delete state.tasks[i].repDays;
+      break;
+    }
+  }
+  snapshotDay();
   saveState();
   markDirty();
   renderAll();
-  showToast("خواب دیشب ثبت شد 😴");
-});
+  repModalClose();
+  showToast(repSelDays.length && repSelDays.length < 7 ? "این کار فقط در روزهای انتخابی تکرار می‌شود 🔁" : "این کار هر روز تکرار می‌شود 🔁");
+}
+function repRemove() {
+  if (!repTargetId) { repModalClose(); return; }
+  for (var i = 0; i < state.tasks.length; i++) {
+    if (state.tasks[i].id === repTargetId) { state.tasks[i].rep = false; delete state.tasks[i].repDays; break; }
+  }
+  snapshotDay();
+  saveState();
+  markDirty();
+  renderAll();
+  repModalClose();
+  showToast("تکرار برداشته شد (یک‌بارمصرف)");
+}
+$("repSave").addEventListener("click", repSave);
+$("repRemove").addEventListener("click", repRemove);
+$("repCancel").addEventListener("click", repModalClose);
+$("repModal").addEventListener("click", function (e) { if (e.target === $("repModal")) repModalClose(); });
 
 /* ==================# 📈 آمار هر عادت #================== */
 
@@ -4071,12 +4727,18 @@ function renderHabitStats() {
     var createdKey = dateKey(new Date(t.createdAt));
     var age = diffDays(today, createdKey) + 1;
     var win = Math.max(1, Math.min(30, age));
+    // فقط روزهای برنامه‌ریزی‌شده‌ی هفته در مخرج می‌آیند
+    var exp = 0;
     var done = 0;
     for (var d = 0; d < win; d++) {
-      var h = state.history[keyDaysAgo(d)];
+      var dk = keyDaysAgo(d);
+      if (!repTaskOn(t, dk)) continue;
+      exp++;
+      var h = state.history[dk];
       if (h && h[t.id]) done++;
     }
-    var pct = Math.round((done / win) * 100);
+    if (exp === 0) exp = 1;
+    var pct = Math.round((done / exp) * 100);
 
     var row = document.createElement("div");
     row.className = "hs-row";
@@ -4087,7 +4749,7 @@ function renderHabitStats() {
     nm.textContent = t.title;
     var pc = document.createElement("span");
     pc.className = "hs-pct";
-    pc.textContent = toFa(pct) + "٪ (" + toFa(done) + " از " + toFa(win) + " روز)";
+    pc.textContent = toFa(pct) + "٪ (" + toFa(done) + " از " + toFa(exp) + " روز برنامه)";
     top.appendChild(nm);
     top.appendChild(pc);
     var track = document.createElement("div");
@@ -4126,14 +4788,16 @@ var BADGES = [
   { id: "mind5", icon: "🧩", name: "ذهن خلاق", hint: "۵ برد در بازی‌های ذهن", test: function (c) { return c.mindWins >= 5; } },
   { id: "thousand", icon: "💰", name: "هزار امتیاز", hint: "۱۰۰۰ XP جمع کن", test: function (c) { return c.xpTotal >= 1000; } },
   { id: "wchamp", icon: "🥇", name: "قهرمان هفتگی", hint: "بهترین هفته بین دوست‌ها", test: function (c) { return c.weeklyChamp; } },
-  { id: "undef", icon: "🛡️", name: "شکست‌ناپذیر", hint: "۱۴ روز پشت‌سرهم تیک", test: function (c) { return c.maxRunDays >= 14; } }
+  { id: "undef", icon: "🛡️", name: "شکست‌ناپذیر", hint: "۱۴ روز پشت‌سرهم تیک", test: function (c) { return c.maxRunDays >= 14; } },
+  { id: "trkmaker", icon: "🎯", name: "پیگیرساز", hint: "اولین پیگیر دلخواه", test: function (c) { return c.customCount >= 1; } },
+  { id: "trk30", icon: "📈", name: "مستمر", hint: "۳۰ روز ثبت در پیگیرهای دلخواه", test: function (c) { return c.customDays >= 30; } }
 ];
 
 function badgeContext() {
   var c = { total: totalDoneCount(), maxStreak: 0, anyRebound: false, totalPomos: 0, anyGoalDone: false, anyJournal: false, anyLetter: state.letters.length > 0, anyChallengeDone: false, anyGratitude: false, moodsCount: Object.keys(state.moods).length };
   for (var i = 0; i < state.tasks.length; i++) {
     if (state.tasks[i].rep !== true) continue;
-    var info = streakInfo(state.tasks[i].id);
+    var info = streakInfo(state.tasks[i].id, state.tasks[i]);
     if (info.n > c.maxStreak) c.maxStreak = info.n;
     if (info.forgave && info.n >= 2) c.anyRebound = true;
   }
@@ -4159,7 +4823,20 @@ function badgeContext() {
   c.mindWins = 0;
   if (state.games && state.games.wins) { for (var wj in state.games.wins) c.mindWins += state.games.wins[wj]; }
   c.bookMin = 0;
-  for (var bmk in state.trackers.book) c.bookMin += state.trackers.book[bmk];
+    for (var bmk in (state.trackers.book || {})) c.bookMin += state.trackers.book[bmk];
+  // پیگیرهای دلخواه: چندتا ساخته + مجموع روزهای ثبت‌شده
+  c.customCount = 0;
+  c.customDays = 0;
+  if (Array.isArray(state.trackerDefs)) {
+    for (var cd = 0; cd < state.trackerDefs.length; cd++) {
+      if (state.trackerDefs[cd] && state.trackerDefs[cd].id && state.trackerDefs[cd].id.charAt(0) === "c") c.customCount++;
+    }
+  }
+  for (var ctk in state.trackers) {
+    if (Object.prototype.hasOwnProperty.call(state.trackers, ctk) && ctk.charAt(0) === "c") {
+      c.customDays += Object.keys(state.trackers[ctk] || {}).length;
+    }
+  }
   c.weeklyChamp = false;
   var meW = weekTotalTicks();
   if (state.friends.length >= 1 && state.privacy.share !== false) {
@@ -4242,7 +4919,7 @@ function maxStreakAll() {
   var m = 0;
   for (var i = 0; i < state.tasks.length; i++) {
     if (state.tasks[i].rep !== true) continue;
-    var st = taskStreak(state.tasks[i].id);
+    var st = taskStreak(state.tasks[i].id, state.tasks[i]);
     if (st > m) m = st;
   }
   return m;
@@ -4850,12 +5527,12 @@ function onTickRewards(el, taskId) {
     showToast("🌟 همه‌ی کارهای امروز انجام شد! یک سطح برای گربه" + (fullReward.allowed ? " و " + toFa(fullReward.allowed) + " سکه" : "؛ سقف سکه امروز پر است"));
     cloudFeedPost("همه‌ی کارهای امروزش را انجام داد 🌟✅");
   }
+  try { checkStreakMilestone(); } catch (e) {}
   checkMissions();
   return { xp: Math.max(0, (state.xp || 0) - beforeXp), coins: Math.max(0, (state.coins || 0) - beforeCoins), tick: tickReward, full: fullReward };
 }
 
 function onTrackerChange(id, old, val, def) {
-  var step = def.step || 1;
   var today = todayKey();
   if (!state.trkAward || typeof state.trkAward !== "object") state.trkAward = {};
   var tw = state.trkAward[today];
@@ -4867,6 +5544,24 @@ function onTrackerChange(id, old, val, def) {
     tw[id] = val;
     if (id === "water") { addCoins(1, "لیوان آب"); if (state.cat) state.cat.e = Math.min(100, state.cat.e + 2); }
     if (id === "book") { addXp(2, "کتاب‌خوانی"); addCoins(2, "کتاب‌خوانی"); if (state.cat) state.cat.j = Math.min(100, state.cat.j + 2); }
+    if (id === "sport") {
+      state.counters.sport = (state.counters.sport || 0) + 1;
+      addXp(3, "ورزش"); addCoins(2, "ورزش");
+      if (state.cat) { state.cat.e = Math.min(100, state.cat.e + 3); state.cat.j = Math.min(100, state.cat.j + 2); }
+    }
+    if (id === "meditation") {
+      addXp(2, "مدیتیشن"); addCoins(1, "مدیتیشن");
+      if (state.cat) { state.cat.j = Math.min(100, state.cat.j + 2); state.cat.c = Math.min(100, state.cat.c + 2); }
+    }
+    if (id === "food") {
+      addCoins(1, "تغذیه سالم");
+      if (state.cat) state.cat.h = Math.min(100, state.cat.h + 2);
+    }
+    // پیگیرهای دلخواه: پاداش کوچک روزانه (روزی یک‌بار برای هر پیگیر، با مکانیزم trkAward)
+    if (id && id.charAt(0) === "c") {
+      addXp(1, "پیگیر دلخواه");
+      addCoins(1, "پیگیر دلخواه");
+    }
   }
   checkMissions();
 }
@@ -4876,8 +5571,10 @@ function onTrackerChange(id, old, val, def) {
 var MISSION_POOL = [
   { id: "tick2", icon: "✅", txt: "امروز ۲ کار تیک بزن", xp: 15, coins: 6, chk: function () { return doneCountToday() >= 2; } },
   { id: "tick4", icon: "⚡", txt: "امروز ۴ کار تیک بزن", xp: 25, coins: 10, chk: function () { return doneCountToday() >= 4; } },
-  { id: "water8", icon: "💧", txt: "۸ لیوان آب بنوش", xp: 15, coins: 5, chk: function () { return (state.trackers.water[todayKey()] || 0) >= 8; } },
-  { id: "book15", icon: "📖", txt: "۱۵ دقیقه کتاب بخوان", xp: 20, coins: 8, chk: function () { return (state.trackers.book[todayKey()] || 0) >= 15; } },
+  { id: "water8", icon: "💧", txt: "۸ لیوان آب بنوش", xp: 15, coins: 5, chk: function () { return tkVal("water") >= 8; } },
+  { id: "book15", icon: "📖", txt: "۱۵ دقیقه کتاب بخوان", xp: 20, coins: 8, chk: function () { return tkVal("book") >= 15; } },
+  { id: "sport20", icon: "🏃", txt: "۲۰ دقیقه ورزش کن", xp: 20, coins: 7, chk: function () { return tkVal("sport") >= 20; } },
+  { id: "meditate10", icon: "🧘", txt: "۱۰ دقیقه مدیتیشن کن", xp: 16, coins: 6, chk: function () { return tkVal("meditation") >= 10; } },
   { id: "pomo1", icon: "🍅", txt: "یک پومودورو کامل کن", xp: 20, coins: 8, chk: function () { return (state.pomos[todayKey()] || 0) >= 1; } },
   { id: "mood", icon: "🌡️", txt: "حال امروزت را ثبت کن", xp: 8, coins: 3, chk: function () { return !!state.moods[todayKey()]; } },
   { id: "grat", icon: "🙏", txt: "شکرگزاری امشب را انجام بده", xp: 10, coins: 4, chk: function () { var g = state.gratitude[todayKey()]; return !!(g && g.length); } },
@@ -5970,7 +6667,7 @@ function renderProfile() {
   var bestStreak = 0;
   for (var t = 0; t < state.tasks.length; t++) {
     if (state.tasks[t].rep !== true) continue;
-    var info = streakInfo(state.tasks[t].id);
+    var info = streakInfo(state.tasks[t].id, state.tasks[t]);
     if (info.n > bestStreak) bestStreak = info.n;
   }
   var stats = [
@@ -7495,7 +8192,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.8.1";
+var APP_VER = "3.10.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -7593,7 +8290,7 @@ function cloudBackupDown() {
         state = incoming;
         if (!state.tz) state.tz = browserTz();
         acctAfterLocalReplace();
-        ensureCat(); ensureProfile(); ensureMissions();
+        ensureCat(); ensureProfile(); ensureMissions(); ensureStreak();
         snapshotDay();
         saveState();
         renderAll();
@@ -7618,7 +8315,7 @@ var SYNC_META_KEY = "dailyTasksSyncMeta_v2";
 var SYNC = { cfg: null, key: null, busy: false, pushT: null, pollT: null, conflict: null, note: "", meta: null, retryT: null };
 
 // آرایه‌هایی که ادغام اجتماع آیتم‌ها را دارند (شناسه‌ی عددی/متنی) + سنگ‌قبر حذف
-var SYNC_ARR_KEYS = { tasks: 1, birthdays: 1, brain: 1, reminders: 1, goals: 1, letters: 1, friends: 1, challenges: 1, ledger: 1 };
+var SYNC_ARR_KEYS = { tasks: 1, birthdays: 1, brain: 1, reminders: 1, goals: 1, letters: 1, friends: 1, challenges: 1, ledger: 1, trackerDefs: 1 };
 
 function syncHash(s) {
   var h = 2166136261;
@@ -8125,7 +8822,7 @@ function syncApplyCloudDoc(doc, payload) {
   state = incoming;
   if (!state.tz) state.tz = browserTz();
   acctAfterLocalReplace();
-  ensureCat(); ensureProfile(); ensureMissions();
+  ensureCat(); ensureProfile(); ensureMissions(); ensureStreak();
   snapshotDay();
   saveState();
   renderAll();
@@ -8178,7 +8875,7 @@ function syncMergeApply(env, doc, localClean) {
       state = merged;
       if (!state.tz) state.tz = browserTz();
       acctAfterLocalReplace();
-      ensureCat(); ensureProfile(); ensureMissions();
+      ensureCat(); ensureProfile(); ensureMissions(); ensureStreak();
       snapshotDay();
       saveState();
       renderAll();
@@ -8214,7 +8911,14 @@ function syncStateEmpty(st) {
   if (!st || typeof st !== "object") return true;
   function k(o) { return Object.keys(o || {}).length; }
   function a(v) { return (v || []).length; }
-  return !a(st.tasks)
+  // هر پیگیری (پیش‌فرض یا دلخواه) که داده‌ای داشته باشد یعنی state خالی نیست
+  var anyTrk = false;
+  var tkAll = (st.trackers && typeof st.trackers === "object") ? st.trackers : {};
+  for (var tkE in tkAll) {
+    if (Object.prototype.hasOwnProperty.call(tkAll, tkE) && Object.keys(tkAll[tkE] || {}).length) { anyTrk = true; break; }
+  }
+  return !anyTrk
+    && !a(st.tasks)
     && !k(st.history)
     && !a(st.birthdays)
     && !a(st.letters)
@@ -8230,9 +8934,6 @@ function syncStateEmpty(st) {
     && !k(st.pomos)
     && !k(st.daySnap)
     && !k(st.journals)
-    && !k(st.trackers && st.trackers.water)
-    && !k(st.trackers && st.trackers.book)
-    && !k(st.trackers && st.trackers.sleep)
     && !((st.xp || 0) > 0)
     && !((st.coins || 0) > 0);
 }
@@ -8480,7 +9181,23 @@ function mergeImport() {
   }
   unionDays(state.history, inc.history);
   unionDays(state.tickAward, inc.tickAward);
+  if (inc.trkAward) {
+    if (!state.trkAward) state.trkAward = {};
+    for (var trd in inc.trkAward) {
+      if (!state.trkAward[trd]) state.trkAward[trd] = {};
+      for (var trid in inc.trkAward[trd]) state.trkAward[trd][trid] = Math.max(state.trkAward[trd][trid] || 0, inc.trkAward[trd][trid] || 0);
+    }
+  }
   if (inc.fullDayAwarded && (!state.fullDayAwarded || inc.fullDayAwarded > state.fullDayAwarded)) state.fullDayAwarded = inc.fullDayAwarded;
+  // 🧊 یخ زنجیره: تعداد و پل‌های مصرف‌شده بیشترِ دو دستگاه؛ مایل‌استون هم بیشتر برنده
+  ensureStreak();
+  if (typeof inc.streakFreezes === "number") state.streakFreezes = Math.max(state.streakFreezes || 0, inc.streakFreezes);
+  if (typeof inc.streakMilestoneRun === "number") state.streakMilestoneRun = Math.max(state.streakMilestoneRun || 0, inc.streakMilestoneRun);
+  if (inc.freezeUsed && typeof inc.freezeUsed === "object") {
+    for (var fud in inc.freezeUsed) {
+      if (Object.prototype.hasOwnProperty.call(inc.freezeUsed, fud)) state.freezeUsed[fud] = Math.max(state.freezeUsed[fud] || 0, inc.freezeUsed[fud] || 0);
+    }
+  }
   for (var dk in inc.notes) if (!state.notes[dk]) state.notes[dk] = inc.notes[dk];
   for (var mk in inc.moods) if (!state.moods[mk]) state.moods[mk] = inc.moods[mk];
   for (var gk in inc.gratitude) if (!state.gratitude[gk]) state.gratitude[gk] = inc.gratitude[gk];
@@ -8504,7 +9221,21 @@ function mergeImport() {
     for (var jd in inc.journals[jk]) if (!state.journals[jk][jd]) state.journals[jk][jd] = inc.journals[jk][jd];
   }
   for (var tk2 in inc.trackers) {
+    if (!state.trackers[tk2] || typeof state.trackers[tk2] !== "object") state.trackers[tk2] = {};
     for (var td in inc.trackers[tk2]) state.trackers[tk2][td] = Math.max(state.trackers[tk2][td] || 0, inc.trackers[tk2][td] || 0);
+  }
+  // تعریف پیگیرها: اجتماع با شناسه؛ تعریفِ با updatedAt بزرگ‌تر برنده است
+  if (Array.isArray(inc.trackerDefs) && inc.trackerDefs.length) {
+    if (!Array.isArray(state.trackerDefs)) state.trackerDefs = [];
+    var defPos = {};
+    for (var dmi = 0; dmi < state.trackerDefs.length; dmi++) defPos[state.trackerDefs[dmi].id] = dmi;
+    for (var dni = 0; dni < inc.trackerDefs.length; dni++) {
+      var nd = inc.trackerDefs[dni];
+      if (!nd || typeof nd.id !== "string") continue;
+      if (defPos[nd.id] === undefined) { defPos[nd.id] = state.trackerDefs.length; state.trackerDefs.push(nd); }
+      else if ((nd.updatedAt || 0) > (state.trackerDefs[defPos[nd.id]].updatedAt || 0)) state.trackerDefs[defPos[nd.id]] = nd;
+    }
+    if (state.trackerDefs.length > TRK_MAX_DEFS) state.trackerDefs = sanitizeTrackerDefs(state.trackerDefs);
   }
   if (typeof inc.xp === "number" && inc.xp > (state.xp || 0)) state.xp = inc.xp;
   if (typeof inc.coins === "number" && inc.coins > (state.coins || 0)) state.coins = inc.coins;
@@ -8559,7 +9290,7 @@ function replaceImport() {
   state = sanitize(pendingImport.incoming);
   if (!state.tz) state.tz = browserTz();
   acctAfterLocalReplace();
-  ensureCat(); ensureProfile(); ensureMissions();
+  ensureCat(); ensureProfile(); ensureMissions(); ensureStreak();
   snapshotDay();
   saveState();
   renderAll();
@@ -8619,6 +9350,15 @@ function sanitize(s) {
         var task = { id: t.id, title: t.title.trim(), createdAt: t.createdAt, star: t.star === true, rep: t.rep === true };
         if (t.slot === "am" || t.slot === "pm") task.slot = t.slot;
         if (due) task.due = due;
+        // روزهای هفته برای کار تکراری (۰=یکشنبه تا ۶=شنبه)؛ همه‌ی روزها یعنی بدون محدودیت
+        if (Array.isArray(t.repDays)) {
+          var rdSeen = {}, rdN = [];
+          for (var ri = 0; ri < t.repDays.length && rdN.length < 7; ri++) {
+            var rv = Math.round(Number(t.repDays[ri]));
+            if (rv >= 0 && rv <= 6 && !rdSeen[rv]) { rdSeen[rv] = 1; rdN.push(rv); }
+          }
+          if (rdN.length && rdN.length < 7) { rdN.sort(); task.repDays = rdN; }
+        }
         clean.tasks.push(task);
       }
     }
@@ -8757,23 +9497,25 @@ function sanitize(s) {
       }
     }
   }
-  // 💧 پیگیرها (آب/کتاب/خواب) — سقفِ جدا برای هر کدام
-  clean.trackers = { water: {}, book: {}, sleep: {} };
+  // 📊 پیگیرها؛ خواب فقط برای حفظ دادهٔ نسخه‌های قدیمی نگه داشته می‌شود؛ پیگیرهای دلخواه (c...) هم پذیرفته می‌شوند.
+  clean.trackerDefs = sanitizeTrackerDefs(s.trackerDefs);
+  clean.trackers = {};
   if (s.trackers && typeof s.trackers === "object") {
-    var tkCaps = { water: 20, book: 480, sleep: 960 };
-    var tkIds = ["water", "book", "sleep"];
+    var tkIds = Object.keys(s.trackers).slice(0, 16);
     for (var ti = 0; ti < tkIds.length; ti++) {
       var tkey = tkIds[ti];
-      if (s.trackers[tkey] && typeof s.trackers[tkey] === "object") {
-        var tkKeys = capDayKeys(s.trackers[tkey], 2000);
-        for (var tki = 0; tki < tkKeys.length; tki++) {
-          var tk = tkKeys[tki];
-          var tv = s.trackers[tkey][tk];
-          if (/^\d{4}-\d{2}-\d{2}$/.test(tk) && typeof tv === "number" && tv > 0 && tv <= tkCaps[tkey] && tv === Math.round(tv)) {
-            clean.trackers[tkey][tk] = tv;
-          }
+      if (!TRK_ID_RE.test(tkey)) continue;
+      var tkCap = TRK_LEGACY_CAPS[tkey] || 100000;
+      var tday = {};
+      var tkKeys = capDayKeys(s.trackers[tkey], 2000);
+      for (var tki = 0; tki < tkKeys.length; tki++) {
+        var tk = tkKeys[tki];
+        var tv = s.trackers[tkey][tk];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(tk) && typeof tv === "number" && tv > 0 && tv <= tkCap && tv === Math.round(tv)) {
+          tday[tk] = tv;
         }
       }
+      if (Object.keys(tday).length) clean.trackers[tkey] = tday;
     }
   }
   // 📓 دفترچه‌ی عادت‌ها
@@ -8873,7 +9615,7 @@ function sanitize(s) {
   if (s.missions && typeof s.missions === "object") {
     var mm = { d: (typeof s.missions.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.missions.d)) ? s.missions.d : null, list: [], claimed: {}, soc: null, skill: null };
     if (Array.isArray(s.missions.list)) {
-      var poolIds = ["tick2", "tick4", "water8", "book15", "pomo1", "mood", "grat", "game1", "game3", "catcare", "catplay", "nosoc", "skill30"];
+      var poolIds = ["tick2", "tick4", "water8", "book15", "sport20", "meditate10", "pomo1", "mood", "grat", "game1", "game3", "catcare", "catplay", "nosoc", "skill30"];
       for (var mi2 = 0; mi2 < s.missions.list.length && mm.list.length < 3; mi2++) {
         if (poolIds.indexOf(s.missions.list[mi2]) !== -1) mm.list.push(s.missions.list[mi2]);
       }
@@ -8902,6 +9644,18 @@ function sanitize(s) {
     online: !!(s.privacy && typeof s.privacy === "object" && s.privacy.online === true)
   };
   clean.fullDayAwarded = (typeof s.fullDayAwarded === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.fullDayAwarded)) ? s.fullDayAwarded : null;
+  // 🧊 یخ زنجیره + پاداش مایل‌استون زنجیره
+  clean.streakFreezes = (typeof s.streakFreezes === "number" && isFinite(s.streakFreezes)) ? Math.max(0, Math.min(5, Math.round(s.streakFreezes))) : 0;
+  clean.streakMilestoneRun = (typeof s.streakMilestoneRun === "number" && isFinite(s.streakMilestoneRun)) ? Math.max(0, Math.min(9999, Math.round(s.streakMilestoneRun))) : 0;
+  clean.freezeUsed = {};
+  if (s.freezeUsed && typeof s.freezeUsed === "object") {
+    var fuKeys = Object.keys(s.freezeUsed).slice(-60);
+    for (var fui = 0; fui < fuKeys.length; fui++) {
+      var fuk = fuKeys[fui];
+      var fuv = Number(s.freezeUsed[fuk]);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(fuk) && isFinite(fuv) && fuv > 0) clean.freezeUsed[fuk] = Math.round(fuv);
+    }
+  }
   clean.taskCoinDay = (typeof s.taskCoinDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.taskCoinDay)) ? s.taskCoinDay : null;
   clean.taskCoinsEarned = (typeof s.taskCoinsEarned === "number" && isFinite(s.taskCoinsEarned) && s.taskCoinsEarned >= 0 && s.taskCoinsEarned <= Number.MAX_SAFE_INTEGER) ? Math.round(s.taskCoinsEarned) : 0;
   clean.moodAwarded = (typeof s.moodAwarded === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.moodAwarded)) ? s.moodAwarded : null;
@@ -8928,8 +9682,11 @@ function sanitize(s) {
       var twMap = s.trkAward[twd];
       if (!twMap || typeof twMap !== "object") continue;
       var twClean = {};
-      if (typeof twMap.water === "number" && twMap.water >= 0 && twMap.water <= 1000) twClean.water = Math.round(twMap.water);
-      if (typeof twMap.book === "number" && twMap.book >= 0 && twMap.book <= 1000) twClean.book = Math.round(twMap.book);
+      var trkIds = ["water", "book", "sport", "meditation", "food"];
+      for (var trki = 0; trki < trkIds.length; trki++) {
+        var trkv = twMap[trkIds[trki]];
+        if (typeof trkv === "number" && isFinite(trkv) && trkv >= 0 && trkv <= 1000) twClean[trkIds[trki]] = Math.round(trkv);
+      }
       clean.trkAward[twd] = twClean; twDays++;
     }
   }
@@ -8988,7 +9745,7 @@ function sanitize(s) {
   return clean;
 }
 
-function poolIdsCheck(id, list) { return ["tick2", "tick4", "water8", "book15", "pomo1", "mood", "grat", "game1", "game3", "catcare", "catplay", "nosoc", "skill30"].indexOf(id) !== -1; }
+function poolIdsCheck(id, list) { return ["tick2", "tick4", "water8", "book15", "sport20", "meditate10", "pomo1", "mood", "grat", "game1", "game3", "catcare", "catplay", "nosoc", "skill30"].indexOf(id) !== -1; }
 
 /* ==================# قفل رمز #================== */
 
@@ -9234,6 +9991,68 @@ $("removeLockBtn").addEventListener("click", function () {
   lockAfterVerify = "remove";
   showLock("verify", "برای برداشتن قفل، رمز فعلی را وارد کن");
 });
+
+/* ==================# 🎨 ظاهر (تم تاریک + رنگ دلخواه) #================== */
+
+var ACCENT_COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f97316", "#ec4899", "#8b5cf6", "#ef4444", "#0d9488"];
+
+function themeIsDark() {
+  try { return localStorage.getItem("kr_theme") === "dark"; } catch (e) { return false; }
+}
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", themeIsDark() ? "dark" : "light");
+  var btn = $("themeToggle");
+  if (btn) btn.textContent = themeIsDark() ? "☀️ حالت روشن" : "🌙 حالت تاریک";
+  try {
+    var mt = document.querySelector('meta[name="theme-color"]');
+    if (mt) {
+      if (themeIsDark()) mt.setAttribute("content", "#0f172a");
+      else {
+        var ac = localStorage.getItem("kr_accent");
+        mt.setAttribute("content", (ac && /^#[0-9a-fA-F]{6}$/.test(ac)) ? ac : "#4f46e5");
+      }
+    }
+  } catch (e) {}
+}
+function toggleTheme() {
+  try { localStorage.setItem("kr_theme", themeIsDark() ? "light" : "dark"); } catch (e) {}
+  applyTheme();
+  showToast(themeIsDark() ? "حالت تاریک 🌙" : "حالت روشن ☀️");
+}
+function accentApply(ac) {
+  document.documentElement.style.setProperty("--primary", ac);
+  var r = parseInt(ac.slice(1, 3), 16), g = parseInt(ac.slice(3, 5), 16), b = parseInt(ac.slice(5, 7), 16);
+  document.documentElement.style.setProperty("--primary-light", "rgba(" + r + "," + g + "," + b + ",0.12)");
+  var mt = document.querySelector('meta[name="theme-color"]');
+  if (mt && !themeIsDark()) mt.setAttribute("content", ac);
+}
+function renderAccentPicker() {
+  var row = $("accentRow");
+  if (!row) return;
+  row.textContent = "";
+  var cur = "#4f46e5";
+  try { cur = localStorage.getItem("kr_accent") || "#4f46e5"; } catch (e) {}
+  for (var i = 0; i < ACCENT_COLORS.length; i++) {
+    (function (c) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "trk-dot" + (c.toLowerCase() === String(cur).toLowerCase() ? " sel" : "");
+      dot.style.background = c;
+      dot.title = "رنگ اصلی برنامه";
+      dot.setAttribute("aria-label", "انتخاب رنگ اصلی");
+      dot.addEventListener("click", function () {
+        try { localStorage.setItem("kr_accent", c); } catch (e) {}
+        accentApply(c);
+        renderAccentPicker();
+        showToast("رنگ برنامه عوض شد 🎨");
+      });
+      row.appendChild(dot);
+    })(ACCENT_COLORS[i]);
+  }
+}
+$("themeToggle").addEventListener("click", toggleTheme);
+applyTheme();
+renderAccentPicker();
 
 /* ==================# رویدادها #================== */
 
@@ -9502,6 +10321,8 @@ if (bootEncrypted) {
   catAwardDailyLevel(todayKey(), true);
   ensureProfile();
   ensureMissions();
+  ensureStreak();
+  applyStreakFreezeIfNeeded();
   restorePomo();
   renderBackupInfo();
   switchTab(state.tab || "home");
