@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.11.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.11.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.12.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.12.0">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -137,6 +137,82 @@
   html[data-theme="dark"] .imp-line { border-color: var(--border); }
   html[data-theme="dark"] .day-card, html[data-theme="dark"] .done-row { background: #1e293b; }
   html[data-theme="dark"] .brow input, html[data-theme="dark"] .brow select { background: #0f172a; color: var(--text); }
+
+  /* ---------- 🏠 داشبورد خانه ---------- */
+  .greet-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .greet-hi { font-size: 1.25rem; font-weight: 700; color: var(--text); margin: 0; }
+  header .date { color: var(--muted); font-size: .82rem; margin-top: 3px; }
+  .avatar-btn {
+    width: 46px; height: 46px; border-radius: var(--r-full); flex: none;
+    border: 2px solid var(--border); background: var(--primary-light);
+    font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: border-color var(--tr-fast), transform var(--tr-fast);
+  }
+  .avatar-btn:hover { border-color: var(--primary); }
+  .avatar-btn:active { transform: scale(.94); }
+  .quote-line { margin-top: 8px; }
+
+  .dash-card { display: flex; gap: 14px; align-items: center; }
+  .dash-donut { position: relative; width: 112px; height: 112px; flex: none; }
+  .dash-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donut-bg { fill: none; stroke: var(--border); stroke-width: 11; }
+  .donut-fg { fill: none; stroke: var(--primary); stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset .5s cubic-bezier(.4,0,.2,1), stroke var(--tr); }
+  .donut-fg.full { stroke: var(--success); }
+  .donut-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .donut-num b { font-size: 1.2rem; color: var(--text); font-variant-numeric: tabular-nums; }
+  .donut-num small { color: var(--muted); font-size: .66rem; }
+  .dash-info { flex: 1; min-width: 0; }
+  .dash-title { font-size: .92rem; font-weight: 700; color: var(--text); }
+  .dash-streaks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .st-chip { background: var(--primary-light); border-radius: var(--r-full); padding: 5px 11px; font-size: .78rem; color: var(--text); font-weight: 500; white-space: nowrap; }
+  .st-chip b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dash-msg { margin-top: 8px; font-size: .76rem; color: var(--muted); line-height: 1.8; }
+
+  .tasks-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tasks-head .section-title { margin-bottom: 0; }
+
+  .habit-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .habit-strip::-webkit-scrollbar { display: none; }
+  .hq-item {
+    flex: none; display: flex; align-items: center; gap: 7px; max-width: 250px;
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--r-full);
+    padding: 8px 12px; font-family: inherit; font-size: .82rem; cursor: pointer; color: var(--text);
+    transition: border-color var(--tr-fast), background var(--tr-fast);
+  }
+  .hq-item .hq-dot { width: 20px; height: 20px; border-radius: var(--r-full); border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: .68rem; flex: none; color: #fff; }
+  .hq-item.done { border-color: var(--success); background: var(--success-light); }
+  .hq-item.done .hq-dot { background: var(--success); border-color: var(--success); }
+  .hq-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .hq-streak { font-size: .68rem; color: var(--muted); flex: none; }
+
+  .cat-mini { display: flex; align-items: center; gap: 12px; }
+  .cat-mini img { width: 88px; height: 68px; object-fit: contain; border-radius: var(--r-md); background: var(--primary-light); flex: none; }
+  .cm-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .cm-info b { font-size: .9rem; color: var(--text); }
+  .cm-info small { color: var(--muted); font-size: .72rem; line-height: 1.6; }
+  .cm-bars { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+  .cm-bar { display: flex; align-items: center; gap: 6px; font-size: .68rem; }
+  .cm-track { flex: 1; height: 6px; background: var(--border); border-radius: var(--r-full); overflow: hidden; }
+  .cm-fill { height: 100%; background: var(--primary); border-radius: var(--r-full); transition: width var(--tr); }
+  .cm-go { flex: none; background: var(--primary); color: #fff; border: none; border-radius: var(--r-sm); padding: 9px 14px; font-family: inherit; font-size: .8rem; font-weight: 500; cursor: pointer; }
+
+  details.acc { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--sh-1); margin-bottom: 12px; overflow: hidden; }
+  details.acc > summary { list-style: none; cursor: pointer; padding: 14px 16px; font-size: .9rem; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; user-select: none; }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc > summary::after { content: "▾"; color: var(--muted); font-size: .85rem; transition: transform var(--tr-fast); flex: none; }
+  details.acc[open] > summary::after { transform: rotate(180deg); }
+  details.acc > summary:hover { color: var(--primary); }
+  details.acc .acc-body { padding: 2px 16px 16px; }
+  html[data-theme="dark"] details.acc { background: var(--card); }
+
+  .fab {
+    position: fixed; z-index: 41; bottom: calc(78px + env(safe-area-inset-bottom)); left: 14px;
+    width: 54px; height: 54px; border-radius: var(--r-full); border: none;
+    background: var(--primary); color: #fff; font-size: 1.6rem; line-height: 1;
+    box-shadow: var(--sh-2); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform var(--tr-fast), box-shadow var(--tr-fast);
+  }
+  .fab:active { transform: scale(.93); }
 
   header { text-align: center; margin-bottom: 14px; }
   header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
@@ -982,10 +1058,16 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 <div id="bkBanner" style="display:none"></div>
   <div id="remBanner" style="display:none"></div>
   <header>
-    <h1>✅ کارهای روزانه من</h1>
-    <div class="date" id="dateText"></div>
+    <div class="greet-row">
+      <div class="greet-txt">
+        <h1 class="greet-hi" id="greetText">سلام 👋</h1>
+        <div class="date" id="dateText"></div>
+      </div>
+      <button type="button" class="avatar-btn" id="avatarBtn" title="پروفایل من" aria-label="رفتن به پروفایل"><span id="avatarEmoji">😺</span></button>
+    </div>
     <div id="quoteLine" class="quote-line"></div>
   </header>
+  <button type="button" class="fab" id="fabAdd" aria-label="افزودن سریع کار">＋</button>
 
   <div id="quotaWarn" class="app-warn" style="display:none">
     <span id="quotaWarnTxt"></span>
@@ -993,16 +1075,37 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="tabsec" id="tabHome">
+  <!-- داشبورد امروز -->
+  <div class="card dash-card">
+    <div class="dash-donut" role="img" aria-label="پیشرفت امروز">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="donut-bg" cx="60" cy="60" r="52"/>
+        <circle class="donut-fg" id="donutFg" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="donut-num"><b id="donutPct">۰٪</b><small id="donutSub">۰ از ۰</small></div>
+    </div>
+    <div class="dash-info">
+      <div class="dash-title">پیشرفت امروز</div>
+      <div class="dash-streaks">
+        <span class="st-chip" title="روزهای متوالی کامل">🔥 <b id="stStreak">۰</b></span>
+        <span class="st-chip" title="بهترین رکورد">🏆 <b id="stBest">۰</b></span>
+        <span class="st-chip" id="stChipFreeze" title="یخ زنجیره">🧊 <b id="stFreeze">۰</b></span>
+      </div>
+      <div class="dash-msg" id="dashMsg"></div>
+    </div>
+  </div>
+
+  <!-- افزودن سریع -->
   <div class="card">
     <form class="add-form" id="addForm" aria-label="افزودن کار جدید">
-      <input type="text" id="taskInput" placeholder="مثلاً: ۳۰ دقیقه ورزش کنم…" maxlength="80" autocomplete="off">
+      <input type="text" id="taskInput" placeholder="یک کار بنویس…" maxlength="80" autocomplete="off">
       <div class="add-actions">
         <select id="slotSelect" aria-label="زمان انجام" title="این کار همیشه صبح یا شب انجام می‌شه؟">
           <option value="">☀️ همه‌ی روز</option>
           <option value="am">🌅 صبح</option>
           <option value="pm">🌙 شب</option>
         </select>
-        <button type="submit">➕ اضافه کن</button>
+        <button type="submit">افزودن</button>
       </div>
     </form>
     <div class="chip-row" aria-label="برای چه روزی؟">
@@ -1013,9 +1116,20 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
       <button type="button" class="chip" data-mode="custom" title="انتخاب تاریخ دلخواه">📅 دلخواه: <span id="customChipLabel">—</span></button>
     </div>
     <input type="date" id="dueDateInput" aria-label="انتخاب تاریخ">
+  </div>
 
-    <div class="progress-row" style="margin-top:12px">
+  <!-- مهم‌ترین کار امروز -->
+  <div class="card" id="focusCard">
+    <div id="focusStrip"></div>
+  </div>
+
+  <!-- کارهای امروز -->
+  <div class="card">
+    <div class="tasks-head">
+      <h2 class="section-title">کارهای امروز</h2>
       <span class="progress-label" id="progressLabel">۰ از ۰</span>
+    </div>
+    <div class="progress-row">
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <span class="progress-label" id="progressPct">۰٪</span>
     </div>
@@ -1037,9 +1151,14 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     </div>
   </div>
 
+  <!-- عادت‌های امروز — تیک سریع -->
+  <div class="card" id="habitQuickCard" style="display:none">
+    <h2 class="section-title">عادت‌های امروز</h2>
+    <div class="habit-strip" id="habitQuick"></div>
+  </div>
+
   <div class="card">
     <h2 class="section-title">مأموریت‌های امروز <span id="missionDateLbl" style="font-size:.7rem;color:var(--muted)"></span></h2>
-    <p class="card-hint">هر روز ۳ مأموریت تازه — با انجامشون XP و سکه‌های طلایی بگیر</p>
     <div class="xp-line">
       <span class="xp-lbl">⚡ سطح <b id="xpLvlLbl">۱</b></span>
       <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
@@ -1047,50 +1166,6 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
       <span class="coin-chip"><span class="gold-coin" aria-hidden="true"></span><span id="coinsLbl">۰</span></span>
     </div>
     <div id="missionList" style="margin-top:4px"></div>
-  </div>
-
-  <div class="card mood-card">
-    <h2 class="section-title">امروز چه‌حالی؟</h2>
-    <div class="mood-row" id="moodRow"></div>
-    <div class="mood-trend" id="moodTrend"></div>
-  </div>
-
-  <div class="card">
-    <h2 class="section-title">هرچی تو ذهنت درگیرته، همین‌جا رهاش کن</h2>
-    <form class="add-form" id="brainForm">
-      <textarea id="brainInput" rows="1" placeholder="هر فکری داری بنویس… بعداً با یک تپش تبدیلش می‌کنیم به کار" maxlength="200"></textarea>
-      <button type="submit">💾 ثبت</button>
-    </form>
-    <div id="brainList" style="margin-top:8px"></div>
-  </div>
-
-  <div class="card">
-    <h2 class="section-title">حالت تمرکز</h2>
-    <div id="focusStrip"></div>
-  </div>
-
-  <div class="card">
-    <h2 class="section-title">تایمر تمرکز (پومودورو)</h2>
-    <div class="pomo-box">
-      <div id="pomoLabel">⏱️ زمان کار</div>
-      <div id="pomoTime">۲۵:۰۰</div>
-      <div class="pomo-btns">
-        <button type="button" id="pomoStart">▶️ شروع</button>
-        <button type="button" id="pomoReset">🔄 صفر</button>
-      </div>
-      <div id="pomoToday" class="pomo-today"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2 class="section-title">چالش ۳۰ روزه</h2>
-    <form id="chalForm">
-      <div class="brow">
-        <select id="chalTask" aria-label="انتخاب کار برای چالش"></select>
-        <button type="submit" id="chalSubmit">🚀 شروع چالش</button>
-      </div>
-    </form>
-    <div id="chalList" style="margin-top:10px"></div>
   </div>
 
   <div class="card">
@@ -1102,121 +1177,190 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">تولدها و یادآور</h2>
-    <button type="button" class="footer-btn" id="bdaySortBtn" style="margin-bottom:8px">⇅ زودترین تولدها اول</button>
-    <form id="bdayForm">
-      <div class="brow">
-        <input type="text" id="bdayName" placeholder="نام شخص" maxlength="40" autocomplete="off">
-        <select id="bdayCal" aria-label="تقویم">
-          <option value="jal">شمسی</option>
-          <option value="greg">میلادی</option>
-        </select>
+    <h2 class="section-title">تایمر تمرکز</h2>
+    <div class="pomo-box">
+      <div id="pomoLabel">⏱️ زمان کار</div>
+      <div id="pomoTime">۲۵:۰۰</div>
+      <div class="pomo-btns">
+        <button type="button" id="pomoStart">▶️ شروع</button>
+        <button type="button" id="pomoReset">🔄 صفر</button>
       </div>
-      <div class="brow">
-        <input type="number" id="bdayY" placeholder="سال" min="1000" max="2200">
-        <input type="number" id="bdayM" placeholder="ماه" min="1" max="12">
-        <input type="number" id="bdayD" placeholder="روز" min="1" max="31">
-        <button type="submit" id="bdaySubmit">➕ ثبت</button>
-      </div>
-    </form>
-    <div style="margin-top:10px">
-      <div id="bdayList"></div>
+      <div id="pomoToday" class="pomo-today"></div>
     </div>
-    <button type="button" class="footer-btn" id="notifyBtn" style="margin-top:10px">🔔 یادآور مرورگر</button>
   </div>
 
+  <!-- گربه — ویجت کوچک -->
   <div class="card">
-    <h2 class="section-title">یادآورها (ریمایندر)</h2>
-    <form id="remForm">
-      <div class="brow">
-        <input type="text" id="remText" placeholder="یادم باشه… مثلاً: تماس با بانک" maxlength="120" autocomplete="off">
-      </div>
-      <div class="brow">
-        <input type="date" id="remDate" aria-label="تاریخ یادآور">
-        <input type="time" id="remTime" aria-label="ساعت یادآور">
-        <select id="remRep" aria-label="تکرار">
-          <option value="once">یک‌بار</option>
-          <option value="daily">هر روز</option>
-          <option value="weekly">هر هفته</option>
-          <option value="yearly">هر سال</option>
-        </select>
-      </div>
-      <div class="brow">
-        <button type="submit" id="remSubmit">یادم بنداز</button>
-      </div>
-    </form>
-    <button type="button" class="footer-btn" id="remNotifyBtn" style="margin-top:8px">🔔 اجازه‌ی اعلان</button>
-    <div id="remList" style="margin-top:8px"></div>
+    <div class="cat-mini" id="catMini"></div>
   </div>
 
-  <div class="card">
-    <h2 class="section-title">آمار من</h2>
-    <div id="levelLine"></div>
-    <div class="stats-grid" id="statsGrid"></div>
-    <h2 class="section-title" style="margin-top:16px">📅 هفت روز اخیر</h2>
-    <div id="weekBars"></div>
-    <h2 class="section-title" style="margin-top:16px">🗺️ سی روز اخیر</h2>
-    <div id="heatmap" class="heatmap"></div>
-    <div id="weekReview" style="margin-top:12px"></div>
-    <h2 class="section-title" style="margin-top:16px">📈 آمار عادت‌ها</h2>
-    <div id="habitStats"></div>
-  </div>
+  <details class="acc">
+    <summary>حال امروزت</summary>
+    <div class="acc-body">
+      <div class="mood-row" id="moodRow"></div>
+      <div class="mood-trend" id="moodTrend"></div>
+    </div>
+  </details>
 
-  <div class="card">
-    <h2 class="section-title">شکرگزاری شبانه</h2>
-    <form id="gratForm">
-      <div class="grat-inputs">
-        <input type="text" id="grat1" maxlength="80" placeholder="۱. امروز از … ممنونم" autocomplete="off">
-        <input type="text" id="grat2" maxlength="80" placeholder="۲. …" autocomplete="off">
-        <input type="text" id="grat3" maxlength="80" placeholder="۳. …" autocomplete="off">
+  <details class="acc">
+    <summary>رها کردن ذهن</summary>
+    <div class="acc-body">
+      <form class="add-form" id="brainForm">
+        <textarea id="brainInput" rows="1" placeholder="هر فکری داری بنویس… بعداً با یک تپش تبدیلش می‌کنیم به کار" maxlength="200"></textarea>
+        <button type="submit">ثبت</button>
+      </form>
+      <div id="brainList" style="margin-top:8px"></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>چالش ۳۰ روزه</summary>
+    <div class="acc-body">
+      <form id="chalForm">
+        <div class="brow">
+          <select id="chalTask" aria-label="انتخاب کار برای چالش"></select>
+          <button type="submit" id="chalSubmit">شروع چالش</button>
+        </div>
+      </form>
+      <div id="chalList" style="margin-top:10px"></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>تولدها و یادآورها</summary>
+    <div class="acc-body">
+      <button type="button" class="footer-btn" id="bdaySortBtn" style="margin-bottom:8px">⇅ زودترین تولدها اول</button>
+      <form id="bdayForm">
+        <div class="brow">
+          <input type="text" id="bdayName" placeholder="نام شخص" maxlength="40" autocomplete="off">
+          <select id="bdayCal" aria-label="تقویم">
+            <option value="jal">شمسی</option>
+            <option value="greg">میلادی</option>
+          </select>
+        </div>
+        <div class="brow">
+          <input type="number" id="bdayY" placeholder="سال" min="1000" max="2200">
+          <input type="number" id="bdayM" placeholder="ماه" min="1" max="12">
+          <input type="number" id="bdayD" placeholder="روز" min="1" max="31">
+          <button type="submit" id="bdaySubmit">ثبت</button>
+        </div>
+      </form>
+      <div style="margin-top:10px">
+        <div id="bdayList"></div>
       </div>
-      <button type="submit" id="gratSubmit">🙏 ثبت شکرگزاری</button>
-    </form>
-    <div id="gratList" style="margin-top:10px"></div>
-  </div>
+      <button type="button" class="footer-btn" id="notifyBtn" style="margin-top:10px">🔔 یادآور مرورگر</button>
+    </div>
+  </details>
 
-  <div class="card">
-    <h2 class="section-title">نامه به خودِ آینده</h2>
-    <p class="card-hint">بنویس و مُهر کن — تا روزی که انتخاب کنی باز نمی‌شه! 🔒</p>
-    <form id="letterForm">
-      <textarea id="letterText" rows="3" maxlength="1000" placeholder="سلام به خودِ ۳۰ روز بعد… امیدوارم این مدت …"></textarea>
-      <div class="brow">
-        <label class="letter-date-label" for="letterDate">📬 باز شدن:</label>
-        <input type="date" id="letterDate">
-        <button type="submit" id="letterSubmit">✉️ مُهر و ارسال</button>
+  <details class="acc">
+    <summary>یادآورها (ریمایندر)</summary>
+    <div class="acc-body">
+      <form id="remForm">
+        <div class="brow">
+          <input type="text" id="remText" placeholder="یادم باشه… مثلاً: تماس با بانک" maxlength="120" autocomplete="off">
+        </div>
+        <div class="brow">
+          <input type="date" id="remDate" aria-label="تاریخ یادآور">
+          <input type="time" id="remTime" aria-label="ساعت یادآور">
+          <select id="remRep" aria-label="تکرار">
+            <option value="once">یک‌بار</option>
+            <option value="daily">هر روز</option>
+            <option value="weekly">هر هفته</option>
+            <option value="yearly">هر سال</option>
+          </select>
+        </div>
+        <div class="brow">
+          <button type="submit" id="remSubmit">یادم بنداز</button>
+        </div>
+      </form>
+      <button type="button" class="footer-btn" id="remNotifyBtn" style="margin-top:8px">🔔 اجازه‌ی اعلان</button>
+      <div id="remList" style="margin-top:8px"></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>آمار و تحلیل من</summary>
+    <div class="acc-body">
+      <div id="levelLine"></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <h2 class="section-title" style="margin-top:16px">📅 هفت روز اخیر</h2>
+      <div id="weekBars"></div>
+      <h2 class="section-title" style="margin-top:16px">🗺️ سی روز اخیر</h2>
+      <div id="heatmap" class="heatmap"></div>
+      <div id="weekReview" style="margin-top:12px"></div>
+      <h2 class="section-title" style="margin-top:16px">📈 آمار عادت‌ها</h2>
+      <div id="habitStats"></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>شکرگزاری شبانه</summary>
+    <div class="acc-body">
+      <form id="gratForm">
+        <div class="grat-inputs">
+          <input type="text" id="grat1" maxlength="80" placeholder="۱. امروز از … ممنونم" autocomplete="off">
+          <input type="text" id="grat2" maxlength="80" placeholder="۲. …" autocomplete="off">
+          <input type="text" id="grat3" maxlength="80" placeholder="۳. …" autocomplete="off">
+        </div>
+        <button type="submit" id="gratSubmit">ثبت شکرگزاری</button>
+      </form>
+      <div id="gratList" style="margin-top:10px"></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>نامه به خودِ آینده</summary>
+    <div class="acc-body">
+      <p class="card-hint">بنویس و مُهر کن — تا روزی که انتخاب کنی باز نمی‌شه! 🔒</p>
+      <form id="letterForm">
+        <textarea id="letterText" rows="3" maxlength="1000" placeholder="سلام به خودِ ۳۰ روز بعد… امیدوارم این مدت …"></textarea>
+        <div class="brow">
+          <label class="letter-date-label" for="letterDate">📬 باز شدن:</label>
+          <input type="date" id="letterDate">
+          <button type="submit" id="letterSubmit">✉️ مُهر و ارسال</button>
+        </div>
+      </form>
+      <div id="letterList" style="margin-top:10px"></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>هدف هفتگی</summary>
+    <div class="acc-body">
+      <form id="goalForm">
+        <div class="brow">
+          <select id="goalTask" aria-label="انتخاب کار"></select>
+          <input type="number" id="goalTarget" min="1" max="70" placeholder="چند بار در هفته؟">
+          <button type="submit" id="goalSubmit">بساز</button>
+        </div>
+      </form>
+      <div id="goalList" style="margin-top:8px"></div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>یادداشت امروز</summary>
+    <div class="acc-body">
+      <textarea id="noteInput" rows="3" maxlength="2000" placeholder="هرچی دوست داری بنویس… خودش ذخیره می‌شه"></textarea>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>پشتیبان و ابزارها</summary>
+    <div class="acc-body">
+      <div class="footer-row">
+        <button class="footer-btn" id="exportBtn">⬇️ ذخیره پشتیبان</button>
+        <button class="footer-btn" id="importBtn">⬆️ بازیابی پشتیبان</button>
+        <button class="footer-btn" id="clearDayBtn">🔄 پاک کردن تیک‌های امروز</button>
+        <button class="footer-btn" id="lockBtn">🔒 قفل با رمز</button>
+        <button class="footer-btn" id="removeLockBtn" style="display:none">🔓 برداشتن رمز</button>
+        <button class="footer-btn" id="cloudBackupBtn">☁️ پشتیبان ابری رمزدار</button>
+        <button class="footer-btn" id="cloudRestoreBtn">☁️ بازیابی از ابر</button>
+        <input type="file" id="importFile" accept=".json" hidden>
       </div>
-    </form>
-    <div id="letterList" style="margin-top:10px"></div>
-  </div>
-
-  <div class="card">
-    <h2 class="section-title">هدف هفتگی</h2>
-    <form id="goalForm">
-      <div class="brow">
-        <select id="goalTask" aria-label="انتخاب کار"></select>
-        <input type="number" id="goalTarget" min="1" max="70" placeholder="چند بار در هفته؟">
-        <button type="submit" id="goalSubmit">🎯 بساز</button>
-      </div>
-    </form>
-    <div id="goalList" style="margin-top:8px"></div>
-  </div>
-
-  <div class="card">
-    <h2 class="section-title">یادداشت امروز</h2>
-    <textarea id="noteInput" rows="3" maxlength="2000" placeholder="هرچی دوست داری بنویس… خودش ذخیره می‌شه"></textarea>
-  </div>
-
-  <div class="footer-row">
-    <button class="footer-btn" id="exportBtn">⬇️ ذخیره پشتیبان</button>
-    <button class="footer-btn" id="importBtn">⬆️ بازیابی پشتیبان</button>
-    <button class="footer-btn" id="clearDayBtn">🔄 پاک کردن تیک‌های امروز</button>
-    <button class="footer-btn" id="lockBtn">🔒 قفل با رمز</button>
-    <button class="footer-btn" id="removeLockBtn" style="display:none">🔓 برداشتن رمز</button>
-    <button class="footer-btn" id="cloudBackupBtn">☁️ پشتیبان ابری رمزدار</button>
-    <button class="footer-btn" id="cloudRestoreBtn">☁️ بازیابی از ابر</button>
-    <input type="file" id="importFile" accept=".json" hidden>
-  </div>
-  <p class="card-hint" id="bkInfo" style="text-align:center;margin-top:4px"></p>
+      <p class="card-hint" id="bkInfo" style="text-align:center;margin-top:4px"></p>
+    </div>
+  </details>
   </div><!-- /tabHome -->
 
   <div class="tabsec" id="tabClub" style="display:none">
@@ -2154,6 +2298,8 @@ function renderTickViews() {
   renderDone();
   renderFuture();
   renderFocus();
+  renderDash();
+  renderHabitQuick();
   renderStats();
   renderLevel();
   renderHeatmap();
@@ -2438,14 +2584,18 @@ function weekAverage() {
 
 function renderAll() {
   renderHeader();
+  renderGreet();
   renderQuote();
   renderBdayBanner();
   renderBackupBanner();
   renderRemBanner();
+  renderDash();
   renderTasks();
   renderDone();
   renderFuture();
   renderFocus();
+  renderHabitQuick();
+  renderCatMini();
   renderBrain();
   renderStats();
   renderLevel();
@@ -2882,6 +3032,7 @@ function toggleStar(id) {
 /* ===== 🎯 حالت تمرکز ===== */
 function renderFocus() {
   var el = $("focusStrip");
+  var card = $("focusCard");
   el.textContent = "";
   var today = todayKey();
   var present = tasksPresentOn(today);
@@ -2891,8 +3042,9 @@ function renderFocus() {
       if (!pick || (present[i].star && !pick.star)) pick = present[i];
     }
   }
-  if (!pick) { el.style.display = "none"; return; }
+  if (!pick) { el.style.display = "none"; if (card) card.style.display = "none"; return; }
   el.style.display = "flex";
+  if (card) card.style.display = "";
 
   var label = document.createElement("span");
   label.textContent = "🎯 الان فقط این:";
@@ -2910,6 +3062,128 @@ function renderFocus() {
   el.appendChild(label);
   el.appendChild(text);
   el.appendChild(btn);
+}
+
+/* ==================# 🏠 داشبورد خانه #================== */
+
+function renderGreet() {
+  var h = new Date().getHours();
+  var g = h < 5 ? "شب بخیر" : (h < 12 ? "صبح بخیر" : (h < 17 ? "ظهر بخیر" : "عصر بخیر"));
+  var nm = (state.myName || "").trim();
+  var el = $("greetText");
+  if (el) el.textContent = g + (nm ? "، " + nm : "") + " 👋";
+  var av = $("avatarEmoji");
+  if (av && state.profile) av.textContent = state.profile.av || "😺";
+}
+
+function renderDash() {
+  var s = dayStats(todayKey());
+  var pct = s.total === 0 ? 0 : s.pct;
+  var fg = $("donutFg");
+  if (fg) {
+    var C = 2 * Math.PI * 52;
+    fg.style.strokeDasharray = C.toFixed(1);
+    fg.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(1);
+    fg.classList.toggle("full", pct >= 100);
+  }
+  if ($("donutPct")) $("donutPct").textContent = toFa(pct) + "٪";
+  if ($("donutSub")) $("donutSub").textContent = toFa(s.done) + " از " + toFa(s.total);
+  if ($("stStreak")) $("stStreak").textContent = toFa(currentStreakTodayState());
+  if ($("stBest")) $("stBest").textContent = toFa(bestStreak());
+  if ($("stFreeze")) $("stFreeze").textContent = toFa(state.streakFreezes || 0);
+  var msg;
+  if (s.total === 0) msg = "امروز هنوز کاری ثبت نشده — از فرم بالا شروع کن 🌱";
+  else if (pct === 100) msg = "همه‌ی کارهای امروز کامل شد — فوق‌العاده بود! 🎉";
+  else if (pct >= 50) msg = "نصف راه را آمدی — ادامه بده 💪";
+  else msg = "از یک کار کوچک شروع کن، بقیه‌ش راه می‌آید ✨";
+  if ($("dashMsg")) $("dashMsg").textContent = msg;
+}
+
+function renderHabitQuick() {
+  var card = $("habitQuickCard");
+  var host = $("habitQuick");
+  if (!card || !host) return;
+  var today = todayKey();
+  var done = doneMapFor(today);
+  var reps = state.tasks.filter(function (t) { return t.rep === true && repTaskOn(t, today); });
+  if (!reps.length) { card.style.display = "none"; host.textContent = ""; return; }
+  card.style.display = "";
+  host.textContent = "";
+  for (var i = 0; i < reps.length; i++) {
+    (function (task) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "hq-item" + (done[task.id] ? " done" : "");
+      var dot = document.createElement("span");
+      dot.className = "hq-dot";
+      dot.textContent = done[task.id] ? "✓" : "";
+      var nm = document.createElement("span");
+      nm.className = "hq-name";
+      nm.textContent = task.title;
+      var st = taskStreak(task.id, task);
+      item.appendChild(dot);
+      item.appendChild(nm);
+      if (st > 0) {
+        var fl = document.createElement("span");
+        fl.className = "hq-streak";
+        fl.textContent = "🔥" + toFa(st);
+        item.appendChild(fl);
+      }
+      item.setAttribute("aria-label", (done[task.id] ? "برداشتن تیک: " : "انجام: ") + task.title);
+      item.addEventListener("click", function () { toggleDone(task.id); });
+      host.appendChild(item);
+    })(reps[i]);
+  }
+}
+
+function renderCatMini() {
+  var el = $("catMini");
+  if (!el || !state.cat) return;
+  var cat = state.cat;
+  var stage = catStage(cat);
+  el.textContent = "";
+  var img = document.createElement("img");
+  var catBase = "cat-stage-" + (stage + 1 < 10 ? "0" + (stage + 1) : String(stage + 1));
+  img.src = catBase + ".webp";
+  img.alt = CAT_STAGES[stage].name;
+  img.decoding = "async";
+  img.onerror = function () { if (!img.dataset.fb) { img.dataset.fb = "1"; img.src = catBase + ".jpg"; } };
+  el.appendChild(img);
+  var info = document.createElement("div");
+  info.className = "cm-info";
+  var nm = document.createElement("b");
+  nm.textContent = cat.name || "گربه من";
+  var stg = document.createElement("small");
+  stg.textContent = "مرحله " + toFa(stage + 1) + " — " + CAT_STAGES[stage].name + (cat.e < 15 ? " · خواب 💤" : "");
+  info.appendChild(nm);
+  info.appendChild(stg);
+  var bars = document.createElement("div");
+  bars.className = "cm-bars";
+  var stats = [["🍚", cat.h], ["⚡", cat.e], ["🎉", cat.j]];
+  for (var i = 0; i < stats.length; i++) {
+    var bw = document.createElement("div");
+    bw.className = "cm-bar";
+    var ico = document.createElement("span");
+    ico.textContent = stats[i][0];
+    var tr = document.createElement("div");
+    tr.className = "cm-track";
+    var fl = document.createElement("div");
+    fl.className = "cm-fill";
+    fl.style.width = Math.max(0, Math.min(100, stats[i][1] || 0)) + "%";
+    tr.appendChild(fl);
+    bw.appendChild(ico);
+    bw.appendChild(tr);
+    bars.appendChild(bw);
+  }
+  info.appendChild(bars);
+  el.appendChild(info);
+  var go = document.createElement("button");
+  go.type = "button";
+  go.className = "cm-go";
+  go.textContent = "مراقبت";
+  go.setAttribute("aria-label", "رفتن به صفحه گربه");
+  go.addEventListener("click", function () { switchTab("cat"); });
+  el.appendChild(go);
 }
 
 /* ===== 🧠 ذهن‌خالی ===== */
@@ -8230,7 +8504,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.11.0";
+var APP_VER = "3.12.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -9892,6 +10166,7 @@ function finishUnlock() {
   catAwardDailyLevel(todayKey(), true);
   ensureProfile();
   ensureMissions();
+  renderAll(); // رندر کامل پس از آماده‌سازی state
   if (!state.tz) state.tz = browserTz();
   restorePomo();
   renderBackupInfo();
@@ -10091,6 +10366,20 @@ function renderAccentPicker() {
 $("themeToggle").addEventListener("click", toggleTheme);
 applyTheme();
 renderAccentPicker();
+
+/* ==================# 🏠 هدر و افزودن سریع #================== */
+
+$("avatarBtn").addEventListener("click", function () { switchTab("profile"); });
+$("fabAdd").addEventListener("click", function () {
+  switchTab("home");
+  setTimeout(function () {
+    try {
+      var inp = $("taskInput");
+      inp.scrollIntoView({ block: "center", behavior: "smooth" });
+      inp.focus();
+    } catch (e) {}
+  }, 80);
+});
 
 /* ==================# رویدادها #================== */
 
@@ -10363,6 +10652,7 @@ if (bootEncrypted) {
   applyStreakFreezeIfNeeded();
   restorePomo();
   renderBackupInfo();
+  renderAll(); // رندر کامل پس از آماده‌سازی state (گربه/مأموریت/یخ)
   switchTab(state.tab || "home");
   loadFirebase(); // ☁️ اتصال Firebase (آفلاین بی‌ضرر)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
