@@ -153,6 +153,21 @@
         var sEst = w.sanitize({ tasks: [{ id: 1, title: "x", createdAt: 1, est: 9999 }] });
         out("سقف est در sanitize", sEst.tasks[0].est === 480, "est=" + sEst.tasks[0].est);
 
+        // ---- تیک روز گذشته از تقویم (بدون آلودگی امروز و بدون پاداش) ----
+        w.state.tasks = w.sanitize({}).tasks; w.state.history = {}; w.state.daySnap = {}; w.state.tickAward = {};
+        w.state.tasks.push({ id: 9301, title: "گذشته", createdAt: 1, due: w.keyDaysAgo(2) });
+        var pastKey = w.keyDaysAgo(2);
+        w.toggleDone(9301, null, pastKey);
+        out("تیک گذشته در روز خودش ثبت می‌شود", !!(w.state.history[pastKey] && w.state.history[pastKey][9301]));
+        out("امروز آلوده نمی‌شود", !(w.state.history[w.todayKey()] && w.state.history[w.todayKey()][9301]));
+        out("روز گذشته پاداش نمی‌گیرد", !(w.state.tickAward[w.todayKey()] && w.state.tickAward[w.todayKey()][9301]));
+        w.toggleDone(9301, null, pastKey);
+        out("برداشتن تیک گذشته هم درست", !(w.state.history[pastKey] && w.state.history[pastKey][9301]));
+        // تیک امروز همچنان پاداش می‌دهد
+        w.state.tasks.push({ id: 9302, title: "امروزی", createdAt: 2, due: w.todayKey() });
+        w.toggleDone(9302);
+        out("تیک امروز پاداش ثبت می‌کند", !!(w.state.tickAward[w.todayKey()] && w.state.tickAward[w.todayKey()][9302]));
+
         // ---- 🐱 گربه: فیلدهای جدید + استمرار مراقبت ----
         var catSan = w.sanitize({ cat: { h: 50, e: 50, j: 50, c: 50, clothes: ["hat", "badid"], decor: ["plant"], catCare: { last: w.todayKey(), streak: 5, best: 9 }, catMission: { day: w.todayKey(), id: "meal", done: true }, born: 1, last: 1, day: w.todayKey() }, catLog: [{ t: 1, ico: "🌟", txt: "تست رشد" }, { t: 2, ico: "", txt: "" }] });
         out("sanitize لباس/دکور گربه", catSan.cat.clothes.length === 1 && catSan.cat.clothes[0] === "hat" && catSan.cat.decor.length === 1 && catSan.cat.decor[0] === "plant");

@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.16.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.16.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.16.1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.16.1">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -88,6 +88,11 @@
     outline-offset: 2px;
   }
   input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px rgba(79,70,229,.10); }
+  /* جلوگیری از زوم خودکار iOS هنگام فوکوس ورودی‌ها */
+  @media (hover: none) and (pointer: coarse) {
+    input, textarea, select, .plan-est { font-size: 16px; }
+  }
+  html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #8294ab; }
 
   /* ---------- 🌙 حالت تاریک ---------- */
   html[data-theme="dark"] {
@@ -2594,26 +2599,34 @@ function renderTickViews() {
   renderPlannerIfOpen();
 }
 
-function toggleDone(id, el) {
-  var today = todayKey();
-  if (!state.history[today]) state.history[today] = {};
-  var map = state.history[today];
+// تیک کار — روز به‌صورت اختیاری (برای ثبت در روزهای گذشته از تقویم)؛
+// پاداش/مأموریت فقط برای امروز داده می‌شود تا روزهای گذشته قابل فارم نباشند.
+function toggleDone(id, el, dayKey) {
+  var day = (typeof dayKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dayKey)) ? dayKey : todayKey();
+  var isToday = day === todayKey();
+  if (!state.history[day]) state.history[day] = {};
+  var map = state.history[day];
   var justDone = !map[id];
   if (map[id]) delete map[id];
   else map[id] = true;
   // نقشه‌ی خالی رو نگه نمی‌داریم تا فایل تمیز بمونه
-  if (Object.keys(map).length === 0) delete state.history[today];
-  snapshotDay();
+  if (Object.keys(map).length === 0) delete state.history[day];
+  snapshotDay(day);
   scheduleSave();
   markDirty();
   renderTickViews();
+  if (justDone && !isToday) {
+    // ثبت جبرانی روز گذشته: بدون پاداش، بدون مأموریت — فقط داده
+    showToast("برای " + faDate(day) + " ثبت شد ✅ (روزهای گذشته پاداش ندارند)");
+    return;
+  }
   if (justDone) {
     haptic(25);
     celebrateAt(el || null);
     // پاداش هر کار در هر روز فقط یک‌بار؛ تیک‌زدن/برداشتن مکرر XP و سکه نمی‌سازد
     if (!state.tickAward || typeof state.tickAward !== "object") state.tickAward = {};
-    var ta = state.tickAward[today];
-    if (!ta) { ta = {}; state.tickAward[today] = ta; }
+    var ta = state.tickAward[day];
+    if (!ta) { ta = {}; state.tickAward[day] = ta; }
     var alreadyClaimed = ta[id] === true;
     var beforeCatLevel = state.cat ? catLevel(state.cat) : 1;
     var rewardInfo = null;
@@ -2621,7 +2634,7 @@ function toggleDone(id, el) {
       ta[id] = true;
       rewardInfo = onTickRewards(el, id);
     }
-    catAwardDailyLevel(today, false);
+    catAwardDailyLevel(day, false);
     var task = null;
     for (var ti = 0; ti < state.tasks.length; ti++) if (state.tasks[ti].id === id) task = state.tasks[ti];
     showTaskRewardModal(task, { alreadyClaimed: alreadyClaimed, reward: rewardInfo, levelUp: !!state.cat && catLevel(state.cat) > beforeCatLevel });
@@ -3817,10 +3830,11 @@ function calMonthLen(firstDay) {
   return Math.round((d - firstDay) / 86400000);
 }
 function calTasksOn(key) {
+  // همان لیستی که خانه در آن روز نشان می‌دهد (کارهای بدون تاریخِ حاضر و معوق‌ها) منهای عادت‌ها
+  var present = tasksPresentOn(key);
   var out = [];
-  for (var i = 0; i < state.tasks.length; i++) {
-    var t = state.tasks[i];
-    if (t.rep !== true && t.due === key) out.push(t);
+  for (var i = 0; i < present.length; i++) {
+    if (present[i].rep !== true) out.push(present[i]);
   }
   return out;
 }
@@ -4039,7 +4053,7 @@ function renderCalPanel() {
       cb.className = "cal-rbtn";
       cb.textContent = opts.done ? "✅" : "⬜";
       cb.setAttribute("aria-label", (opts.done ? "برداشتن تیک: " : "انجام: ") + opts.title);
-      cb.addEventListener("click", function () { toggleDone(opts.id); });
+      cb.addEventListener("click", function () { toggleDone(opts.id, null, opts.day); });
       r.appendChild(cb);
     }
     var t = document.createElement("span");
@@ -4099,7 +4113,7 @@ function renderCalPanel() {
       var t = tl[i];
       if (calSt.filter === "star" && !t.star) continue;
       if (!any) { sec("کارهای این روز"); any = true; }
-      row(body.lastChild, { id: t.id, title: (t.star ? "⭐ " : "") + t.title, done: !!done[t.id], checkbox: true, movable: true, del: true });
+      row(body.lastChild, { id: t.id, title: (t.star ? "⭐ " : "") + t.title, done: !!done[t.id], checkbox: true, movable: true, del: true, day: key });
       shown++;
     }
     if (!shown && (calSt.filter === "task" || calSt.filter === "star" || calSt.filter === "all")) {
@@ -4116,7 +4130,7 @@ function renderCalPanel() {
       for (var hi = 0; hi < hl.length; hi++) {
         var h = hl[hi];
         var st = taskStreak(h.id, h);
-        row(body.lastChild, { id: h.id, title: "🔁 " + h.title, done: !!done[h.id], checkbox: true, tag: st > 0 ? "🔥" + toFa(st) : "" });
+        row(body.lastChild, { id: h.id, title: "🔁 " + h.title, done: !!done[h.id], checkbox: true, tag: st > 0 ? "🔥" + toFa(st) : "", day: key });
       }
       any = true;
     }
@@ -4178,6 +4192,15 @@ function calShiftMonth(dir) {
     d.setDate(d.getDate() + dir);
     calSt.selKey = dateKey(d);
     calSt.anchor = calFirstOfJMonth(d);
+    renderCalendar();
+    return;
+  }
+  if (calSt.view === "week") {
+    // ناوبری هفتگی: دقیقاً ±۷ روز
+    var dw = keyToDateNoon(calSt.selKey);
+    dw.setDate(dw.getDate() + 7 * dir);
+    calSt.selKey = dateKey(dw);
+    calSt.anchor = calFirstOfJMonth(dw);
     renderCalendar();
     return;
   }
@@ -10210,7 +10233,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.16.0";
+var APP_VER = "3.16.1";
 var pendingImport = null;
 var importTries = 0;
 
