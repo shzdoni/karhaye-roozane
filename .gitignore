@@ -1,0 +1,25 @@
+# 🔐 کلیدها و اسرزها — هرگز کامیت نشوند (کلید قبلی لو رفته؛ کلید جدید فقط روی دستگاه مالک)
+*.p12
+*.jks
+*.keystore
+*.b64
+keystore/
+
+# پوشه‌ی باز‌شده‌ی پروژه‌ی اندروید — فقط android-project.zip در ریپو است
+android-project/
+
+# وابستگی‌ها و خروجی‌های بیلد
+node_modules/
+build/
+dist/
+
+# فایل‌های سیستم و موقت
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+
+# پشتیبان‌های محلی توسعه
+*.bak
+karhaye-roozane-backup-*/

@@ -8,6 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="کارهای روزانه">
+<meta name="description" content="اپ فارسی مدیریت کارها، عادت‌ها، پومودورو، گربه مجازی و چالش‌های دوستانه؛ آفلاین کار می‌کند و داده‌ها روی دستگاه خودت می‌مانند.">
+<meta property="og:title" content="کارهای روزانه — مدیریت کارها و عادت‌ها">
+<meta property="og:description" content="کارها، عادت‌ها، آمار، گربه مجازی و چالش با دوستان — فارسی، آفلاین، بدون تبلیغ.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shzdoni.github.io/karhaye-roozane/">
+<meta property="og:image" content="https://shzdoni.github.io/karhaye-roozane/icon-512.png">
 <title>کارهای روزانه من</title>
 <script>
 // اعمال تم قبل از رندر (بدون فلش) — حالت تاریک و رنگ دلخواه در localStorage
@@ -27,35 +33,61 @@
 })();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.10.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.10.0">
+<link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.11.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.11.0">
 <style>
   :root {
-    --bg: #f0f4f8;
+    /* 🎨 Design System — رنگ‌ها */
+    --bg: #f6f7fb;
     --card: #ffffff;
-    --text: #1f2937;
-    --muted: #6b7280;
+    --text: #1e2433;
+    --muted: #667085;
     --primary: #4f46e5;
     --primary-light: #eef2ff;
     --success: #10b981;
-    --success-light: #d1fae5;
+    --success-light: #e8f9f2;
     --danger: #ef4444;
-    --border: #e5e7eb;
+    --border: #e7eaf0;
+    /* 📐 شعاع‌ها */
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 18px;
+    --r-full: 999px;
+    /* 🌫️ سایه‌ها — ظریف و استاندارد */
+    --sh-1: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --sh-2: 0 4px 14px rgba(16,24,40,.08);
+    --sh-3: 0 18px 50px rgba(16,24,40,.24);
+    /* ⏱️ حرکت */
+    --tr: .22s cubic-bezier(.4,0,.2,1);
+    --tr-fast: .15s cubic-bezier(.4,0,.2,1);
   }
+  @font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Vazirmatn"; src: url("fonts/Vazirmatn-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { touch-action: manipulation; }
   button, a, input, textarea, select, label, [role="button"] { touch-action: manipulation; }
   body {
-    font-family: "Segoe UI", Tahoma, "Iranian Sans", sans-serif;
-    background: linear-gradient(160deg, #eef2ff 0%, #f0f4f8 40%, #fdf2f8 100%);
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
     min-height: 100vh;
     color: var(--text);
     padding: 16px;
     padding-bottom: calc(86px + env(safe-area-inset-bottom));
     display: flex;
     justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   .app { width: 100%; max-width: 620px; }
+  /* رینگ فوکوس برای ناوبری کیبورد (دسترس‌پذیری) */
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px rgba(79,70,229,.10); }
 
   /* ---------- 🌙 حالت تاریک ---------- */
   html[data-theme="dark"] {
@@ -68,8 +100,8 @@
     --danger: #f87171;
     --border: #334155;
   }
-  html[data-theme="dark"] body { background: linear-gradient(160deg,#0b1120 0%,#0f172a 40%,#1e1b3a 100%); color: var(--text); }
-  html[data-theme="dark"] .card { box-shadow: 0 2px 14px rgba(0,0,0,.35); }
+  html[data-theme="dark"] body { background: #0b1120; color: var(--text); }
+  html[data-theme="dark"] .card { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.3); border: 1px solid rgba(148,163,184,.08); }
   html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select {
     background: #0f172a; color: var(--text); border-color: var(--border);
   }
@@ -106,15 +138,15 @@
   html[data-theme="dark"] .day-card, html[data-theme="dark"] .done-row { background: #1e293b; }
   html[data-theme="dark"] .brow input, html[data-theme="dark"] .brow select { background: #0f172a; color: var(--text); }
 
-  header { text-align: center; margin-bottom: 12px; }
-  header h1 { font-size: 1.4rem; color: var(--primary); }
-  header .date { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  header { text-align: center; margin-bottom: 14px; }
+  header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+  header .date { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
   .global-wallet {
     position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 35;
-    display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 12px;
-    border: 1px solid rgba(251,191,36,.55); border-radius: 16px;
-    background: linear-gradient(135deg, #1e1b4b, #312e81 58%, #4338ca);
-    color: #fff; box-shadow: 0 8px 22px rgba(49,46,129,.22), inset 0 1px 0 rgba(255,255,255,.12);
+    display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px;
+    border: 1px solid rgba(251,191,36,.35); border-radius: var(--r-md);
+    background: #1e1b4b;
+    color: #fff; box-shadow: var(--sh-2);
     backdrop-filter: blur(10px);
   }
   .global-wallet-copy { flex: 1; min-width: 0; line-height: 1.45; }
@@ -127,10 +159,11 @@
 
   .card {
     background: var(--card);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border-radius: var(--r-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--sh-1);
+    transition: box-shadow var(--tr);
   }
 
   /* ---------- فرم اضافه کردن ---------- */
@@ -228,11 +261,11 @@
   .empty-msg { text-align: center; color: var(--muted); padding: 14px 0; }
 
   /* ---------- آمار ---------- */
-  h2.section-title { font-size: 1.05rem; margin-bottom: 10px; color: var(--text); }
+  h2.section-title { font-size: .95rem; font-weight: 700; margin-bottom: 12px; color: var(--text); }
   .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .stat-box {
     background: var(--primary-light);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 12px 6px;
     text-align: center;
   }
@@ -252,14 +285,14 @@
   .footer-btn {
     background: none; border: 1px solid var(--border);
     color: var(--muted); font-family: inherit;
-    border-radius: 10px; padding: 7px 14px;
-    font-size: 0.85rem; cursor: pointer;
-    transition: all .2s;
+    border-radius: var(--r-sm); padding: 8px 14px;
+    font-size: 0.85rem; font-weight: 500; cursor: pointer;
+    transition: border-color var(--tr-fast), color var(--tr-fast), background var(--tr-fast);
   }
-  .footer-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .footer-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
 
   .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .chip { border: 1px solid var(--border); background: #fff; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: .85rem; font-family: inherit; cursor: pointer; transition: all .2s; }
+  .chip { border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: var(--r-full); padding: 7px 13px; font-size: .85rem; font-weight: 500; font-family: inherit; cursor: pointer; transition: all var(--tr-fast); }
   .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   #dueDateInput { display: none; margin-top: 8px; width: 100%; border: 2px solid var(--border); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: .9rem; direction: ltr; text-align: center; }
   .overdue-badge { font-size: .75rem; color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
@@ -554,19 +587,24 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     position: fixed; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 652px; bottom: 0; z-index: 40;
     display: flex; gap: 2px; justify-content: space-around;
-    background: #fff;
-    border: 1px solid var(--border); border-bottom: none; border-radius: 16px 16px 0 0;
-    box-shadow: 0 -4px 14px rgba(0,0,0,.08);
-    margin: 0; padding: 4px 2px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.92);
+    border: 1px solid var(--border); border-bottom: none; border-radius: var(--r-lg) var(--r-lg) 0 0;
+    box-shadow: 0 -4px 16px rgba(16,24,40,.07);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    margin: 0; padding: 5px 2px calc(7px + env(safe-area-inset-bottom));
   }
   .mainnav button {
     flex: 1; border: none; background: none; font-family: inherit;
-    font-size: .62rem; color: var(--muted); cursor: pointer;
-    padding: 5px 1px 3px; border-radius: 12px; transition: all .2s; line-height: 1.5;
+    font-size: .64rem; font-weight: 500; color: var(--muted); cursor: pointer;
+    padding: 6px 1px 4px; border-radius: var(--r-md); transition: color var(--tr-fast), background var(--tr-fast); line-height: 1.5;
   }
-  .mainnav button .nico { display: block; font-size: 1.35rem; transition: transform .15s; }
-  .mainnav button.active { color: var(--primary); font-weight: bold; background: #eef2ff; }
-  .mainnav button.active .nico { transform: scale(1.18); }
+  .mainnav button .nico { display: block; font-size: 1.3rem; transition: transform var(--tr-fast); filter: grayscale(1) opacity(.75); }
+  .mainnav button.active { color: var(--primary); font-weight: 700; background: var(--primary-light); }
+  .mainnav button.active .nico { transform: scale(1.12); filter: none; }
+  html[data-theme="dark"] .mainnav { background: rgba(30,41,59,.94); }
+  html[data-theme="dark"] .mainnav button .nico { filter: grayscale(1) opacity(.7); }
+  html[data-theme="dark"] .mainnav button.active .nico { filter: none; }
   .tabsec { animation: tabIn .25s ease; }
   @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -856,7 +894,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   .app-warn { display: flex; gap: 8px; align-items: center; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 12px; padding: 8px 10px; font-size: .78rem; margin: 8px 0; line-height: 1.8; }
   .app-warn button { flex: none; background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: .75rem; cursor: pointer; }
   .modal-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(15,23,42,.55); z-index: 9998; display: none; align-items: center; justify-content: center; padding: 16px; }
-  .modal-box { background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; max-height: 82vh; overflow: auto; box-shadow: 0 18px 60px rgba(0,0,0,.35); box-sizing: border-box; }
+  .modal-box { background: var(--card); border-radius: var(--r-lg); padding: 18px; width: 100%; max-width: 400px; max-height: 82vh; overflow: auto; box-shadow: var(--sh-3); box-sizing: border-box; }
   .modal-box h3 { margin: 0 0 8px; font-size: .95rem; color: var(--text); }
   .imp-line { font-size: .82rem; padding: 4px 0; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; gap: 8px; }
   .imp-line b { color: var(--text); }
@@ -1000,7 +1038,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🎲 مأموریت‌های امروز <span id="missionDateLbl" style="font-size:.7rem;color:var(--muted)"></span></h2>
+    <h2 class="section-title">مأموریت‌های امروز <span id="missionDateLbl" style="font-size:.7rem;color:var(--muted)"></span></h2>
     <p class="card-hint">هر روز ۳ مأموریت تازه — با انجامشون XP و سکه‌های طلایی بگیر</p>
     <div class="xp-line">
       <span class="xp-lbl">⚡ سطح <b id="xpLvlLbl">۱</b></span>
@@ -1012,13 +1050,13 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card mood-card">
-    <h2 class="section-title">🌡️ امروز چه‌حالی؟</h2>
+    <h2 class="section-title">امروز چه‌حالی؟</h2>
     <div class="mood-row" id="moodRow"></div>
     <div class="mood-trend" id="moodTrend"></div>
   </div>
 
   <div class="card">
-    <h2 class="section-title">🧠 هرچی تو ذهنت درگیرته، همین‌جا رهاش کن</h2>
+    <h2 class="section-title">هرچی تو ذهنت درگیرته، همین‌جا رهاش کن</h2>
     <form class="add-form" id="brainForm">
       <textarea id="brainInput" rows="1" placeholder="هر فکری داری بنویس… بعداً با یک تپش تبدیلش می‌کنیم به کار" maxlength="200"></textarea>
       <button type="submit">💾 ثبت</button>
@@ -1027,12 +1065,12 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🎯 حالت تمرکز</h2>
+    <h2 class="section-title">حالت تمرکز</h2>
     <div id="focusStrip"></div>
   </div>
 
   <div class="card">
-    <h2 class="section-title">🍅 تایمر تمرکز (پومودورو)</h2>
+    <h2 class="section-title">تایمر تمرکز (پومودورو)</h2>
     <div class="pomo-box">
       <div id="pomoLabel">⏱️ زمان کار</div>
       <div id="pomoTime">۲۵:۰۰</div>
@@ -1045,7 +1083,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🏃 چالش ۳۰ روزه</h2>
+    <h2 class="section-title">چالش ۳۰ روزه</h2>
     <form id="chalForm">
       <div class="brow">
         <select id="chalTask" aria-label="انتخاب کار برای چالش"></select>
@@ -1057,14 +1095,14 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 
   <div class="card">
     <div class="trk-head">
-      <h2 class="section-title">📊 پیگیری سریع</h2>
+      <h2 class="section-title">پیگیری سریع</h2>
       <button type="button" class="trk-manage-btn" id="trkManageBtn">⚙️ مدیریت</button>
     </div>
     <div id="trackerList"></div>
   </div>
 
   <div class="card">
-    <h2 class="section-title">🎂 تولدها و یادآور</h2>
+    <h2 class="section-title">تولدها و یادآور</h2>
     <button type="button" class="footer-btn" id="bdaySortBtn" style="margin-bottom:8px">⇅ زودترین تولدها اول</button>
     <form id="bdayForm">
       <div class="brow">
@@ -1088,7 +1126,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">⏰ یادآورها (ریمایندر)</h2>
+    <h2 class="section-title">یادآورها (ریمایندر)</h2>
     <form id="remForm">
       <div class="brow">
         <input type="text" id="remText" placeholder="یادم باشه… مثلاً: تماس با بانک" maxlength="120" autocomplete="off">
@@ -1104,7 +1142,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
         </select>
       </div>
       <div class="brow">
-        <button type="submit" id="remSubmit">⏰ یادم بنداز</button>
+        <button type="submit" id="remSubmit">یادم بنداز</button>
       </div>
     </form>
     <button type="button" class="footer-btn" id="remNotifyBtn" style="margin-top:8px">🔔 اجازه‌ی اعلان</button>
@@ -1112,7 +1150,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">📊 آمار من</h2>
+    <h2 class="section-title">آمار من</h2>
     <div id="levelLine"></div>
     <div class="stats-grid" id="statsGrid"></div>
     <h2 class="section-title" style="margin-top:16px">📅 هفت روز اخیر</h2>
@@ -1125,7 +1163,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🙏 شکرگزاری شبانه</h2>
+    <h2 class="section-title">شکرگزاری شبانه</h2>
     <form id="gratForm">
       <div class="grat-inputs">
         <input type="text" id="grat1" maxlength="80" placeholder="۱. امروز از … ممنونم" autocomplete="off">
@@ -1138,7 +1176,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">💌 نامه به خودِ آینده</h2>
+    <h2 class="section-title">نامه به خودِ آینده</h2>
     <p class="card-hint">بنویس و مُهر کن — تا روزی که انتخاب کنی باز نمی‌شه! 🔒</p>
     <form id="letterForm">
       <textarea id="letterText" rows="3" maxlength="1000" placeholder="سلام به خودِ ۳۰ روز بعد… امیدوارم این مدت …"></textarea>
@@ -1152,7 +1190,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🎯 هدف هفتگی</h2>
+    <h2 class="section-title">هدف هفتگی</h2>
     <form id="goalForm">
       <div class="brow">
         <select id="goalTask" aria-label="انتخاب کار"></select>
@@ -1164,7 +1202,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">📝 یادداشت امروز</h2>
+    <h2 class="section-title">یادداشت امروز</h2>
     <textarea id="noteInput" rows="3" maxlength="2000" placeholder="هرچی دوست داری بنویس… خودش ذخیره می‌شه"></textarea>
   </div>
 
@@ -1183,7 +1221,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 
   <div class="tabsec" id="tabClub" style="display:none">
   <div class="card">
-    <h2 class="section-title">☁️ باشگاه ابری <span id="cloudStatus" style="font-size:.7rem;color:var(--muted)">در حال اتصال…</span></h2>
+    <h2 class="section-title">باشگاه ابری <span id="cloudStatus" style="font-size:.7rem;color:var(--muted)">در حال اتصال…</span></h2>
     <p class="card-hint">جدول رتبه‌ی واقعی بین دوستات، فید فعالیت و چالش دونفره — همه با Firebase. فقط داده‌ی لازم برای رتبه و فید آپلود می‌شه؛ عنوان کارهات هرگز 🔐</p>
     <div class="pf-stats" id="cloudStats"></div>
     <div class="lb-tabs" id="lbTabs" style="display:none">
@@ -1208,7 +1246,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🏁 چالش دوستانه</h2>
+    <h2 class="section-title">چالش دوستانه</h2>
     <p class="card-hint">کد رقابتت رو بفرست برای دوستات، کدشون رو وارد کن — امتیاز هفته‌تون کنار هم می‌شینه و رتبه می‌گیرید 🥇<br>فقط اسم و عدد رد و بدل می‌شه؛ عنوان کارهات نزد هیچ‌کس نمی‌ره! 🔒</p>
     <div class="friend-btns">
       <button type="button" class="footer-btn" id="friendMyCode">📤 کد رقابت من</button>
@@ -1218,7 +1256,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🌐 چالش مشترک لایو <span id="liveDot" style="display:none"></span></h2>
+    <h2 class="section-title">چالش مشترک لایو <span id="liveDot" style="display:none"></span></h2>
     <p class="card-hint">جدای از بخش شخصی — یه هدف مشترک که همه‌ی اعضا ببینن؛ امتیازها خودکار و زنده آپدیت می‌شن 🔄</p>
     <div id="liveSetup"></div>
     <div id="liveMain"></div>
@@ -1227,7 +1265,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 
   <div class="tabsec" id="tabMind" style="display:none">
   <div class="card">
-    <h2 class="section-title">🧠 چالش ذهن</h2>
+    <h2 class="section-title">چالش ذهن</h2>
     <p class="card-hint">۶ بازی فکری — رکورد بزن، XP و سکه بگیر (هر روز تا ۶۰ امتیاز جایزه)</p>
     <div id="mindMenu" class="mind-menu"></div>
     <div id="mindBody"></div>
@@ -1236,7 +1274,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 
   <div class="tabsec" id="tabCat" style="display:none">
   <div class="card">
-    <h2 class="section-title">🐱 <span id="catNameTxt">گربه من</span></h2>
+    <h2 class="section-title"><span id="catNameTxt">گربه من</span></h2>
     <div class="cat-wallet" aria-live="polite" aria-atomic="true">
       <div class="cat-wallet-icon"><span class="gold-coin coin-lg" aria-hidden="true"></span></div>
       <div class="cat-wallet-copy">
@@ -1270,7 +1308,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     </div>
 
     <div class="card">
-      <h2 class="section-title">⬇️ دریافت برنامه</h2>
+      <h2 class="section-title">دریافت برنامه</h2>
       <div class="download-grid">
         <a class="download-card primary" href="https://github.com/shzdoni/karhaye-roozane/releases/download/android-latest/karhaye-roozane.apk" download target="_blank" rel="noopener">
           <span class="download-icon">🤖</span>
@@ -1297,7 +1335,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     </div>
 
     <div class="card">
-      <h2 class="section-title">📖 آموزش نصب</h2>
+      <h2 class="section-title">آموزش نصب</h2>
       <details class="guide-item" open>
         <summary>🤖 نصب روی اندروید</summary>
         <ol>
@@ -1333,7 +1371,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     </div>
 
     <div class="card">
-      <h2 class="section-title">🛡️ قبل از نصب یا تعویض گوشی</h2>
+      <h2 class="section-title">قبل از نصب یا تعویض گوشی</h2>
       <ul class="links-list">
         <li>از بخش «پروفایل ← پشتیبان و انتقال» یک فایل پشتیبان بگیر و جای مطمئنی نگهش دار.</li>
         <li>پاک‌کردن دادهٔ سایت یا Clear Website Data می‌تواند اطلاعات محلی را حذف کند.</li>
@@ -1346,7 +1384,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     </div>
 
     <div class="card">
-      <h2 class="section-title">💬 پشتیبانی و پروژه</h2>
+      <h2 class="section-title">پشتیبانی و پروژه</h2>
       <p class="card-hint">برای گزارش مشکل یا گرفتن راهنمایی با سازنده در تلگرام در تماس باش.</p>
       <div class="footer-row">
         <a class="footer-btn" href="https://t.me/sHZdONI" target="_blank" rel="noopener">💬 تلگرام سازنده</a>
@@ -1357,7 +1395,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 
   <div class="tabsec" id="tabProfile" style="display:none">
   <div class="card" id="acctCard">
-    <h2 class="section-title">🔐 حساب من <span id="acctBadge" class="acct-badge">مهمان</span></h2>
+    <h2 class="section-title">حساب من <span id="acctBadge" class="acct-badge">مهمان</span></h2>
     <div id="acctGuestBox">
       <p class="card-hint">با حساب واقعی، رتبه و دوست‌هات بین دستگاه‌ها هم می‌مونن. به‌صورت پیش‌فرض کارها، یادداشت‌ها و حال‌وهوا <b>فقط روی همین دستگاه</b> ذخیره می‌شن؛ اگر در تب باشگاه «همگام‌سازی رمزدار» را روشن کنی، بین دستگاه‌های خودت هم ادغام می‌شن (آزمایشی). مهمان هم می‌تونی بمونی.</p>
       <div class="acct-grid">
@@ -1387,7 +1425,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🎨 ظاهر برنامه</h2>
+    <h2 class="section-title">ظاهر برنامه</h2>
     <div class="footer-row">
       <button type="button" class="footer-btn" id="themeToggle">🌙 حالت تاریک</button>
     </div>
@@ -1396,7 +1434,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">👤 پروفایل من</h2>
+    <h2 class="section-title">پروفایل من</h2>
     <div id="pfAvRow"></div>
     <div class="pf-row">
       <input type="text" id="pfName" class="pf-name" maxlength="30" placeholder="اسم مستعارت">
@@ -1412,12 +1450,12 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card">
-    <h2 class="section-title">🏅 نشان‌های من <span id="badgeCount" class="badge-count"></span></h2>
+    <h2 class="section-title">نشان‌های من <span id="badgeCount" class="badge-count"></span></h2>
     <div class="badge-grid" id="badgeGrid"></div>
   </div>
 
   <div class="card">
-    <h2 class="section-title">🔒 حریم خصوصی</h2>
+    <h2 class="section-title">حریم خصوصی</h2>
     <div class="priv-row">
       <label style="display:flex;align-items:center;gap:6px;flex:1">
         <input type="checkbox" id="privShare">
@@ -1436,7 +1474,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </div>
 
   <div class="card" id="pfBackupCard">
-    <h2 class="section-title">💾 پشتیبان و انتقال</h2>
+    <h2 class="section-title">پشتیبان و انتقال</h2>
     <p class="card-hint" id="pfBackupInfo"></p>
     <div class="footer-row" style="margin-top:6px">
       <button type="button" class="footer-btn" id="exportBtn2">⬇️ ذخیره پشتیبان</button>
@@ -2733,7 +2771,7 @@ function buildTaskRow(task, done, opts) {
   if (opts && opts.overdue) {
     var ob = document.createElement("span");
     ob.className = "overdue-badge";
-    ob.textContent = "⏰ دیر کرد";
+    ob.textContent = "دیر کرد";
     row.appendChild(ob);
   }
 
@@ -3341,7 +3379,7 @@ function maybeNotifyBirthday() {
   saveState();
 }
 
-/* ==================# ⏰ یادآورها (ریمایندر) #================== */
+/* ==================# یادآورها (ریمایندر) #================== */
 
 // زمانِ برقراریِ سررسید شماره idx از یک یادآور (میلی‌ثانیه)
 function remOccurMs(r, idx) {
@@ -3508,7 +3546,7 @@ function addReminder(text, date, time, rep) {
   state.reminders.push({ id: id, text: text, date: date, time: time, rep: rep, lastNotified: null, ack: null });
   saveState();
   renderAll();
-  return { ok: true, msg: "یادم می‌مونه ⏰ " + relLabel(date) };
+  return { ok: true, msg: "یادم می‌مونه " + relLabel(date) };
 }
 
 function deleteReminder(id) {
@@ -8192,7 +8230,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.10.0";
+var APP_VER = "3.11.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -9143,7 +9181,7 @@ function renderImportPreview() {
   body.appendChild(impLine("📊 روزهای تاریخچه", toFa(countKeys(inc.history))));
   body.appendChild(impLine("📝 یادداشت‌ها", toFa(countKeys(inc.notes))));
   body.appendChild(impLine("🧠 ذهن‌خالی", toFa(inc.brain.length)));
-  body.appendChild(impLine("⏰ یادآورها", toFa(inc.reminders.length)));
+  body.appendChild(impLine("یادآورها", toFa(inc.reminders.length)));
   body.appendChild(impLine("💌 نامه‌ها", toFa(inc.letters.length)));
   body.appendChild(impLine("🏅 نشان‌ها", toFa(countKeys(inc.badges))));
   body.appendChild(impLine("⚡ XP / سکه طلایی", toFa(inc.xp || 0) + " / " + toFa(inc.coins || 0)));
@@ -9412,7 +9450,7 @@ function sanitize(s) {
       }
     }
   }
-  // ⏰ یادآورها
+  // یادآورها
   clean.reminders = [];
   if (Array.isArray(s.reminders)) {
     var repOk = { once: 1, daily: 1, weekly: 1, yearly: 1 };

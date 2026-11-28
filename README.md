@@ -4,7 +4,7 @@
 
 - نسخه‌ی آنلاین: <https://shzdoni.github.io/karhaye-roozane/>
 - مخزن: <https://github.com/shzdoni/karhaye-roozane>
-- نسخه‌ی فعلی: **۳.۱۰.۰**
+- نسخه‌ی فعلی: **۳.۱۱.۰**
 
 > برنامه **local-first** است: داده‌ها اول روی همان دستگاه ذخیره می‌شوند و بدون اینترنت کار می‌کند.
 > بخش‌های ابری (رتبه‌بندی، فید، چالش، پشتیبان رمزدار) اختیاری‌اند و فقط بعد از ورود با ایمیل/گوگل و با اجازه‌ی خودت فعال می‌شوند.
@@ -190,8 +190,8 @@ Settings → Pages → Branch `main` / root. انتشار صفحه ۴۵–۶۰ �
 ## 🧱 ساختار پروژه
 
 ```text
-index.html                     # کل برنامه (HTML/CSS/JS) — نسخه 3.10.0
-sw.js                          # Service Worker (cache v19، network-first، آفلاین + اعلان)
+index.html                     # کل برنامه (HTML/CSS/JS) — نسخه 3.11.0
+sw.js                          # Service Worker (cache v20، network-first، آفلاین + اعلان + فونت)
 manifest.webmanifest           # PWA manifest
 cat-stage-01.webp … -10.webp   # گربه (WebP؛ JPG قدیمی به‌عنوان fallback)
 icon.svg / icon-192.png / icon-512.png / apple-touch-icon.png / favicon-32.png
@@ -202,6 +202,7 @@ firebase-rules/
   database.rules.json          # قوانین امن RTDB
   firestore.indexes.json
 functions/                     # awardPoints / accountDelete / expireRooms — مستقر نشده
+fonts/                         # فونت وزیرمتن (خودمیزبان)
 tests/rules_test.py            # تست REST قوانین (Python stdlib)
 tests/logic_test.html          # تست منطق (sanitize/ادغام/زنجیره/پیگیرها) — فقط با سرور HTTP
 android-project.zip            # WebView؛ START_URL سایت زنده؛ بدون keystore
@@ -295,6 +296,13 @@ firebase emulators:start --only auth,firestore,database,functions
 
 ## 📜 تاریخچه‌ی نسخه
 
+- **۳.۱۱.۰**: فاز ۰ و ۱ بازطراحی حرفه‌ای (بعد از ممیزی کامل) —
+  **تایپوگرافی:** فونت فارسی **وزیرمتن** خودمیزبان (۳ وزن woff2 با `font-display: swap`، precache در سرویس‌ورکر و preload در head) — جایگزین «Segoe UI/Tahoma/Iranian Sans».
+  **Design System:** توکن‌های یکپارچه (`--r-sm/md/lg`، `--sh-1/2/3`، `--tr/--tr-fast`) در `:root`؛ کارت‌ها با سایه‌ی ظریف و شعاع یکنواخت، دکمه‌ها/چیپ‌ها/فرم‌ها هم‌وزن، پس‌زمینه‌ی آرام بدون گرادینت، wallet بدون گرادینت، منوی پایین شیشه‌ای (backdrop-blur) با آیکون‌های خاکستری در حالت غیرفعال، رینگ فوکوس `:focus-visible` و سایه‌ی فوکوس ورودی‌ها (دسترس‌پذیری).
+  **عنوان‌ها:** حذف ایموجی از تیتر ۲۹ بخش (کاهش نویز بصری؛ ایموجی‌های کاربردی داخل صفحه حفظ شدند).
+  **PWA/SEO:** `id` در manifest، متا `description` و `og:*` برای اشتراک‌گذاری، رنگ پس‌زمینه‌ی manifest هم‌گام با تم.
+  **بهداشت ریپو (فاز ۰):** افزودن `.gitignore` (کلیدها/keystore/node_modules/پوشه‌ی باز‌شده‌ی اندروید)، انتقال کلید قدیمی لو‌رفته از درخت پروژه به پوشه‌ی امن خارج ریپو روی دیسک مالک، به‌روزرسانی «راهنمای-نصب» به ۳.۱۰+ و اصلاح توضیح همگام‌سازی.
+  کش `v20`.
 - **۳.۱۰.۰**: بسته‌ی بزرگ قابلیت‌ها —
   **ظاهر:** حالت تاریک 🌙 + انتخاب رنگ اصلی برنامه (تب تنظیمات؛ بدون فلش در شروع، ذخیره در localStorage، theme-color داینامیک).
   **کارها:** تکرار کار در **روزهای انتخابی هفته** 🔁 (کلیک روی دکمه تکرار → انتخابگر روزها؛ زنجیره/آمار عادت فقط روزهای برنامه را می‌شمارند؛ در sanitize/پشتیبان/همگام‌سازی پشتیبانی می‌شود).
