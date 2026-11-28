@@ -168,6 +168,49 @@
         w.toggleDone(9302);
         out("تیک امروز پاداش ثبت می‌کند", !!(w.state.tickAward[w.todayKey()] && w.state.tickAward[w.todayKey()][9302]));
 
+        // ---- 💰 اقتصاد متقارن: لغو تیک = برگشت پاداش ----
+        w.state.tasks = w.sanitize({}).tasks; w.state.history = {}; w.state.daySnap = {}; w.state.tickAward = {};
+        w.state.tasks.push({ id: 9401, title: "کار قابل لغو", createdAt: 1, due: w.todayKey() });
+        w.state.coins = 100; w.state.xp = 50;
+        var coinsBefore = w.state.coins, xpBefore = w.state.xp;
+        w.toggleDone(9401);
+        var rec = w.state.tickAward[w.todayKey()][9401];
+        out("پاداش ثبت شد (object با مقدار)", !!rec && typeof rec === "object" && rec.c > 0 && rec.x > 0, JSON.stringify(rec));
+        out("سکه/XP اضافه شد", w.state.coins === coinsBefore + rec.c && w.state.xp === xpBefore + rec.x);
+        w.toggleDone(9401); // لغو
+        out("لغو: پاداش برگشت گرفته شد", w.state.coins === coinsBefore && w.state.xp === xpBefore);
+        out("لغو: وضعیت revoked", w.state.tickAward[w.todayKey()][9401] === "revoked");
+        w.toggleDone(9401); // تیک دوباره — نباید پاداش بدهد
+        out("تیک دوباره پاداش تکراری نمی‌دهد", w.state.coins === coinsBefore && w.state.xp === xpBefore);
+        w.toggleDone(9401); // لغو دوباره — برگشت دوباره هم ندارد
+        out("لغو دوباره کسر تکراری ندارد", w.state.coins === coinsBefore && w.state.xp === xpBefore);
+        // خرج‌کردن تا صفر: منفی نمی‌شود
+        w.state.coins = 0;
+        w.state.tickAward[w.todayKey()][9401] = { c: 2, x: 5 };
+        w.toggleDone(9401);
+        out("سکه منفی نمی‌شود (تا صفر)", w.state.coins === 0);
+        w.state.coins = 100;
+        // ---- پیگیر: کاهش ثبت → برگشت پاداش ----
+        w.state.trackers = { water: {} }; w.state.trkAward = {};
+        w.state.trackerDefs = w.defaultTrackerDefs();
+        var cBefore = w.state.coins;
+        w.setTracker("water", 3, w.state.trackerDefs[0]); // ۳ لیوان → +۱ سکه (یک رویداد)
+        out("آب: افزایش سکه داد", w.state.coins === cBefore + 1);
+        w.setTracker("water", 1, w.state.trackerDefs[0]); // کاهش → برگشت همان ۱ سکه
+        out("آب: کاهش پاداش برگشت گرفت", w.state.coins === cBefore);
+        out("آب: watermark پایین آمد", (w.state.trkAward[w.todayKey()] || {}).water === 1);
+        w.setTracker("water", 3, w.state.trackerDefs[0]); // افزایش دوباره → پاداش جدید
+        out("آب: افزایش دوباره پاداش داد", w.state.coins === cBefore + 1);
+        // ---- sanitize مقادیر جدید tickAward ----
+        var sTA = w.sanitize({ tickAward: { "2026-01-01": { "123": { c: 2, x: 5 }, "124": "revoked", "125": true, "126": "junk" } } });
+        var ta01 = sTA.tickAward["2026-01-01"];
+        out("sanitize tickAward جدید", ta01["123"].c === 2 && ta01["123"].x === 5 && ta01["124"] === "revoked" && ta01["125"] === true && ta01["126"] === undefined);
+        // unionDays: revoked برنده است
+        var uT = { "2026-01-01": { "1": true } }, uS = { "2026-01-01": { "1": "revoked", "2": { c: 1, x: 5 } } };
+        w.unionDays(uT, uS);
+        out("unionDays حفظ revoked/object", uT["2026-01-01"]["1"] === "revoked" && uT["2026-01-01"]["2"].c === 1);
+        state = w.state;
+
         // ---- 🐱 گربه: فیلدهای جدید + استمرار مراقبت ----
         var catSan = w.sanitize({ cat: { h: 50, e: 50, j: 50, c: 50, clothes: ["hat", "badid"], decor: ["plant"], catCare: { last: w.todayKey(), streak: 5, best: 9 }, catMission: { day: w.todayKey(), id: "meal", done: true }, born: 1, last: 1, day: w.todayKey() }, catLog: [{ t: 1, ico: "🌟", txt: "تست رشد" }, { t: 2, ico: "", txt: "" }] });
         out("sanitize لباس/دکور گربه", catSan.cat.clothes.length === 1 && catSan.cat.clothes[0] === "hat" && catSan.cat.decor.length === 1 && catSan.cat.decor[0] === "plant");

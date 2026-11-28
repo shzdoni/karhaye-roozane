@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.16.1">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.16.1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.0">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -2627,17 +2627,37 @@ function toggleDone(id, el, dayKey) {
     if (!state.tickAward || typeof state.tickAward !== "object") state.tickAward = {};
     var ta = state.tickAward[day];
     if (!ta) { ta = {}; state.tickAward[day] = ta; }
-    var alreadyClaimed = ta[id] === true;
+    var alreadyClaimed = !!ta[id]; // هر ردپای قبلی (true/object/revoked) یعنی پاداش این کار امروز تصمیمش گرفته شده
     var beforeCatLevel = state.cat ? catLevel(state.cat) : 1;
     var rewardInfo = null;
     if (!alreadyClaimed) {
-      ta[id] = true;
       rewardInfo = onTickRewards(el, id);
+      // ثبت دقیق پاداش داده‌شده تا هنگام لغوِ تیک، همان مقدار برگشت داده شود
+      ta[id] = { c: Math.max(0, Math.round(rewardInfo.coins)), x: Math.max(0, Math.round(rewardInfo.xp)) };
     }
     catAwardDailyLevel(day, false);
     var task = null;
     for (var ti = 0; ti < state.tasks.length; ti++) if (state.tasks[ti].id === id) task = state.tasks[ti];
     showTaskRewardModal(task, { alreadyClaimed: alreadyClaimed, reward: rewardInfo, levelUp: !!state.cat && catLevel(state.cat) > beforeCatLevel });
+  } else if (isToday) {
+    // ↩️ لغو تیک: برگشت متقارن پاداش — فقط اگر برگشت نگرفته باشد و مقدارش ثبت شده باشد
+    if (!state.tickAward || !state.tickAward[day]) return;
+    var rec = state.tickAward[day][id];
+    if (!rec || typeof rec !== "object") return; // true/revoked قدیمی یا بدون رکورد — برگشتی ندارد
+    var dc = Math.max(0, Math.round(rec.c || 0));
+    var dx = Math.max(0, Math.round(rec.x || 0));
+    if (dc > 0) addCoins(-dc, "لغو تیک کار");
+    if (dx > 0) addXp(-dx, "لغو تیک کار");
+    // شمارنده ورزش هم متقارن برگردد
+    var utask = null;
+    for (var ui = 0; ui < state.tasks.length; ui++) if (state.tasks[ui].id === id) utask = state.tasks[ui];
+    if (utask && SPORT_RE.test(utask.title) && (state.counters.sport || 0) > 0) {
+      state.counters.sport--;
+      if (state.cat && utask.title) { state.cat.e = Math.max(catStatFloor(state.cat), state.cat.e - 8); state.cat.j = Math.max(catStatFloor(state.cat), state.cat.j - 4); }
+    }
+    state.tickAward[day][id] = "revoked"; // تیک دوباره پاداش نمی‌گیرد و برگشت دوباره هم انجام نمی‌شود
+    saveState();
+    if (dc > 0 || dx > 0) showToast("پاداش تیک برگشت گرفته شد ↩️ (" + toFa(dc) + " سکه، " + toFa(dx) + " XP)");
   }
 }
 
@@ -7200,7 +7220,7 @@ function addXp(n, why) {
   if (!n) return;
   logTx("xp", n, why);
   var before = lvlOf(state.xp || 0);
-  state.xp = (state.xp || 0) + n;
+  state.xp = Math.max(0, (state.xp || 0) + n); // XP هرگز منفی نمی‌شود
   var after = lvlOf(state.xp);
   if (after > before) {
     showToast("⬆️ سطح " + toFa(after) + " شدی! " + why + " 🎉");
@@ -7344,6 +7364,14 @@ function onTrackerChange(id, old, val, def) {
       addXp(1, "پیگیر دلخواه");
       addCoins(1, "پیگیر دلخواه");
     }
+  } else if (val < wm) {
+    // ↩️ کاهش ثبت: برگشت متقارن همان پاداش یک رویداد افزایش — صرفه‌جویی/ثبت اشتباه سکه‌ها را پس می‌گیرد
+    tw[id] = val;
+    var rr = { water: { x: 0, c: 1 }, book: { x: 2, c: 2 }, sport: { x: 3, c: 2 }, meditation: { x: 2, c: 1 }, food: { x: 0, c: 1 } }[id] || { x: 1, c: 1 };
+    var dName = (trackerDefs().find(function (d) { return d.id === id; }) || {}).name || id;
+    if (rr.x) addXp(-rr.x, "کاهش " + dName);
+    if (rr.c) addCoins(-rr.c, "کاهش " + dName);
+    if (rr.x || rr.c) showToast("پاداش کاهش ثبت برگشت گرفته شد ↩️");
   }
   checkMissions();
 }
@@ -10233,7 +10261,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.16.1";
+var APP_VER = "3.17.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -11205,7 +11233,14 @@ function renderImportPreview() {
 function unionDays(target, src) {
   for (var k in src) {
     if (!target[k]) target[k] = {};
-    for (var id in src[k]) target[k][id] = true;
+    for (var id in src[k]) {
+      var sv = src[k][id];
+      // وضعیت «برگشتی» همیشه برنده است (ضدتقلب)؛ مقدار ثبت‌شده‌ی پاداش هم حفظ می‌شود
+      if (target[k][id] === "revoked") continue;
+      if (sv === "revoked") { target[k][id] = "revoked"; continue; }
+      if (target[k][id] && typeof target[k][id] === "object") continue;
+      target[k][id] = sv;
+    }
   }
 }
 
@@ -11761,7 +11796,14 @@ function sanitize(s) {
       if (!taMap || typeof taMap !== "object") continue;
       var taClean = {}, taN = 0;
       for (var tai in taMap) {
-        if (taMap[tai] === true && /^\d{1,20}$/.test(tai) && taN < 200) { taClean[tai] = true; taN++; }
+        if (!/^\d{1,20}$/.test(tai) || taN >= 200) continue;
+        var tv2 = taMap[tai];
+        if (tv2 === true) { taClean[tai] = true; taN++; }
+        else if (tv2 === "revoked") { taClean[tai] = "revoked"; taN++; }
+        else if (tv2 && typeof tv2 === "object" && isFinite(Number(tv2.c)) && isFinite(Number(tv2.x))) {
+          taClean[tai] = { c: Math.max(0, Math.min(1000000, Math.round(Number(tv2.c)))), x: Math.max(0, Math.min(1000000, Math.round(Number(tv2.x)))) };
+          taN++;
+        }
       }
       clean.tickAward[tad] = taClean; taDays++;
     }
