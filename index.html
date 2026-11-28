@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.14.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.14.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.15.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.15.0">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -204,6 +204,33 @@
   details.acc > summary:hover { color: var(--primary); }
   details.acc .acc-body { padding: 2px 16px 16px; }
   html[data-theme="dark"] details.acc { background: var(--card); }
+
+  /* ---------- 🤖 برنامه‌ریز هوشمند ---------- */
+  .plan-sum { font-size: .68rem; font-weight: 500; color: var(--muted); margin-inline-start: 6px; }
+  .plan-cap-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .plan-cap-lbl { font-size: .78rem; color: var(--muted); font-weight: 700; }
+  .plan-meter { height: 9px; background: var(--border); border-radius: var(--r-full); overflow: hidden; margin-top: 10px; }
+  .plan-meter-fill { height: 100%; width: 0; background: var(--primary); border-radius: var(--r-full); transition: width var(--tr), background var(--tr); }
+  .plan-meter-fill.tight { background: #f59e0b; }
+  .plan-meter-fill.over { background: var(--danger); }
+  .plan-meter-lbl { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+  .plan-row { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-bottom: 1px dashed var(--border); font-size: .85rem; }
+  .plan-row:last-child { border-bottom: none; }
+  .plan-rank { width: 22px; height: 22px; border-radius: var(--r-full); background: var(--primary-light); color: var(--primary); font-size: .68rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+  .plan-rank.urgent { background: #fee2e2; color: var(--danger); }
+  .plan-rank.important { background: #fef3c7; color: #b45309; }
+  html[data-theme="dark"] .plan-rank.urgent { background: rgba(239,68,68,.18); }
+  html[data-theme="dark"] .plan-rank.important { background: rgba(245,158,11,.18); }
+  .plan-rtitle { flex: 1; min-width: 0; word-break: break-word; color: var(--text); font-weight: 500; }
+  .plan-reason { font-size: .62rem; color: var(--muted); white-space: nowrap; flex: none; }
+  .plan-est { border: 1.5px solid var(--border); border-radius: 8px; background: var(--card); color: var(--muted); font-family: inherit; font-size: .68rem; padding: 3px 4px; flex: none; outline: none; }
+  .plan-move { background: none; border: none; cursor: pointer; font-size: .9rem; padding: 4px; border-radius: 8px; flex: none; font-family: inherit; }
+  .plan-move:hover { background: var(--primary-light); }
+  .plan-rest { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; font-size: .72rem; color: var(--muted); }
+  .plan-rest::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--r-full); background: #f59e0b; }
+  .plan-empty { font-size: .8rem; color: var(--muted); padding: 8px 0; }
+  .plan-ok { display: flex; align-items: center; gap: 8px; background: var(--success-light); color: #166534; border-radius: var(--r-sm); padding: 9px 12px; font-size: .8rem; font-weight: 700; }
+  html[data-theme="dark"] .plan-ok { color: #4ade80; }
 
   .fab {
     position: fixed; z-index: 41; bottom: calc(78px + env(safe-area-inset-bottom)); left: 14px;
@@ -1233,6 +1260,28 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     </div>
     <input type="date" id="dueDateInput" aria-label="انتخاب تاریخ">
   </div>
+
+  <!-- 🤖 برنامه‌ریز هوشمند -->
+  <details class="acc" id="planAcc">
+    <summary>برنامه‌ریز هوشمند امروز <span class="plan-sum" id="planSum"></span></summary>
+    <div class="acc-body">
+      <div class="plan-cap-row">
+        <span class="plan-cap-lbl">ظرفیت امروز:</span>
+        <button type="button" class="chip" data-cap="120">۱۲۰ دقیقه</button>
+        <button type="button" class="chip active" data-cap="240">۲۴۰</button>
+        <button type="button" class="chip" data-cap="360">۳۶۰</button>
+        <button type="button" class="chip" data-cap="480">۴۸۰</button>
+      </div>
+      <div class="plan-meter"><div class="plan-meter-fill" id="planMeterFill"></div></div>
+      <div class="plan-meter-lbl" id="planMeterLbl"></div>
+      <div id="planList"></div>
+      <div class="ana-title">پیشنهاد برای فردا — با تأیید تو منتقل می‌شود</div>
+      <div id="planTomorrow"></div>
+      <div class="ana-title">پیشنهادهای عادت</div>
+      <div id="planHabits"></div>
+      <p class="card-hint">هیچ کاری خودکار جابه‌جا نمی‌شود؛ هر انتقال فقط با دکمه‌ی «فردا» و تأیید تو انجام می‌شود.</p>
+    </div>
+  </details>
 
   <!-- مهم‌ترین کار امروز -->
   <div class="card" id="focusCard">
@@ -2288,6 +2337,15 @@ function ensureStreak() {
   if (typeof state.streakMilestoneRun !== "number" || !isFinite(state.streakMilestoneRun)) state.streakMilestoneRun = 0;
 }
 
+// گارد پیکربندی برنامه‌ریز
+function ensurePlanCfg() {
+  if (!state.planCfg || typeof state.planCfg !== "object" || !isFinite(Number(state.planCfg.cap))) state.planCfg = { cap: 240 };
+  var c = Math.round(Number(state.planCfg.cap));
+  if (c < 60) c = 60;
+  if (c > 960) c = 960;
+  state.planCfg = { cap: c };
+}
+
 var STREAK_MILESTONE_STEP = 7; // هر ۷ روز زنجیره کامل، پاداش
 
 // پاداش زنجیره‌ی چندروزه — فقط یک‌بار در هر رکورد زنجیره
@@ -2331,7 +2389,7 @@ function applyStreakFreezeIfNeeded() {
   }
 }
 
-var state = bootEncrypted ? { tasks: [], history: {}, birthdays: [], brain: [], notes: {}, reminders: [], goals: [], pomos: {}, moods: {}, gratitude: {}, badges: {}, letters: [], challenges: [], trackers: { water: {}, book: {}, sport: {}, meditation: {}, food: {} }, trackerDefs: defaultTrackerDefs(), streakFreezes: 1, freezeUsed: {}, streakMilestoneRun: 0, journals: {}, friends: [], myName: "" } : loadState();
+var state = bootEncrypted ? { tasks: [], history: {}, birthdays: [], brain: [], notes: {}, reminders: [], goals: [], pomos: {}, moods: {}, gratitude: {}, badges: {}, letters: [], challenges: [], trackers: { water: {}, book: {}, sport: {}, meditation: {}, food: {} }, trackerDefs: defaultTrackerDefs(), streakFreezes: 1, freezeUsed: {}, streakMilestoneRun: 0, planCfg: { cap: 240 }, journals: {}, friends: [], myName: "" } : loadState();
 
 function loadState() {
   return sanitize(storageGet() || {});
@@ -2480,6 +2538,7 @@ function renderTickViews() {
   renderBadges();
   if (state.tab === "calendar") renderCalendar();
   renderAnaIfOpen();
+  renderPlannerIfOpen();
 }
 
 function toggleDone(id, el) {
@@ -2790,6 +2849,7 @@ function renderAll() {
   renderXpBits();
   if (state.tab === "calendar") renderCalendar();
   renderAnaIfOpen();
+  renderPlannerIfOpen();
   if (state.cat) catAwardDailyLevel(todayKey(), true);
 }
 
@@ -3209,11 +3269,13 @@ function renderFocus() {
   el.textContent = "";
   var today = todayKey();
   var present = tasksPresentOn(today);
-  var pick = null;
+  // انتخاب با امتیاز برنامه‌ریز (فوری‌ترین/مهم‌ترین) — فقط نمایشی، هیچ جابه‌جایی
+  var pick = null, best = -1;
   for (var i = 0; i < present.length; i++) {
-    if (!doneMapFor(today)[present[i].id]) {
-      if (!pick || (present[i].star && !pick.star)) pick = present[i];
-    }
+    if (doneMapFor(today)[present[i].id]) continue;
+    var sc = plannerScore(present[i], today);
+    if (!sc) continue;
+    if (sc.score > best) { best = sc.score; pick = present[i]; }
   }
   if (!pick) { el.style.display = "none"; if (card) card.style.display = "none"; return; }
   el.style.display = "flex";
@@ -3358,6 +3420,314 @@ function renderCatMini() {
   go.addEventListener("click", function () { switchTab("cat"); });
   el.appendChild(go);
 }
+
+/* ==================# 🤖 برنامه‌ریز هوشمند (قوانین محلی) #================== */
+// فقط پیشنهاد می‌دهد؛ هیچ کاری بدون دکمه‌ی صریح و تأیید کاربر جابه‌جا نمی‌شود.
+
+function ensureEst(t) {
+  if (t.est && t.est >= 5) return t.est;
+  // حدس اولیه با قوانین کلیدواژه‌ای
+  if (/ورزش|تمرین|پیاده|دوی|باشگاه|یوگا|شنا/.test(t.title)) return 30;
+  if (/کتاب|مطالعه|قرآن|درس|زبان/.test(t.title)) return 20;
+  if (/جلسه|تماس|مصاحبه|گفتگو/.test(t.title)) return 30;
+  if (/گزارش|پروژه|نوشتن|برنامه‌نویسی|طراحی/.test(t.title)) return 60;
+  if (/خرید|خانه|نظافت|ظرف|لباس/.test(t.title)) return 15;
+  return 15;
+}
+
+// امتیاز اهمیت + دلایل؛ انجام‌شده‌ها null
+function plannerScore(t, dayKey) {
+  var done = doneMapFor(dayKey);
+  if (done[t.id]) return null;
+  var s = 0, reasons = [], overdue = false;
+  if (t.due && t.due < dayKey) { s += 50; overdue = true; reasons.push("معوق"); }
+  else if (t.due === dayKey) { s += 30; reasons.push("سررسید امروز"); }
+  if (t.star) { s += 40; reasons.push("ستاره‌دار"); }
+  if (t.rep === true) {
+    s += 25;
+    reasons.push("عادت");
+    var st = taskStreak(t.id, t);
+    if (st > 0) { s += Math.min(20, st * 2); reasons.push("زنجیره " + toFa(st) + " روزه"); }
+  }
+  var h = new Date().getHours();
+  if (t.slot === "am" && h < 12) { s += 10; reasons.push("صبح"); }
+  if (t.slot === "pm" && h >= 12) { s += 10; reasons.push("شب"); }
+  if (overdue) s += 30; // معوق = همیشه فوری‌ترین
+  var tier = overdue ? "urgent" : (s >= 55 ? "urgent" : (s >= 35 ? "important" : "normal"));
+  return { score: s, reasons: reasons, tier: tier, overdue: overdue };
+}
+
+// ساخت برنامه‌ی متعادل: مرتب‌سازی با اهمیت، گنجایش ظرفیت، تعویق مازاد، استراحت‌ها
+function planBuild() {
+  ensurePlanCfg();
+  var day = todayKey();
+  var present = tasksPresentOn(day);
+  var items = [];
+  for (var i = 0; i < present.length; i++) {
+    var sc = plannerScore(present[i], day);
+    if (!sc) continue;
+    items.push({ t: present[i], est: ensureEst(present[i]), score: sc.score, reasons: sc.reasons, tier: sc.tier, overdue: sc.overdue });
+  }
+  // اهمیت نزولی؛ هم‌امتیاز: کار طولانی‌تر اول (وقت انرژی بالا)
+  items.sort(function (a, b) { return (b.score - a.score) || (b.est - a.est); });
+  var cap = state.planCfg.cap;
+  var plan = [], over = [], used = 0, restAt = 90;
+  for (var j = 0; j < items.length; j++) {
+    var it = items[j];
+    if (used + it.est <= cap) {
+      plan.push(it);
+      used += it.est;
+      // پیشنهاد استراحت بعد از هر ۹۰ دقیقه کار پیوسته
+      if (used >= restAt && j < items.length - 1) {
+        plan.push({ rest: true, len: 15 });
+        restAt += 90;
+      }
+    } else {
+      it.reason2 = "بیش از ظرفیت";
+      over.push(it);
+    }
+  }
+  return { plan: plan, over: over, used: used, cap: cap };
+}
+
+function planMoveTomorrow(id) {
+  var t = null;
+  for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === id) t = state.tasks[i];
+  if (!t) return;
+  if (t.rep === true) { showToast("عادت‌ها تاریخ ثابت ندارند — با 🔁 روزهای هفته مدیریتشان کن"); return; }
+  if (!confirm("«" + t.title + "» به فردا (" + faDate(keyDaysAgo(-1)) + ") منتقل شود؟")) return;
+  t.due = keyDaysAgo(-1);
+  snapshotDay();
+  saveState();
+  markDirty();
+  renderAll();
+  renderPlanner();
+  showToast("به فردا منتقل شد 📅");
+}
+
+function habitAdvice() {
+  var out = [];
+  var reps = state.tasks.filter(function (t) { return t.rep === true; });
+  var today = todayKey();
+  for (var i = 0; i < reps.length; i++) {
+    var t = reps[i];
+    var win = 14;
+    var sched = 0, did = 0;
+    for (var d = 0; d < win; d++) {
+      var dk = keyDaysAgo(d);
+      if (!repTaskOn(t, dk)) continue;
+      sched++;
+      if (state.history[dk] && state.history[dk][t.id]) did++;
+    }
+    if (sched >= 3) {
+      var cons = Math.round((did / sched) * 100);
+      if (cons < 50) out.push("«" + t.title + "» در " + toFa(win) + " روز اخیر فقط " + toFa(cons) + "٪ موفق بوده — هدفش را موقتاً کوچک‌تر کن تا زنجیره شکل بگیرد 🌱");
+      var st = taskStreak(t.id, t);
+      if (st >= 7 && cons >= 70) out.push("«" + t.title + "» با زنجیره‌ی " + toFa(st) + " روز تثبیت شده — اگر آماده‌ای، هدف را کمی بالاتر ببر ⬆️");
+    }
+  }
+  var todayHabits = 0;
+  for (var j = 0; j < reps.length; j++) if (repTaskOn(reps[j], today)) todayHabits++;
+  if (todayHabits > 5) out.push("امروز " + toFa(todayHabits) + " عادت برنامه دارد — با 🔁 روزهای هفته، بعضی را به روزهای دیگر ببر تا روز سبک‌تر شود");
+  if (reps.length > 7) out.push(toFa(reps.length) + " عادت داری؛ تمرکز روی ۵ عادت اصلی معمولاً مؤثرتر از پخش‌کردن انرژی است 🎯");
+  return out.slice(0, 3);
+}
+
+var planCache = null;
+
+function renderPlanner() {
+  var acc = $("planAcc");
+  if (!acc) return;
+  planCache = planBuild();
+  // خلاصه‌ی کنار عنوان (همیشه به‌روز)
+  var sum = $("planSum");
+  if (sum) {
+    var n = planCache.plan.filter(function (x) { return !x.rest; }).length;
+    var st = planCache.over.length ? "شلوغ 🔴" : "متعادل ⚖️";
+    sum.textContent = n ? "— " + toFa(n) + " کار • " + toFa(planCache.used) + " دقیقه • " + st : "— امروز خالی است 🌤";
+  }
+  if (!acc.open) return;
+  // همگام‌سازی چیپ‌های ظرفیت با پیکربندی
+  var capChips = document.querySelectorAll(".plan-cap-row .chip");
+  for (var ci = 0; ci < capChips.length; ci++) {
+    capChips[ci].className = "chip" + (parseInt(capChips[ci].dataset.cap, 10) === state.planCfg.cap ? " active" : "");
+  }
+  // نشانگر ظرفیت
+  var ratio = planCache.cap ? planCache.used / planCache.cap : 0;
+  var fillEl = $("planMeterFill");
+  fillEl.style.width = Math.min(100, Math.round(ratio * 100)) + "%";
+  fillEl.className = "plan-meter-fill" + (ratio > 1 ? " over" : ratio > 0.85 ? " tight" : "");
+  $("planMeterLbl").textContent = toFa(planCache.used) + " از " + toFa(planCache.cap) + " دقیقه ظرفیت امروز" +
+    (planCache.over.length ? " — " + toFa(planCache.used - planCache.cap) + " دقیقه بیشتر از ظرفیت!" : "");
+  // فهرست برنامه
+  var host = $("planList");
+  host.textContent = "";
+  if (!planCache.plan.length && !planCache.over.length) {
+    var e0 = document.createElement("div");
+    e0.className = "plan-empty";
+    e0.textContent = "برای امروز کاری باقی نمانده — برنامه‌ات سبک است ☀️";
+    host.appendChild(e0);
+  }
+  var rank = 0;
+  for (var i = 0; i < planCache.plan.length; i++) {
+    var it = planCache.plan[i];
+    if (it.rest) {
+      var rr = document.createElement("div");
+      rr.className = "plan-rest";
+      rr.textContent = "☕ استراحت " + toFa(it.len) + " دقیقه — نفس تازه کن";
+      host.appendChild(rr);
+      continue;
+    }
+    rank++;
+    host.appendChild(planRow(it, rank));
+  }
+  if (planCache.over.length) {
+    var warn = document.createElement("div");
+    warn.className = "plan-empty";
+    warn.textContent = "⚠️ این‌ها در ظرفیت امروز جا نشدند — برای فردا برنامه‌ریزی کن:";
+    host.appendChild(warn);
+    for (var o = 0; o < planCache.over.length; o++) {
+      var ov = planCache.over[o];
+      var orow = planRow(ov, -1);
+      host.appendChild(orow);
+    }
+  }
+  // پیشنهاد فردا
+  var tm = $("planTomorrow");
+  tm.textContent = "";
+  var tmr = keyDaysAgo(-1);
+  var undone = [];
+  var pres = tasksPresentOn(todayKey());
+  for (var p = 0; p < pres.length; p++) {
+    var tk = pres[p];
+    if (tk.rep !== true && !doneMapFor(todayKey())[tk.id] && plannerScore(tk, todayKey())) undone.push(tk);
+  }
+  if (!undone.length && !planCache.over.length) {
+    var e1 = document.createElement("div");
+    e1.className = "plan-empty";
+    e1.textContent = "چیزی برای تعویق نیست — همه‌چیز زیر کنترل است ✅";
+    tm.appendChild(e1);
+  }
+  for (var u = 0; u < undone.length; u++) {
+    var row = document.createElement("div");
+    row.className = "plan-row";
+    var tt = document.createElement("span");
+    tt.className = "plan-rtitle";
+    tt.textContent = undone[u].title;
+    var mb = document.createElement("button");
+    mb.type = "button";
+    mb.className = "plan-move";
+    mb.textContent = "📅 فردا";
+    mb.title = "انتقال به فردا با تأیید";
+    mb.setAttribute("aria-label", "انتقال به فردا: " + undone[u].title);
+    (function (id) { mb.addEventListener("click", function () { planMoveTomorrow(id); }); })(undone[u].id);
+    row.appendChild(tt);
+    row.appendChild(mb);
+    tm.appendChild(row);
+  }
+  // پیشنهادهای عادت
+  var ph = $("planHabits");
+  ph.textContent = "";
+  var adv = habitAdvice();
+  if (!adv.length) {
+    var e2 = document.createElement("div");
+    e2.className = "plan-empty";
+    e2.textContent = "الگوی عادت‌هات سالم به نظر می‌رسد 👌";
+    ph.appendChild(e2);
+  }
+  for (var a = 0; a < adv.length; a++) {
+    var ar = document.createElement("div");
+    ar.className = "plan-empty";
+    ar.textContent = "💡 " + adv[a];
+    ph.appendChild(ar);
+  }
+}
+
+function planRow(it, rank) {
+  var row = document.createElement("div");
+  row.className = "plan-row";
+  var rk = document.createElement("span");
+  rk.className = "plan-rank" + (it.tier === "urgent" ? " urgent" : it.tier === "important" ? " important" : "");
+  rk.textContent = rank > 0 ? toFa(rank) : "!";
+  rk.title = it.tier === "urgent" ? "فوری" : it.tier === "important" ? "مهم" : "عادی";
+  var tt = document.createElement("span");
+  tt.className = "plan-rtitle";
+  tt.textContent = (it.tier === "urgent" ? "🚨 " : it.tier === "important" ? "⭐ " : "") + it.t.title;
+  var rs = document.createElement("span");
+  rs.className = "plan-reason";
+  rs.textContent = it.reasons.join(" • ");
+  var es = document.createElement("select");
+  es.className = "plan-est";
+  es.title = "زمان تخمینی انجام";
+  es.setAttribute("aria-label", "زمان تخمینی: " + it.t.title);
+  var opts = [10, 15, 30, 45, 60, 90, 120, 180];
+  var cur = ensureEst(it.t);
+  if (opts.indexOf(cur) === -1) opts.push(cur);
+  opts.sort(function (a, b) { return a - b; });
+  for (var oi = 0; oi < opts.length; oi++) {
+    var op = document.createElement("option");
+    op.value = opts[oi];
+    op.textContent = toFa(opts[oi]) + " د";
+    if (opts[oi] === cur) op.selected = true;
+    es.appendChild(op);
+  }
+  es.addEventListener("change", function () {
+    it.t.est = parseInt(es.value, 10) || 15;
+    scheduleSave();
+    markDirty();
+    renderPlanner();
+  });
+  var mb = document.createElement("button");
+  mb.type = "button";
+  mb.className = "plan-move";
+  mb.textContent = "📅";
+  mb.title = "انتقال به فردا با تأیید";
+  mb.setAttribute("aria-label", "انتقال به فردا: " + it.t.title);
+  (function (tid) { mb.addEventListener("click", function () { planMoveTomorrow(tid); }); })(it.t.id);
+  row.appendChild(rk);
+  row.appendChild(tt);
+  row.appendChild(rs);
+  row.appendChild(es);
+  row.appendChild(mb);
+  return row;
+}
+
+function renderPlannerIfOpen() {
+  var acc = $("planAcc");
+  if (acc && acc.open) renderPlanner();
+  else if ($("planSum")) {
+    // خلاصه‌ی سبک حتی وقتی بسته است
+    var quick = 0, usedQ = 0;
+    var pres = tasksPresentOn(todayKey());
+    var dm = doneMapFor(todayKey());
+    for (var i = 0; i < pres.length; i++) {
+      if (dm[pres[i].id]) continue;
+      quick++;
+      usedQ += ensureEst(pres[i]);
+    }
+    ensurePlanCfg();
+    $("planSum").textContent = quick ? "— " + toFa(quick) + " کار • " + toFa(usedQ) + " دقیقه • ظرفیت " + toFa(state.planCfg.cap) : "— امروز خالی است 🌤";
+  }
+}
+
+(function () {
+  var acc = $("planAcc");
+  if (acc) acc.addEventListener("toggle", function () { if (acc.open) renderPlanner(); });
+  var caps = document.querySelectorAll(".plan-cap-row .chip");
+  for (var i = 0; i < caps.length; i++) {
+    (function (b) {
+      b.addEventListener("click", function () {
+        for (var j = 0; j < caps.length; j++) caps[j].className = "chip";
+        b.className = "chip active";
+        ensurePlanCfg();
+        state.planCfg.cap = parseInt(b.dataset.cap, 10) || 240;
+        scheduleSave();
+        markDirty();
+        renderPlanner();
+      });
+    })(caps[i]);
+  }
+})();
 
 /* ==================# 🗓️ تقویم شمسی #================== */
 // تبدیل تاریخ فقط با همان موتور Intl persian که کل برنامه برای نمایش استفاده می‌کند
@@ -9528,7 +9898,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.14.0";
+var APP_VER = "3.15.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -10695,6 +11065,13 @@ function sanitize(s) {
           }
           if (rdN.length && rdN.length < 7) { rdN.sort(); task.repDays = rdN; }
         }
+        // زمان تخمینی انجام (دقیقه) — اختیاری؛ خارج از بازه محدود می‌شود نه رد
+        if (typeof t.est === "number" && isFinite(t.est)) {
+          var estM = Math.round(t.est);
+          if (estM < 5) estM = 5;
+          if (estM > 480) estM = 480;
+          task.est = estM;
+        }
         clean.tasks.push(task);
       }
     }
@@ -10727,6 +11104,13 @@ function sanitize(s) {
   if (typeof s.notifyOn === "boolean") clean.notifyOn = s.notifyOn;
   if (typeof s.lastNotifyDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.lastNotifyDay)) clean.lastNotifyDay = s.lastNotifyDay;
   if (s.bdaySort === "alpha") clean.bdaySort = "alpha";
+  // 🤖 پیکربندی برنامه‌ریز (ظرفیت روزانه — دقیقه)
+  if (s.planCfg && typeof s.planCfg === "object" && isFinite(Number(s.planCfg.cap))) {
+    var pcCap = Math.round(Number(s.planCfg.cap));
+    if (pcCap < 60) pcCap = 60;
+    if (pcCap > 960) pcCap = 960;
+    clean.planCfg = { cap: pcCap };
+  }
   // 🎯 هدف‌های هفتگی
   clean.goals = [];
   if (Array.isArray(s.goals)) {
@@ -11673,6 +12057,7 @@ if (bootEncrypted) {
   ensureProfile();
   ensureMissions();
   ensureStreak();
+  ensurePlanCfg();
   applyStreakFreezeIfNeeded();
   restorePomo();
   renderBackupInfo();

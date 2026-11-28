@@ -126,6 +126,33 @@
         out("سقف ۱۰ پیگیر در اعتبارسنجی", w.state.trackerDefs.length === 10, "n=" + w.state.trackerDefs.length);
         w.state.trackerDefs = w.defaultTrackerDefs();
 
+        // ---- 🤖 برنامه‌ریز هوشمند ----
+        var pBase = w.sanitize({});
+        w.state.tasks = pBase.tasks; w.state.history = {}; w.state.daySnap = {};
+        w.state.tasks.push({ id: 9101, title: "کار معوق", createdAt: 1, due: w.keyDaysAgo(2), est: 30 });
+        w.state.tasks.push({ id: 9102, title: "ستاره‌دار امروز", createdAt: 2, due: w.todayKey(), star: true, est: 60 });
+        w.state.tasks.push({ id: 9103, title: "عادی امروز", createdAt: 3, due: w.todayKey(), est: 15 });
+        var p1 = w.plannerScore(w.state.tasks[0], w.todayKey());
+        out("کار معوق = فوری", p1.tier === "urgent" && p1.overdue === true);
+        var p2 = w.plannerScore(w.state.tasks[2], w.todayKey());
+        out("کار عادی امروز = tier عادی", p2.tier === "normal");
+        var planR = w.planBuild();
+        out("ترتیب برنامه: معوق اول", planR.plan.length >= 3 && planR.plan[0].t.id === 9101, JSON.stringify(planR.plan.filter(function (x) { return !x.rest; }).map(function (x) { return x.t.id; })));
+        out("همه در ظرفیت ۲۴۰", planR.over.length === 0 && planR.used <= planR.cap, "used=" + planR.used);
+        w.state.planCfg = { cap: 60 };
+        var planR2 = w.planBuild();
+        out("شناسایی مازاد ظرفیت", planR2.over.length >= 1 && planR2.used <= 60, "used=" + planR2.used + " over=" + planR2.over.length);
+        w.state.planCfg = { cap: 240 };
+        out("guessEst کلیدواژه ورزش", w.ensureEst({ title: "۳۰ دقیقه ورزش کن" }) === 30);
+        out("استراحت در برنامه طولانی", (function () {
+          w.state.tasks = [];
+          for (var pi = 0; pi < 6; pi++) w.state.tasks.push({ id: 9200 + pi, title: "کار " + pi, createdAt: 100 + pi, due: w.todayKey(), est: 30 });
+          var pr = w.planBuild();
+          return pr.plan.some(function (x) { return x.rest; }) === true;
+        })());
+        var sEst = w.sanitize({ tasks: [{ id: 1, title: "x", createdAt: 1, est: 9999 }] });
+        out("سقف est در sanitize", sEst.tasks[0].est === 480, "est=" + sEst.tasks[0].est);
+
         // ---- تبدیل تاریخ شمسی ↔ میلادی (بردارهای شناخته‌شده) ----
         function jOf(y, m, d) { return w.g2jParts(new Date(y, m - 1, d, 12)); }
         var j1 = jOf(2026, 11, 28);
