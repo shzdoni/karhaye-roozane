@@ -190,17 +190,40 @@
         w.toggleDone(9401);
         out("سکه منفی نمی‌شود (تا صفر)", w.state.coins === 0);
         w.state.coins = 100;
-        // ---- پیگیر: کاهش ثبت → برگشت پاداش ----
+        // ---- پیگیر: حسابداری واحدی — افزایش/کاهش هم‌نرخ، صفر هرگز کسر ندارد ----
         w.state.trackers = { water: {} }; w.state.trkAward = {};
         w.state.trackerDefs = w.defaultTrackerDefs();
         var cBefore = w.state.coins;
-        w.setTracker("water", 3, w.state.trackerDefs[0]); // ۳ لیوان → +۱ سکه (یک رویداد)
-        out("آب: افزایش سکه داد", w.state.coins === cBefore + 1);
-        w.setTracker("water", 1, w.state.trackerDefs[0]); // کاهش → برگشت همان ۱ سکه
-        out("آب: کاهش پاداش برگشت گرفت", w.state.coins === cBefore);
-        out("آب: watermark پایین آمد", (w.state.trkAward[w.todayKey()] || {}).water === 1);
-        w.setTracker("water", 3, w.state.trackerDefs[0]); // افزایش دوباره → پاداش جدید
-        out("آب: افزایش دوباره پاداش داد", w.state.coins === cBefore + 1);
+        w.setTracker("water", 3, w.state.trackerDefs[0]); // ۳ لیوان → ۳ واحد × ۱ سکه
+        out("آب: ۳ لیوان = ۳ سکه", w.state.coins === cBefore + 3, "coins=" + w.state.coins);
+        w.setTracker("water", 1, w.state.trackerDefs[0]); // کاهش ۲ واحد → برگشت ۲ سکه
+        out("آب: کاهش ۲ لیوان = برگشت ۲ سکه", w.state.coins === cBefore + 1, "coins=" + w.state.coins);
+        out("آب: رکورد واحدی", (w.state.trkAward[w.todayKey()].water || {}).u === 1);
+        w.setTracker("water", 3, w.state.trackerDefs[0]); // افزایش ۲ واحد → ۲ سکه
+        out("آب: افزایش دوباره فقط واحدهای تازه", w.state.coins === cBefore + 3);
+        w.setTracker("water", 0, w.state.trackerDefs[0]); // صفر → برگشت ۳ سکه
+        out("آب: صفر شدن = برگشت کامل", w.state.coins === cBefore);
+        w.setTracker("water", 0, w.state.trackerDefs[0]); // منفی روی صفر → هیچ اتفاقی ✅ (باگ کاربر)
+        out("منفی روی صفر هیچ کسری ندارد ✅", w.state.coins === cBefore);
+        // پیگیر دلخواه: نرخ ۱/۱ در هر گام
+        var cDef = { id: w.trkNewId(), name: "قرآن", icon: "📗", unit: "دقیقه", goal: 20, step: 5, max: 200, color: "", updatedAt: 1 };
+        w.state.trackerDefs.push(cDef);
+        var cB2 = w.state.coins;
+        w.setTracker(cDef.id, 5, cDef);
+        out("پیگیر دلخواه: یک گام = ۱XP+۱سکه", w.state.coins === cB2 + 1 && w.state.xp === xpBefore + 1);
+        w.setTracker(cDef.id, 0, cDef);
+        out("پیگیر دلخواه: صفر برگشت کامل", w.state.coins === cB2);
+        // sanitize فرمت آبجکت + پیگیر دلخواه
+        var sTR = w.sanitize({ trkAward: { "2026-01-01": { water: { x: 2, c: 3, u: 3 }, cabc1: { x: 1, c: 1, u: 1 }, book: 7 } } });
+        var sTRD = sTR.trkAward["2026-01-01"];
+        out("sanitize trkAward آبجکت", sTRD.water.x === 2 && sTRD.water.c === 3 && sTRD.water.u === 3);
+        out("sanitize trkAward پیگیر دلخواه + عددی قدیمی", sTRD.cabc1.u === 1 && sTRD.book.u === 0);
+        // ادغام آبجکتی
+        var mA = { "2026-01-01": { water: { x: 2, c: 3, u: 3 } } };
+        var mB = { "2026-01-01": { water: { x: 5, c: 6, u: 5 } } };
+        w.state.trkAward = w.sanitize({ trkAward: mA }).trkAward;
+        (function () { var fake = { trkAward: mB }; w.state.trkAward && (function () { for (var d in fake.trkAward) { for (var i in fake.trkAward[d]) { var sv = fake.trkAward[d][i], lv = w.state.trkAward[d][i]; if (sv && typeof sv === "object" && lv && typeof lv === "object") { w.state.trkAward[d][i] = { x: Math.max(lv.x || 0, sv.x || 0), c: Math.max(lv.c || 0, sv.c || 0), u: Math.max(lv.u || 0, sv.u || 0) }; } } } })(); })();
+        out("ادغام آبجکت trkAward", w.state.trkAward["2026-01-01"].water.u === 5 && w.state.trkAward["2026-01-01"].water.c === 6);
         // ---- sanitize مقادیر جدید tickAward ----
         var sTA = w.sanitize({ tickAward: { "2026-01-01": { "123": { c: 2, x: 5 }, "124": "revoked", "125": true, "126": "junk" } } });
         var ta01 = sTA.tickAward["2026-01-01"];

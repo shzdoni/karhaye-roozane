@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.1">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -7334,45 +7334,67 @@ function onTickRewards(el, taskId) {
   return { xp: Math.max(0, (state.xp || 0) - beforeXp), coins: Math.max(0, (state.coins || 0) - beforeCoins), tick: tickReward, full: fullReward };
 }
 
+// نرخ پاداش هر پیگیر به‌ازای هر «گام» (واحد) — افزایش و کاهش دقیقاً هم‌نرخ
+function trackerRate(id) {
+  return { water: { x: 0, c: 1 }, book: { x: 2, c: 2 }, sport: { x: 3, c: 2 }, meditation: { x: 2, c: 1 }, food: { x: 0, c: 1 } }[id] || { x: 1, c: 1 };
+}
+
 function onTrackerChange(id, old, val, def) {
   var today = todayKey();
   if (!state.trkAward || typeof state.trkAward !== "object") state.trkAward = {};
   var tw = state.trkAward[today];
   if (!tw) { tw = {}; state.trkAward[today] = tw; }
-  var wm = tw[id];
-  if (typeof wm !== "number") wm = old;
-  // فقط رکورد جدیدِ امروز پاداش می‌گیرد؛ کم‌کردن و زیاد‌کردن دوباره سکه نمی‌سازد
-  if (val > wm) {
-    tw[id] = val;
-    if (id === "water") { addCoins(1, "لیوان آب"); if (state.cat) state.cat.e = Math.min(100, state.cat.e + 2); }
-    if (id === "book") { addXp(2, "کتاب‌خوانی"); addCoins(2, "کتاب‌خوانی"); if (state.cat) state.cat.j = Math.min(100, state.cat.j + 2); }
-    if (id === "sport") {
-      state.counters.sport = (state.counters.sport || 0) + 1;
-      addXp(3, "ورزش"); addCoins(2, "ورزش");
-      if (state.cat) { state.cat.e = Math.min(100, state.cat.e + 3); state.cat.j = Math.min(100, state.cat.j + 2); }
-    }
-    if (id === "meditation") {
-      addXp(2, "مدیتیشن"); addCoins(1, "مدیتیشن");
-      if (state.cat) { state.cat.j = Math.min(100, state.cat.j + 2); state.cat.c = Math.min(100, state.cat.c + 2); }
-    }
-    if (id === "food") {
-      addCoins(1, "تغذیه سالم");
-      if (state.cat) state.cat.h = Math.min(100, state.cat.h + 2);
-    }
-    // پیگیرهای دلخواه: پاداش کوچک روزانه (روزی یک‌بار برای هر پیگیر، با مکانیزم trkAward)
-    if (id && id.charAt(0) === "c") {
-      addXp(1, "پیگیر دلخواه");
-      addCoins(1, "پیگیر دلخواه");
-    }
-  } else if (val < wm) {
-    // ↩️ کاهش ثبت: برگشت متقارن همان پاداش یک رویداد افزایش — صرفه‌جویی/ثبت اشتباه سکه‌ها را پس می‌گیرد
-    tw[id] = val;
-    var rr = { water: { x: 0, c: 1 }, book: { x: 2, c: 2 }, sport: { x: 3, c: 2 }, meditation: { x: 2, c: 1 }, food: { x: 0, c: 1 } }[id] || { x: 1, c: 1 };
-    var dName = (trackerDefs().find(function (d) { return d.id === id; }) || {}).name || id;
-    if (rr.x) addXp(-rr.x, "کاهش " + dName);
-    if (rr.c) addCoins(-rr.c, "کاهش " + dName);
-    if (rr.x || rr.c) showToast("پاداش کاهش ثبت برگشت گرفته شد ↩️");
+  // 🧮 حسابداری واحدی: رکورد = { x: XP داده‌شده, c: سکه داده‌شده, u: واحدِ پاداش‌گرفته }
+  // پاداش فقط به‌ازای «واحدهای تازه» و کسر فقط به‌ازای «واحدهای کم‌شده» — مقدار صفر هرگز کسر ندارد.
+  var step = (def && def.step > 0) ? def.step : 1;
+  var unitsNow = Math.max(0, Math.round(val / step));
+  var rec = tw[id];
+  if (!rec || typeof rec !== "object") {
+    // نبودِ رکورد: از صفر شمارش می‌شود (پاداش کامل واحدهای تازه)؛ عددیِ قدیمی: بی‌طرف (بدون اعتبار قبلی)
+    rec = { x: 0, c: 0, u: (typeof rec === "number" && isFinite(rec)) ? unitsNow : 0 };
   }
+  var unitsGranted = Math.max(0, Math.round(rec.u || 0));
+  var delta = unitsNow - unitsGranted;
+  var rate = trackerRate(id);
+  var dName = (trackerDefs().find(function (d) { return d.id === id; }) || {}).name || id;
+  var floor = state.cat ? catStatFloor(state.cat) : 0;
+  if (delta > 0) {
+    var gx = Math.round(delta * rate.x), gc = Math.round(delta * rate.c);
+    rec.x = Math.round((rec.x || 0) + gx);
+    rec.c = Math.round((rec.c || 0) + gc);
+    rec.u = unitsNow;
+    tw[id] = rec;
+    if (gx > 0) addXp(gx, dName);
+    if (gc > 0) addCoins(gc, dName);
+    if (id === "sport") state.counters.sport = (state.counters.sport || 0) + delta;
+    if (state.cat) {
+      if (id === "water") state.cat.e = Math.min(100, state.cat.e + 2 * delta);
+      if (id === "book") state.cat.j = Math.min(100, state.cat.j + 2 * delta);
+      if (id === "sport") { state.cat.e = Math.min(100, state.cat.e + 3 * delta); state.cat.j = Math.min(100, state.cat.j + 2 * delta); }
+      if (id === "meditation") { state.cat.j = Math.min(100, state.cat.j + 2 * delta); state.cat.c = Math.min(100, state.cat.c + 2 * delta); }
+      if (id === "food") state.cat.h = Math.min(100, state.cat.h + 2 * delta);
+    }
+  } else if (delta < 0) {
+    var gone = -delta;
+    var dx = Math.min(Math.round(gone * rate.x), Math.max(0, rec.x || 0));
+    var dc = Math.min(Math.round(gone * rate.c), Math.max(0, rec.c || 0));
+    rec.x = Math.max(0, (rec.x || 0) - dx);
+    rec.c = Math.max(0, (rec.c || 0) - dc);
+    rec.u = unitsNow;
+    tw[id] = rec;
+    if (dx > 0) addXp(-dx, "کاهش " + dName);
+    if (dc > 0) addCoins(-dc, "کاهش " + dName);
+    if (id === "sport") state.counters.sport = Math.max(0, (state.counters.sport || 0) - gone);
+    if (state.cat) {
+      if (id === "water") state.cat.e = Math.max(floor, state.cat.e - 2 * gone);
+      if (id === "book") state.cat.j = Math.max(floor, state.cat.j - 2 * gone);
+      if (id === "sport") { state.cat.e = Math.max(floor, state.cat.e - 3 * gone); state.cat.j = Math.max(floor, state.cat.j - 2 * gone); }
+      if (id === "meditation") { state.cat.j = Math.max(floor, state.cat.j - 2 * gone); state.cat.c = Math.max(floor, state.cat.c - 2 * gone); }
+      if (id === "food") state.cat.h = Math.max(floor, state.cat.h - 2 * gone);
+    }
+    if (dx > 0 || dc > 0) showToast("پاداش کاهش «" + dName + "» برگشت گرفته شد ↩️ (" + toFa(dc) + " سکه، " + toFa(dx) + " XP)");
+  }
+  // delta === 0 → هیچ اتفاقی نمی‌افتد (مثلاً منفی زدن وقتی صفر است)
   checkMissions();
 }
 
@@ -10261,7 +10283,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.17.0";
+var APP_VER = "3.17.1";
 var pendingImport = null;
 var importTries = 0;
 
@@ -11257,13 +11279,6 @@ function mergeImport() {
   }
   unionDays(state.history, inc.history);
   unionDays(state.tickAward, inc.tickAward);
-  if (inc.trkAward) {
-    if (!state.trkAward) state.trkAward = {};
-    for (var trd in inc.trkAward) {
-      if (!state.trkAward[trd]) state.trkAward[trd] = {};
-      for (var trid in inc.trkAward[trd]) state.trkAward[trd][trid] = Math.max(state.trkAward[trd][trid] || 0, inc.trkAward[trd][trid] || 0);
-    }
-  }
   if (inc.fullDayAwarded && (!state.fullDayAwarded || inc.fullDayAwarded > state.fullDayAwarded)) state.fullDayAwarded = inc.fullDayAwarded;
   // 🧊 یخ زنجیره: تعداد و پل‌های مصرف‌شده بیشترِ دو دستگاه؛ مایل‌استون هم بیشتر برنده
   ensureStreak();
@@ -11299,6 +11314,23 @@ function mergeImport() {
   for (var tk2 in inc.trackers) {
     if (!state.trackers[tk2] || typeof state.trackers[tk2] !== "object") state.trackers[tk2] = {};
     for (var td in inc.trackers[tk2]) state.trackers[tk2][td] = Math.max(state.trackers[tk2][td] || 0, inc.trackers[tk2][td] || 0);
+  }
+  // رکورد پاداش پیگیرها: فرمت آبجکت {x,c,u} — ادغام با بیشینه‌ی هر فیلد (ضدتقلب بین دستگاه‌ها)
+  if (inc.trkAward && typeof inc.trkAward === "object") {
+    if (!state.trkAward || typeof state.trkAward !== "object") state.trkAward = {};
+    for (var tkaD in inc.trkAward) {
+      if (!state.trkAward[tkaD] || typeof state.trkAward[tkaD] !== "object") state.trkAward[tkaD] = {};
+      var srcDay = inc.trkAward[tkaD], dstDay = state.trkAward[tkaD];
+      for (var tkaI in srcDay) {
+        var sv = srcDay[tkaI], lv = dstDay[tkaI];
+        if (sv && typeof sv === "object") {
+          if (lv && typeof lv === "object") dstDay[tkaI] = { x: Math.max(lv.x || 0, sv.x || 0), c: Math.max(lv.c || 0, sv.c || 0), u: Math.max(lv.u || 0, sv.u || 0) };
+          else dstDay[tkaI] = { x: sv.x || 0, c: sv.c || 0, u: sv.u || 0 };
+        } else if (typeof sv === "number" && typeof lv !== "object") {
+          dstDay[tkaI] = Math.max(Number(lv) || 0, sv);
+        }
+      }
+    }
   }
   // تعریف پیگیرها: اجتماع با شناسه؛ تعریفِ با updatedAt بزرگ‌تر برنده است
   if (Array.isArray(inc.trackerDefs) && inc.trackerDefs.length) {
@@ -11816,10 +11848,20 @@ function sanitize(s) {
       var twMap = s.trkAward[twd];
       if (!twMap || typeof twMap !== "object") continue;
       var twClean = {};
-      var trkIds = ["water", "book", "sport", "meditation", "food"];
-      for (var trki = 0; trki < trkIds.length; trki++) {
-        var trkv = twMap[trkIds[trki]];
-        if (typeof trkv === "number" && isFinite(trkv) && trkv >= 0 && trkv <= 1000) twClean[trkIds[trki]] = Math.round(trkv);
+      var tkKeys = Object.keys(twMap).slice(0, 24);
+      for (var trki = 0; trki < tkKeys.length; trki++) {
+        var trkId = tkKeys[trki];
+        if (!TRK_ID_RE.test(trkId)) continue;
+        var trkv = twMap[trkId];
+        if (typeof trkv === "number" && isFinite(trkv) && trkv >= 0 && trkv <= 100000) {
+          // فرمت عددی قدیمی → بدون اعتبار پاداشِ برگشتی، صرفاً نگه‌داری
+          twClean[trkId] = { x: 0, c: 0, u: 0 };
+        } else if (trkv && typeof trkv === "object") {
+          var ox = Number(trkv.x), oc = Number(trkv.c), ou = Number(trkv.u);
+          if (isFinite(ox) && isFinite(oc) && isFinite(ou) && ox >= 0 && oc >= 0 && ou >= 0 && ox <= 1000000 && oc <= 1000000 && ou <= 100000) {
+            twClean[trkId] = { x: Math.round(ox), c: Math.round(oc), u: Math.round(ou) };
+          }
+        }
       }
       clean.trkAward[twd] = twClean; twDays++;
     }
