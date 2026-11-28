@@ -53,18 +53,22 @@
         var d5b = w.sanitizeTrackerDefs([{ id: "cabc2", name: "قدم", icon: "🚶", unit: "قدم", goal: 6000, step: 500, max: 60000, color: "", updatedAt: 5 }]);
         out("پیگیر معتبر با هدف ۶۰۰۰ پذیرفته می‌شود", d5b.length === 1 && d5b[0].goal === 6000);
         var d6 = w.sanitizeTrackerDefs(undefined);
-        out("defs غایب → پیش‌فرض‌ها (۶ تا با خواندن/زبان)", d6.length === 6 && !!d6.find(function (d) { return d.id === "reading"; }) && !!d6.find(function (d) { return d.id === "lang"; }) && !d6.find(function (d) { return d.id === "food"; }));
+        out("defs غایب → پیش‌فرض‌ها (۵ تا با تمرین زبان، بدون خواندن/تغذیه)", d6.length === 5 && !!d6.find(function (d) { return d.id === "lang"; }) && !d6.find(function (d) { return d.id === "reading"; }) && !d6.find(function (d) { return d.id === "food"; }));
         var d7 = w.sanitizeTrackerDefs([]);
         out("defs خالیِ آگاهانه → خالی می‌ماند", Array.isArray(d7) && d7.length === 0);
-        // مهاجرت تغذیه → خواندن/تمرین زبان
-        w.state.trackerDefs = [{ id: "water", name: "آب", icon: "💧", unit: "لیوان", goal: 8, step: 1, max: 20, color: "", updatedAt: 0 }, { id: "food", name: "تغذیه", icon: "🥗", unit: "وعده", goal: 3, step: 1, max: 10, color: "", updatedAt: 0 }];
-        w.state.trackers = { food: { "2026-01-01": 2 } };
+        // مهاجرت: تغذیه → تمرین زبان + حذف کامل خواندن
+        w.state.trackerDefs = [
+          { id: "water", name: "آب", icon: "💧", unit: "لیوان", goal: 8, step: 1, max: 20, color: "", updatedAt: 0 },
+          { id: "food", name: "تغذیه", icon: "🥗", unit: "وعده", goal: 3, step: 1, max: 10, color: "", updatedAt: 0 },
+          { id: "reading", name: "خواندن", icon: "📚", unit: "دقیقه", goal: 20, step: 10, max: 240, color: "", updatedAt: 0 }
+        ];
+        w.state.trackers = { food: { "2026-01-01": 2 }, reading: { "2026-01-01": 5 } };
         w.migrateTrackerDefaults();
         var mig = w.state.trackerDefs;
-        out("مهاجرت: تغذیه → خواندن + تمرین زبان", !!mig.find(function (d) { return d.id === "reading"; }) && !!mig.find(function (d) { return d.id === "lang"; }) && !mig.find(function (d) { return d.id === "food"; }) && mig.length === 3);
-        out("مهاجرت: داده‌ی تغذیه‌ی قدیمی حفظ شد", w.state.trackers.food && w.state.trackers.food["2026-01-01"] === 2);
+        out("مهاجرت: تغذیه → تمرین زبان و حذف خواندن", !!mig.find(function (d) { return d.id === "lang"; }) && !mig.find(function (d) { return d.id === "food"; }) && !mig.find(function (d) { return d.id === "reading"; }) && mig.length === 2);
+        out("مهاجرت: داده‌های قدیمی تغذیه/خواندن حفظ شدند", w.state.trackers.food && w.state.trackers.food["2026-01-01"] === 2 && w.state.trackers.reading && w.state.trackers.reading["2026-01-01"] === 5);
         w.migrateTrackerDefaults();
-        out("مهاجرت idempotent (دوباره اجرا تغییری نمی‌دهد)", w.state.trackerDefs.length === 3);
+        out("مهاجرت idempotent (دوباره اجرا تغییری نمی‌دهد)", w.state.trackerDefs.length === 2);
         var s8 = w.sanitize({ trackers: { water: { "2026-01-01": 8 }, cabc9: { "2026-01-01": 5000 }, evil: { "2026-01-01": 5 } } });
         out("sanitize مقدار پیگیر دلخواه + رد کلید بیگانه", s8.trackers.cabc9 && s8.trackers.cabc9["2026-01-01"] === 5000 && !s8.trackers.evil && s8.trackers.water["2026-01-01"] === 8);
         var s9 = w.sanitize({ trackers: { water: { "2026-01-01": 999 } } });

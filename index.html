@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.3">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -2334,7 +2334,6 @@ var DEFAULT_TRACKER_DEFS = [
   { id: "book", name: "کتاب", icon: "📖", unit: "دقیقه", goal: 30, step: 10, max: 480, color: "linear-gradient(90deg,#8b5cf6,#c4b5fd)", updatedAt: 0 },
   { id: "sport", name: "ورزش", icon: "🏃", unit: "دقیقه", goal: 30, step: 10, max: 240, color: "linear-gradient(90deg,#f97316,#fb923c)", updatedAt: 0 },
   { id: "meditation", name: "مدیتیشن", icon: "🧘", unit: "دقیقه", goal: 10, step: 5, max: 60, color: "linear-gradient(90deg,#10b981,#6ee7b7)", updatedAt: 0 },
-  { id: "reading", name: "خواندن", icon: "📚", unit: "دقیقه", goal: 20, step: 10, max: 240, color: "linear-gradient(90deg,#14b8a6,#5eead4)", updatedAt: 0 },
   { id: "lang", name: "تمرین زبان", icon: "🗣️", unit: "دقیقه", goal: 15, step: 5, max: 180, color: "linear-gradient(90deg,#8b5cf6,#a5b4fc)", updatedAt: 0 }
 ];
 var TRK_ID_RE = /^(water|book|sport|meditation|food|reading|lang|sleep|c[0-9a-z]{3,14})$/;
@@ -2382,27 +2381,33 @@ function trackerDefs() {
   return Array.isArray(state.trackerDefs) ? state.trackerDefs : DEFAULT_TRACKER_DEFS;
 }
 
-// مهاجرت ۳.۱۷.۲: جایگزینی پیش‌فرض «تغذیه» با «خواندن» و «تمرین زبان» — داده‌های قدیمی دست‌نخورده می‌مانند
+// مهاجرت ۳.۱۷.۲/۳.۱۷.۳: پیش‌فرض «تغذیه» → «تمرین زبان»؛ «خواندن» کلاً حذف — داده‌های قدیمی دست‌نخورده می‌مانند
 function migrateTrackerDefaults() {
   if (!Array.isArray(state.trackerDefs)) return;
-  var foodIdx = -1, hasReading = false, hasLang = false;
+  var changed = false;
+  var foodIdx = -1, langIdx = -1, readingIdx = -1;
   for (var i = 0; i < state.trackerDefs.length; i++) {
     var d = state.trackerDefs[i];
     if (d && d.id === "food") foodIdx = i;
-    if (d && d.id === "reading") hasReading = true;
-    if (d && d.id === "lang") hasLang = true;
+    if (d && d.id === "lang") langIdx = i;
+    if (d && d.id === "reading") readingIdx = i;
   }
-  if (foodIdx === -1 || hasReading || hasLang) return;
-  var repl = [
-    { id: "reading", name: "خواندن", icon: "📚", unit: "دقیقه", goal: 20, step: 10, max: 240, color: "linear-gradient(90deg,#14b8a6,#5eead4)", updatedAt: Date.now() },
-    { id: "lang", name: "تمرین زبان", icon: "🗣️", unit: "دقیقه", goal: 15, step: 5, max: 180, color: "linear-gradient(90deg,#8b5cf6,#a5b4fc)", updatedAt: Date.now() }
-  ];
-  var args = [foodIdx, 1].concat(repl);
-  Array.prototype.splice.apply(state.trackerDefs, args);
-  if (state.trackerDefs.length > TRK_MAX_DEFS) state.trackerDefs = sanitizeTrackerDefs(state.trackerDefs);
-  if (!state.trackers.reading) state.trackers.reading = {};
-  if (!state.trackers.lang) state.trackers.lang = {};
-  saveState();
+  if (foodIdx !== -1 && langIdx === -1) {
+    state.trackerDefs[foodIdx] = { id: "lang", name: "تمرین زبان", icon: "🗣️", unit: "دقیقه", goal: 15, step: 5, max: 180, color: "linear-gradient(90deg,#8b5cf6,#a5b4fc)", updatedAt: Date.now() };
+    changed = true;
+  } else if (foodIdx !== -1 && langIdx !== -1) {
+    state.trackerDefs.splice(foodIdx, 1);
+    changed = true;
+  }
+  if (readingIdx !== -1) {
+    state.trackerDefs.splice(readingIdx, 1);
+    changed = true;
+  }
+  if (changed) {
+    if (!state.trackers.lang) state.trackers.lang = {};
+    if (state.trackerDefs.length > TRK_MAX_DEFS) state.trackerDefs = sanitizeTrackerDefs(state.trackerDefs);
+    saveState();
+  }
 }
 
 // مقدار امروز یک پیگیر؛ حتی اگر پیگیر حذف شده یا کلیدش در state نباشد خطا نمی‌دهد
@@ -10310,7 +10315,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.17.2";
+var APP_VER = "3.17.3";
 var pendingImport = null;
 var importTries = 0;
 
