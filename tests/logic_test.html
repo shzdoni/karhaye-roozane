@@ -124,6 +124,45 @@
         out("سقف ۱۰ پیگیر در اعتبارسنجی", w.state.trackerDefs.length === 10, "n=" + w.state.trackerDefs.length);
         w.state.trackerDefs = w.defaultTrackerDefs();
 
+        // ---- تبدیل تاریخ شمسی ↔ میلادی (بردارهای شناخته‌شده) ----
+        function jOf(y, m, d) { return w.g2jParts(new Date(y, m - 1, d, 12)); }
+        var j1 = jOf(2026, 11, 28);
+        out("g2j: 2026-11-28 = آذر ۷ ۱۴۰۵", j1.jy === 1405 && j1.jm === 9 && j1.jd === 7, j1.jy + "/" + j1.jm + "/" + j1.jd);
+        var j2 = jOf(2026, 3, 21);
+        out("g2j: نوروز ۱۴۰۵ = 2026-03-21", j2.jy === 1405 && j2.jm === 1 && j2.jd === 1, j2.jy + "/" + j2.jm + "/" + j2.jd);
+        var j3 = jOf(2025, 3, 20);
+        out("g2j: ۳۰ اسفند کبیسه ۱۴۰۳ = 2025-03-20", j3.jy === 1403 && j3.jm === 12 && j3.jd === 30, j3.jy + "/" + j3.jm + "/" + j3.jd);
+        var j4 = jOf(2025, 3, 21);
+        out("g2j: نوروز ۱۴۰۴ = 2025-03-21", j4.jy === 1404 && j4.jm === 1 && j4.jd === 1);
+        // طول ماه‌ها
+        var firstAzar = w.calFirstOfJMonth(new Date(2026, 10, 28, 12));
+        out("calFirstOfJMonth: اول آذر ۱۴۰۵", w.g2jParts(firstAzar).jd === 1 && w.g2jParts(firstAzar).jm === 9);
+        var lenAzar = w.calMonthLen(firstAzar);
+        out("آذر ۳۰ روز است", lenAzar === 30, "len=" + lenAzar);
+        var firstEsfand = w.calFirstOfJMonth(new Date(2025, 1, 20, 12));
+        out("اسفند ۱۴۰۳ (کبیسه) ۳۰ روز", w.calMonthLen(firstEsfand) === 30, "len=" + w.calMonthLen(firstEsfand));
+        var firstEsfand2 = w.calFirstOfJMonth(new Date(2026, 1, 20, 12));
+        out("اسفند ۱۴۰۴ (غیرکبیسه) ۲۹ روز", w.calMonthLen(firstEsfand2) === 29, "len=" + w.calMonthLen(firstEsfand2));
+        // رفت‌وبرگشت روی ۲۰۰ روز پیوسته
+        var rtOk = true, rtD = new Date(2026, 0, 1, 12);
+        for (var rt = 0; rt < 200; rt++) {
+          var jj = w.g2jParts(rtD);
+          // روز معادل شمسی را با جست‌وجوی محلی برمی‌گردانیم: از همان روز شروع و تا تطبیق حرکت
+          var back = w.calFirstOfJMonth(rtD);
+          var acc = new Date(back);
+          var steps = 0;
+          while (steps < 400) {
+            var cur = w.g2jParts(acc);
+            if (cur.jy === jj.jy && cur.jm === jj.jm && cur.jd === jj.jd) break;
+            acc.setDate(acc.getDate() + 1);
+            steps++;
+          }
+          var diff = Math.round((acc - rtD) / 86400000);
+          if (diff !== 0) { rtOk = false; break; }
+          rtD.setDate(rtD.getDate() + 1);
+        }
+        out("رفت‌وبرگشت g2j روی ۲۰۰ روز پیوسته", rtOk);
+
         document.getElementById("summary").textContent = "نتیجه: " + pass + " موفق، " + fail + " ناموفق " + (fail === 0 ? "🎉" : "❌");
         document.getElementById("summary").style.color = fail === 0 ? "#22c55e" : "#ef4444";
       } catch (e) {

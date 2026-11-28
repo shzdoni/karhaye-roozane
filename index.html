@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.12.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.12.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.13.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.13.0">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -213,6 +213,57 @@
     transition: transform var(--tr-fast), box-shadow var(--tr-fast);
   }
   .fab:active { transform: scale(.93); }
+
+  /* ---------- 🗓️ تقویم شمسی ---------- */
+  .cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .cal-title { flex: 1; text-align: center; font-size: 1rem; font-weight: 700; color: var(--text); min-width: 0; }
+  .cal-nav-btn { width: 40px; height: 40px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 1.15rem; cursor: pointer; flex: none; font-family: inherit; }
+  .cal-nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .cal-filters, .cal-view-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .cal-view-row { margin-top: 12px; justify-content: center; }
+  .cal-week-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 10px; }
+  .cal-week-head span { text-align: center; font-size: .66rem; color: var(--muted); font-weight: 500; padding: 4px 0; }
+  .cal-week-head span.cal-fri { color: var(--danger); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-cell {
+    position: relative; min-height: 46px; border: 1.5px solid var(--border); border-radius: var(--r-sm);
+    background: var(--card); cursor: pointer; padding: 4px 3px 3px; text-align: center;
+    font-family: inherit; transition: border-color var(--tr-fast), background var(--tr-fast);
+    display: flex; flex-direction: column; align-items: center; gap: 1px; overflow: hidden;
+  }
+  .cal-cell .cal-dnum { font-size: .8rem; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .cal-cell .cal-badges { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+  .cal-cell .cal-count { font-size: .58rem; background: var(--primary); color: #fff; border-radius: var(--r-full); padding: 1px 5px; font-weight: 700; line-height: 1.5; }
+  .cal-cell .cal-ico { font-size: .6rem; line-height: 1.2; }
+  .cal-cell.cal-out { opacity: .35; }
+  .cal-cell.cal-today { border-color: var(--primary); background: var(--primary-light); }
+  .cal-cell.cal-today .cal-dnum { color: var(--primary); font-weight: 700; }
+  .cal-cell.cal-sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary) inset; }
+  .cal-cell.cal-fri .cal-dnum { color: var(--danger); }
+  .cal-cell.cal-dragover { border-color: var(--success); background: var(--success-light); }
+  .cal-cell.cal-move-target { border-color: var(--success); border-style: dashed; }
+  .cal-weekmode .cal-cell { min-height: 74px; }
+  .cal-weekmode .cal-cell .cal-titles { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .cal-weekmode .cal-cell .cal-tt { font-size: .56rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .cal-day-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .cal-day-head .section-title { margin-bottom: 0; }
+  .cal-move-hint { background: var(--success-light); color: #166534; border: 1.5px dashed var(--success); border-radius: var(--r-sm); padding: 8px 10px; font-size: .78rem; margin-bottom: 8px; }
+  html[data-theme="dark"] .cal-move-hint { color: #4ade80; }
+  .cal-sec { margin-top: 10px; }
+  .cal-sec-label { font-size: .72rem; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .cal-row {
+    display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-bottom: 1px dashed var(--border);
+    font-size: .85rem;
+  }
+  .cal-row:last-child { border-bottom: none; }
+  .cal-row.cal-done .cal-rtitle { text-decoration: line-through; color: var(--muted); }
+  .cal-rtitle { flex: 1; min-width: 0; word-break: break-word; color: var(--text); }
+  .cal-rtag { font-size: .64rem; color: var(--muted); white-space: nowrap; flex: none; }
+  .cal-rbtn { background: none; border: none; cursor: pointer; font-size: .9rem; padding: 4px; border-radius: 8px; flex: none; font-family: inherit; }
+  .cal-rbtn:hover { background: var(--primary-light); }
+  .cal-rbtn.moving { background: var(--success-light); }
+  .cal-row[draggable="true"] { cursor: grab; }
+  .cal-empty-small { font-size: .78rem; color: var(--muted); padding: 6px 0; }
 
   header { text-align: center; margin-bottom: 14px; }
   header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
@@ -1363,6 +1414,41 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
   </details>
   </div><!-- /tabHome -->
 
+  <div class="tabsec" id="tabCalendar" style="display:none">
+  <div class="card">
+    <div class="cal-head">
+      <button type="button" class="cal-nav-btn" id="calPrev" aria-label="ماه قبل">‹</button>
+      <div class="cal-title" id="calTitle">—</div>
+      <button type="button" class="cal-nav-btn" id="calNext" aria-label="ماه بعد">›</button>
+      <button type="button" class="footer-btn" id="calTodayBtn">امروز</button>
+    </div>
+    <div class="cal-filters" id="calFilters" role="group" aria-label="فیلتر نمایش">
+      <button type="button" class="chip active" data-cf="all">همه</button>
+      <button type="button" class="chip" data-cf="task">کارها</button>
+      <button type="button" class="chip" data-cf="habit">عادت‌ها</button>
+      <button type="button" class="chip" data-cf="star">ستاره‌دار</button>
+      <button type="button" class="chip" data-cf="bday">تولد</button>
+      <button type="button" class="chip" data-cf="rem">یادآور</button>
+    </div>
+    <div class="cal-week-head" id="calWeekHead"></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-view-row" role="group" aria-label="نوع نمایش">
+      <button type="button" class="chip active" data-cv="month">ماهانه</button>
+      <button type="button" class="chip" data-cv="week">هفتگی</button>
+      <button type="button" class="chip" data-cv="day">روزانه</button>
+    </div>
+  </div>
+
+  <div class="card" id="calDayCard">
+    <div class="cal-day-head">
+      <h2 class="section-title" id="calDayTitle">—</h2>
+      <button type="button" class="footer-btn" id="calAddBtn">➕ کار برای این روز</button>
+    </div>
+    <p class="cal-move-hint" id="calMoveHint" style="display:none">حالت جابه‌جایی فعال است — روی روزِ مقصد در تقویم بزن</p>
+    <div id="calDayBody"></div>
+  </div>
+  </div><!-- /tabCalendar -->
+
   <div class="tabsec" id="tabClub" style="display:none">
   <div class="card">
     <h2 class="section-title">باشگاه ابری <span id="cloudStatus" style="font-size:.7rem;color:var(--muted)">در حال اتصال…</span></h2>
@@ -1630,6 +1716,7 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
 
   <nav class="mainnav" id="mainNav" aria-label="بخش‌های برنامه">
     <button type="button" data-tab="home" class="active"><span class="nico">🏠</span>خانه</button>
+    <button type="button" data-tab="calendar"><span class="nico">🗓️</span>تقویم</button>
     <button type="button" data-tab="club"><span class="nico">🏆</span>باشگاه</button>
     <button type="button" data-tab="mind"><span class="nico">🧠</span>ذهن</button>
     <button type="button" data-tab="cat"><span class="nico">🐱</span>گربه</button>
@@ -2308,6 +2395,7 @@ function renderTickViews() {
   renderGoals();
   renderChallenges();
   renderBadges();
+  if (state.tab === "calendar") renderCalendar();
 }
 
 function toggleDone(id, el) {
@@ -2617,6 +2705,7 @@ function renderAll() {
   renderLive();
   renderMissions();
   renderXpBits();
+  if (state.tab === "calendar") renderCalendar();
   if (state.cat) catAwardDailyLevel(todayKey(), true);
 }
 
@@ -3185,6 +3274,458 @@ function renderCatMini() {
   go.addEventListener("click", function () { switchTab("cat"); });
   el.appendChild(go);
 }
+
+/* ==================# 🗓️ تقویم شمسی #================== */
+// تبدیل تاریخ فقط با همان موتور Intl persian که کل برنامه برای نمایش استفاده می‌کند
+// تا شبکه‌ی تقویم با برچسب‌های تاریخ همیشه یکی باشد؛ همه‌ی Dateها ظهرِ روزِ محلی‌اند (بدون UTC drift).
+var JAL_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+var calSt = { anchor: null, selKey: null, view: "month", filter: "all", movingId: null };
+
+var _calFmt = null;
+function g2jParts(d) {
+  if (!_calFmt) _calFmt = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { year: "numeric", month: "numeric", day: "numeric" });
+  var p = _calFmt.formatToParts(d), o = {};
+  for (var i = 0; i < p.length; i++) o[p[i].type] = p[i].value;
+  return { jy: parseInt(o.year, 10), jm: parseInt(o.month, 10), jd: parseInt(o.day, 10) };
+}
+function keyToDateNoon(key) {
+  var p = key.split("-");
+  return new Date(+p[0], +p[1] - 1, +p[2], 12);
+}
+// اولین روزِ ماهِ جلالیِ شامل این تاریخ (گردن به عقب تا jd==1)
+function calFirstOfJMonth(anyDate) {
+  var d = new Date(anyDate.getFullYear(), anyDate.getMonth(), anyDate.getDate(), 12);
+  var guard = 0;
+  while (g2jParts(d).jd !== 1 && guard++ < 40) d.setDate(d.getDate() - 1);
+  return d;
+}
+// طول ماه جلالی (۳۱/۳۰/۲۹ یا ۳۰ در سال کبیسه) با شمردن تا تغییر ماه
+function calMonthLen(firstDay) {
+  var jm0 = g2jParts(firstDay).jm;
+  var d = new Date(firstDay);
+  d.setDate(d.getDate() + 1);
+  var guard = 0;
+  while (g2jParts(d).jm === jm0 && guard++ < 40) d.setDate(d.getDate() + 1);
+  return Math.round((d - firstDay) / 86400000);
+}
+function calTasksOn(key) {
+  var out = [];
+  for (var i = 0; i < state.tasks.length; i++) {
+    var t = state.tasks[i];
+    if (t.rep !== true && t.due === key) out.push(t);
+  }
+  return out;
+}
+function calHabitsOn(key) {
+  var out = [];
+  for (var i = 0; i < state.tasks.length; i++) {
+    var t = state.tasks[i];
+    if (t.rep === true && repTaskOn(t, key)) out.push(t);
+  }
+  return out;
+}
+function calBdaysOn(key) {
+  var p = key.split("-"), gM = +p[1], gD = +p[2];
+  var j = g2jParts(keyToDateNoon(key));
+  var out = [];
+  for (var i = 0; i < state.birthdays.length; i++) {
+    var b = state.birthdays[i];
+    if (b.calendar === "greg") { if (gM === b.m && gD === b.d) out.push(b); }
+    else if (j.jm === b.m && j.jd === b.d) out.push(b);
+  }
+  return out;
+}
+function calRemsOn(key) {
+  var p = key.split("-"), gM = +p[1], gD = +p[2];
+  var wd = weekdayOfKey(key);
+  var out = [];
+  var list = state.reminders || [];
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i];
+    var hit = false;
+    if (r.rep === "daily") hit = true;
+    else if (r.rep === "weekly") hit = weekdayOfKey(r.date) === wd;
+    else if (r.rep === "yearly") { var rp = r.date.split("-"); hit = (+rp[1] === gM && +rp[2] === gD); }
+    else hit = r.date === key;
+    if (hit) out.push(r);
+  }
+  return out;
+}
+// این نوع رویداد با فیلتر فعلی نشان داده می‌شود؟
+function calShow(kind) {
+  var f = calSt.filter;
+  if (f === "all") return true;
+  if (f === "task") return kind === "task";
+  if (f === "habit") return kind === "habit";
+  if (f === "star") return kind === "task";
+  if (f === "bday") return kind === "bday";
+  if (f === "rem") return kind === "rem";
+  return true;
+}
+
+function renderCalendar() {
+  var grid = $("calGrid");
+  if (!grid) return;
+  if (!calSt.selKey) calSt.selKey = todayKey();
+  var selDate = keyToDateNoon(calSt.selKey);
+  if (!calSt.anchor) calSt.anchor = calFirstOfJMonth(selDate);
+  // سرستون هفته (شنبه تا جمعه)
+  var wh = $("calWeekHead");
+  wh.textContent = "";
+  for (var wi = 0; wi < 7; wi++) {
+    var sp = document.createElement("span");
+    sp.textContent = WEEKDAY_LABELS[(wi + 6) % 7];
+    if ((wi + 6) % 7 === 5) sp.className = "cal-fri";
+    wh.appendChild(sp);
+  }
+  // عنوان ماه
+  var jp = g2jParts(calSt.anchor);
+  $("calTitle").textContent = JAL_MONTHS[jp.jm - 1] + " " + toFa(jp.jy);
+  grid.textContent = "";
+  grid.className = "cal-grid";
+  if (calSt.view === "day") {
+    grid.style.display = "none";
+    wh.style.display = "none";
+  } else {
+    wh.style.display = "";
+    grid.style.display = "";
+    if (calSt.view === "week") {
+      grid.classList.add("cal-weekmode");
+      var off = (selDate.getDay() + 1) % 7;
+      var ws = new Date(selDate);
+      ws.setDate(ws.getDate() - off);
+      for (var k = 0; k < 7; k++) {
+        var dw = new Date(ws);
+        dw.setDate(dw.getDate() + k);
+        grid.appendChild(calBuildCell(dateKey(dw), true));
+      }
+    } else {
+      var first = calSt.anchor;
+      var len = calMonthLen(first);
+      var wd0 = (first.getDay() + 1) % 7;
+      var total = Math.ceil((wd0 + len) / 7) * 7;
+      for (var ci = 0; ci < total; ci++) {
+        var dayOff = ci - wd0;
+        if (dayOff < 0 || dayOff >= len) {
+          var ph = document.createElement("button");
+          ph.type = "button";
+          ph.className = "cal-cell cal-out";
+          ph.disabled = true;
+          ph.setAttribute("aria-hidden", "true");
+          grid.appendChild(ph);
+          continue;
+        }
+        var d = new Date(first);
+        d.setDate(d.getDate() + dayOff);
+        grid.appendChild(calBuildCell(dateKey(d), false));
+      }
+    }
+  }
+  renderCalPanel();
+}
+
+function calBuildCell(key, withTitles) {
+  var cell = document.createElement("button");
+  cell.type = "button";
+  cell.className = "cal-cell";
+  var dnum = document.createElement("span");
+  dnum.className = "cal-dnum";
+  var j = g2jParts(keyToDateNoon(key));
+  dnum.textContent = toFa(j.jd);
+  cell.appendChild(dnum);
+  if (weekdayOfKey(key) === 5) cell.classList.add("cal-fri");
+  if (key === todayKey()) cell.classList.add("cal-today");
+  if (key === calSt.selKey) cell.classList.add("cal-sel");
+  if (calSt.movingId) cell.classList.add("cal-move-target");
+  // نشان‌ها
+  var badges = document.createElement("span");
+  badges.className = "cal-badges";
+  var cnt = 0;
+  if (calShow("task")) {
+    var list = calTasksOn(key);
+    for (var i = 0; i < list.length; i++) if (!doneMapFor(key)[list[i].id]) cnt++;
+  }
+  if (cnt > 0) {
+    var cb = document.createElement("span");
+    cb.className = "cal-count";
+    cb.textContent = toFa(cnt);
+    badges.appendChild(cb);
+  }
+  if (calShow("star") && calSt.filter === "star") {
+    var stars = calTasksOn(key);
+    var hasStar = false;
+    for (var si = 0; si < stars.length; si++) if (stars[si].star) { hasStar = true; break; }
+    if (hasStar) { var sb = document.createElement("span"); sb.className = "cal-ico"; sb.textContent = "⭐"; badges.appendChild(sb); }
+  }
+  if (calShow("bday") && calBdaysOn(key).length) {
+    var bb = document.createElement("span");
+    bb.className = "cal-ico";
+    bb.textContent = "🎂";
+    badges.appendChild(bb);
+  }
+  if (calShow("rem") && calRemsOn(key).length) {
+    var rb = document.createElement("span");
+    rb.className = "cal-ico";
+    rb.textContent = "⏰";
+    badges.appendChild(rb);
+  }
+  cell.appendChild(badges);
+  // عنوان کارها در نمای هفتگی
+  if (withTitles) {
+    var titles = document.createElement("span");
+    titles.className = "cal-titles";
+    var tl = calTasksOn(key);
+    var shown = 0;
+    for (var ti = 0; ti < tl.length && shown < 3; ti++) {
+      if (doneMapFor(key)[tl[ti].id]) continue;
+      var tt = document.createElement("span");
+      tt.className = "cal-tt";
+      tt.textContent = tl[ti].title;
+      titles.appendChild(tt);
+      shown++;
+    }
+    cell.appendChild(titles);
+  }
+  cell.setAttribute("aria-label", faDate(key));
+  cell.addEventListener("click", function () {
+    if (calSt.movingId) calMoveTaskTo(calSt.movingId, key);
+    else { calSt.selKey = key; renderCalendar(); }
+  });
+  cell.addEventListener("dragover", function (e) { e.preventDefault(); cell.classList.add("cal-dragover"); });
+  cell.addEventListener("dragleave", function () { cell.classList.remove("cal-dragover"); });
+  cell.addEventListener("drop", function (e) {
+    e.preventDefault();
+    cell.classList.remove("cal-dragover");
+    var id = parseInt(e.dataTransfer.getData("text/plain"), 10);
+    if (!isNaN(id)) calMoveTaskTo(id, key);
+  });
+  return cell;
+}
+
+function renderCalPanel() {
+  var key = calSt.selKey;
+  $("calDayTitle").textContent = faDate(key);
+  $("calMoveHint").style.display = calSt.movingId ? "block" : "none";
+  var body = $("calDayBody");
+  body.textContent = "";
+  var done = doneMapFor(key);
+  var any = false;
+
+  function sec(label) {
+    var s = document.createElement("div");
+    s.className = "cal-sec";
+    var l = document.createElement("div");
+    l.className = "cal-sec-label";
+    l.textContent = label;
+    s.appendChild(l);
+    body.appendChild(s);
+    return s;
+  }
+  function row(parent, opts) {
+    var r = document.createElement("div");
+    r.className = "cal-row" + (opts.done ? " cal-done" : "");
+    r.textContent = "";
+    if (opts.checkbox) {
+      var cb = document.createElement("button");
+      cb.type = "button";
+      cb.className = "cal-rbtn";
+      cb.textContent = opts.done ? "✅" : "⬜";
+      cb.setAttribute("aria-label", (opts.done ? "برداشتن تیک: " : "انجام: ") + opts.title);
+      cb.addEventListener("click", function () { toggleDone(opts.id); });
+      r.appendChild(cb);
+    }
+    var t = document.createElement("span");
+    t.className = "cal-rtitle";
+    t.textContent = opts.title;
+    r.appendChild(t);
+    if (opts.tag) {
+      var tg = document.createElement("span");
+      tg.className = "cal-rtag";
+      tg.textContent = opts.tag;
+      r.appendChild(tg);
+    }
+    if (opts.movable) {
+      var mv = document.createElement("button");
+      mv.type = "button";
+      mv.className = "cal-rbtn" + (calSt.movingId === opts.id ? " moving" : "");
+      mv.textContent = "📅";
+      mv.title = "جابه‌جایی به روز دیگر";
+      mv.setAttribute("aria-label", "جابه‌جایی: " + opts.title);
+      mv.addEventListener("click", function () {
+        calSt.movingId = (calSt.movingId === opts.id) ? null : opts.id;
+        renderCalendar();
+        if (calSt.movingId) showToast("حالا روزِ مقصد را در تقویم بزن (یا بکش و رها کن)");
+      });
+      r.appendChild(mv);
+      r.draggable = true;
+      r.addEventListener("dragstart", function (e) {
+        e.dataTransfer.setData("text/plain", String(opts.id));
+        e.dataTransfer.effectAllowed = "move";
+      });
+    }
+    if (opts.del) {
+      var dl = document.createElement("button");
+      dl.type = "button";
+      dl.className = "cal-rbtn";
+      dl.textContent = "🗑";
+      dl.title = "حذف";
+      dl.setAttribute("aria-label", "حذف: " + opts.title);
+      dl.addEventListener("click", function () { removeTask(opts.id); });
+      r.appendChild(dl);
+    }
+    parent.appendChild(r);
+    return r;
+  }
+  function emptyIn(secEl, msg) {
+    var e = document.createElement("div");
+    e.className = "cal-empty-small";
+    e.textContent = msg;
+    secEl.appendChild(e);
+  }
+
+  // کارها (شامل ستاره‌دار)
+  if (calShow("task") || calShow("star")) {
+    var tl = calTasksOn(key);
+    var shown = 0;
+    for (var i = 0; i < tl.length; i++) {
+      var t = tl[i];
+      if (calSt.filter === "star" && !t.star) continue;
+      if (!any) { sec("کارهای این روز"); any = true; }
+      row(body.lastChild, { id: t.id, title: (t.star ? "⭐ " : "") + t.title, done: !!done[t.id], checkbox: true, movable: true, del: true });
+      shown++;
+    }
+    if (!shown && (calSt.filter === "task" || calSt.filter === "star" || calSt.filter === "all")) {
+      sec("کارهای این روز");
+      emptyIn(body.lastChild, "کاری برای این روز ثبت نشده");
+      any = true;
+    }
+  }
+  // عادت‌ها
+  if (calShow("habit")) {
+    var hl = calHabitsOn(key);
+    if (hl.length) {
+      sec("عادت‌های این روز");
+      for (var hi = 0; hi < hl.length; hi++) {
+        var h = hl[hi];
+        var st = taskStreak(h.id, h);
+        row(body.lastChild, { id: h.id, title: "🔁 " + h.title, done: !!done[h.id], checkbox: true, tag: st > 0 ? "🔥" + toFa(st) : "" });
+      }
+      any = true;
+    }
+  }
+  // تولدها
+  if (calShow("bday")) {
+    var bl = calBdaysOn(key);
+    if (bl.length) {
+      sec("تولدها");
+      for (var bi = 0; bi < bl.length; bi++) {
+        var info = nextBirthdayInfo(bl[bi]);
+        row(body.lastChild, { title: "🎂 " + bl[bi].name, tag: info ? toFa(info.age) + " سالگی" : "" });
+      }
+      any = true;
+    }
+  }
+  // یادآورها
+  if (calShow("rem")) {
+    var rl = calRemsOn(key);
+    if (rl.length) {
+      sec("یادآورها");
+      var repLbl = { daily: "هر روز", weekly: "هر هفته", yearly: "هر سال", once: "" };
+      for (var ri = 0; ri < rl.length; ri++) {
+        row(body.lastChild, { title: "⏰ " + rl[ri].text, tag: repLbl[rl[ri].rep] || "" });
+      }
+      any = true;
+    }
+  }
+  if (!any) {
+    var e0 = document.createElement("div");
+    e0.className = "cal-empty-small";
+    e0.textContent = "برای این روز چیزی ثبت نشده 🌤";
+    body.appendChild(e0);
+  }
+}
+
+function calMoveTaskTo(id, key) {
+  var found = false;
+  for (var i = 0; i < state.tasks.length; i++) {
+    if (state.tasks[i].id === id) {
+      if (state.tasks[i].due === key) { showToast("همین روز است 🙂"); calSt.movingId = null; renderCalendar(); return; }
+      state.tasks[i].due = key;
+      found = true;
+      break;
+    }
+  }
+  calSt.movingId = null;
+  snapshotDay();
+  saveState();
+  markDirty();
+  renderAll();
+  renderCalendar();
+  if (found) showToast("کار به " + faDate(key) + " منتقل شد 📅");
+}
+
+function calShiftMonth(dir) {
+  if (calSt.view === "day") {
+    var d = keyToDateNoon(calSt.selKey);
+    d.setDate(d.getDate() + dir);
+    calSt.selKey = dateKey(d);
+    calSt.anchor = calFirstOfJMonth(d);
+    renderCalendar();
+    return;
+  }
+  var step = dir > 0 ? calMonthLen(calSt.anchor) : -1;
+  var nd = new Date(calSt.anchor);
+  if (dir > 0) nd.setDate(nd.getDate() + step);
+  else { nd.setDate(nd.getDate() - 1); nd = calFirstOfJMonth(nd); }
+  calSt.anchor = nd;
+  // اگر روزِ انتخاب‌شده در ماه جدید نبود، روز اول ماه انتخاب می‌شود
+  var jSel = g2jParts(keyToDateNoon(calSt.selKey));
+  var jAnc = g2jParts(nd);
+  if (jSel.jy !== jAnc.jy || jSel.jm !== jAnc.jm) calSt.selKey = dateKey(nd);
+  renderCalendar();
+}
+
+$("calPrev").addEventListener("click", function () { calShiftMonth(-1); });
+$("calNext").addEventListener("click", function () { calShiftMonth(1); });
+$("calTodayBtn").addEventListener("click", function () {
+  calSt.selKey = todayKey();
+  calSt.anchor = calFirstOfJMonth(keyToDateNoon(todayKey()));
+  calSt.movingId = null;
+  renderCalendar();
+});
+(function () {
+  var chips = $("calFilters").querySelectorAll(".chip");
+  for (var i = 0; i < chips.length; i++) {
+    (function (b) {
+      b.addEventListener("click", function () {
+        for (var j = 0; j < chips.length; j++) chips[j].className = "chip";
+        b.className = "chip active";
+        calSt.filter = b.dataset.cf;
+        calSt.movingId = null;
+        renderCalendar();
+      });
+    })(chips[i]);
+  }
+  var vchips = document.querySelectorAll(".cal-view-row .chip");
+  for (var v = 0; v < vchips.length; v++) {
+    (function (b) {
+      b.addEventListener("click", function () {
+        for (var j = 0; j < vchips.length; j++) vchips[j].className = "chip";
+        b.className = "chip active";
+        calSt.view = b.dataset.cv;
+        renderCalendar();
+      });
+    })(vchips[v]);
+  }
+})();
+$("calAddBtn").addEventListener("click", function () {
+  chipSelection.mode = "custom";
+  chipSelection.due = calSt.selKey;
+  $("customChipLabel").textContent = faDate(calSt.selKey);
+  switchTab("home");
+  showToast("تاریخ " + faDate(calSt.selKey) + " انتخاب شد — کارت را بنویس 📝");
+  setTimeout(function () { try { $("taskInput").focus(); } catch (e) {} }, 150);
+});
 
 /* ===== 🧠 ذهن‌خالی ===== */
 function renderBrain() {
@@ -7005,7 +7546,7 @@ function ensureProfile() {
   if (!state.profile) { state.profile = { av: "😺", col: "#6366f1" }; saveState(); }
 }
 
-var TABS = ["home", "club", "mind", "cat", "links", "profile"];
+var TABS = ["home", "calendar", "club", "mind", "cat", "links", "profile"];
 
 function switchTab(tab) {
   if (TABS.indexOf(tab) === -1) tab = "home";
@@ -7025,6 +7566,7 @@ function switchTab(tab) {
   if (tab === "mind") renderMind();
   if (tab === "profile") renderProfile();
   if (tab === "home") renderMissions();
+  if (tab === "calendar") renderCalendar();
 }
 
 /* ==================# ☁️ لایه ابری (Firebase) #================== */
@@ -8504,7 +9046,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.12.0";
+var APP_VER = "3.13.0";
 var pendingImport = null;
 var importTries = 0;
 
