@@ -35,8 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.15.0">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.15.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.16.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.16.0">
 <style>
   :root {
     /* 🎨 Design System — رنگ‌ها */
@@ -195,6 +195,49 @@
   .cm-track { flex: 1; height: 6px; background: var(--border); border-radius: var(--r-full); overflow: hidden; }
   .cm-fill { height: 100%; background: var(--primary); border-radius: var(--r-full); transition: width var(--tr); }
   .cm-go { flex: none; background: var(--primary); color: #fff; border: none; border-radius: var(--r-sm); padding: 9px 14px; font-family: inherit; font-size: .8rem; font-weight: 500; cursor: pointer; }
+
+  /* ---------- 🏠 اتاق گربه ---------- */
+  .cat-room {
+    position: relative; border-radius: var(--r-md); overflow: hidden;
+    background: linear-gradient(180deg, #fdf3e3 0%, #fbe9d0 62%, #edd9b8 63%, #e6d0ab 100%);
+    border: 1px solid #f0dcc0;
+    padding: 10px;
+  }
+  html[data-theme="dark"] .cat-room { background: linear-gradient(180deg, #243044 0%, #1f2a3d 62%, #2a2118 63%, #241c12 100%); border-color: #3a3226; }
+  .cat-room::before { content: "🪟"; position: absolute; top: 8px; left: 12px; font-size: 1.2rem; opacity: .25; }
+  .cat-room::after { content: ""; position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: 62%; height: 10px; border-radius: var(--r-full); background: rgba(148,113,60,.18); }
+  .cat-room .cat-art { position: relative; text-align: center; cursor: pointer; }
+  .cat-room .cat-art img { animation: catBreathe 3.4s ease-in-out infinite; transition: transform var(--tr); }
+  .cat-room .cat-art:hover img { transform: scale(1.015); }
+  @keyframes catBreathe { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.02) translateY(-2px); } }
+  .cat-hop { animation: catHop .5s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes catHop { 0% { transform: translateY(0); } 35% { transform: translateY(-9px) rotate(-1deg); } 70% { transform: translateY(0); } 85% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
+  .cat-cloth { position: absolute; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .cl-hat { top: 4%; left: 50%; transform: translateX(-50%); font-size: 1.8rem; }
+  .cl-glasses { top: 36%; left: 50%; transform: translateX(-50%); font-size: 1.6rem; }
+  .cl-bow { bottom: 22%; left: 50%; transform: translateX(-50%); font-size: 1.3rem; }
+  .cl-scarf { bottom: 30%; left: 50%; transform: translateX(-50%); font-size: 1.4rem; }
+  .cl-bell { bottom: 28%; left: 50%; transform: translateX(-50%); font-size: 1rem; }
+  .cat-decor { position: absolute; font-size: 1.5rem; pointer-events: none; opacity: .95; }
+  .dc-window { top: 6px; right: 10px; font-size: 1.6rem; }
+  .dc-poster { top: 6px; left: 10px; font-size: 1.4rem; transform: rotate(-3deg); }
+  .dc-plant { bottom: 10px; right: 8px; }
+  .dc-lamp { bottom: 12px; left: 8px; font-size: 1.3rem; }
+  .dc-cushion { bottom: 8px; left: 30%; }
+  .dc-tunnel { bottom: 10px; right: 26%; font-size: 1.4rem; }
+  .cat-mood { display: flex; align-items: center; gap: 6px; background: var(--primary-light); border-radius: var(--r-full); padding: 5px 12px; font-size: .78rem; color: var(--text); width: fit-content; margin-bottom: 8px; }
+  .cat-mood-ico { font-size: 1rem; }
+  .cat-mission { display: flex; align-items: center; gap: 10px; background: var(--success-light); border: 1.5px solid rgba(16,185,129,.35); border-radius: var(--r-sm); padding: 9px 12px; margin-bottom: 8px; }
+  .cat-mission.done { background: var(--bg); border-color: var(--border); opacity: .85; }
+  .cat-mission-ico { font-size: 1.3rem; flex: none; }
+  .cat-mission-txt { flex: 1; min-width: 0; font-size: .78rem; color: var(--text); line-height: 1.7; }
+  .cat-mission-txt b { display: block; }
+  .cat-mission-txt small { color: var(--muted); }
+  .cat-log-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px dashed var(--border); font-size: .8rem; }
+  .cat-log-row:last-child { border-bottom: none; }
+  .cat-log-ico { flex: none; font-size: .95rem; }
+  .cat-log-txt { flex: 1; min-width: 0; color: var(--text); word-break: break-word; }
+  .cat-log-date { flex: none; font-size: .66rem; color: var(--muted); }
 
   details.acc { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--sh-1); margin-bottom: 12px; overflow: hidden; }
   details.acc > summary { list-style: none; cursor: pointer; padding: 14px 16px; font-size: .9rem; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; user-select: none; }
@@ -1647,12 +1690,14 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
       <b class="cat-wallet-value" id="catCoinsLbl">۰</b>
     </div>
     <div id="catStageLbl" aria-live="polite" style="font-size:.78rem;color:var(--muted);margin-bottom:6px"></div>
+    <div class="cat-mood" id="catMood" aria-live="polite"></div>
     <div class="cat-level-row" aria-live="polite">
       <span class="cat-level-pill">سطح <b id="catLevelNum">۱</b></span>
       <div class="cat-level-track" role="progressbar" aria-label="پیشرفت لول روزانه گربه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cat-level-fill" id="catLevelFill" style="width:0%"></div></div>
       <span class="cat-level-pct" id="catLevelPct">۰٪</span>
     </div>
     <div class="cat-daily-goal" id="catDailyGoal">برای لول بعد، همه‌ی کارهای امروز را کامل کن.</div>
+    <div id="catMissionBox"></div>
     <div class="cat-stage-wrap"><div id="catArena"></div><div id="catLevelFx"></div></div>
     <div id="catStats"></div>
     <div class="cat-dev" id="catDevLbl"></div>
@@ -1660,6 +1705,10 @@ html[data-theme="dark"] #bkBanner { background: rgba(245,158,11,.12); border-col
     <div class="cat-actions" id="catActions"></div>
     <div class="cat-shop" id="catShop"></div>
     <div class="cat-msg" id="catMsg"></div>
+    <details class="acc" style="margin-top:10px">
+      <summary>📜 تاریخچه رشد گربه</summary>
+      <div class="acc-body" id="catLogBody"></div>
+    </details>
   </div>
   </div><!-- /tabCat -->
 
@@ -2285,6 +2334,10 @@ var DEFAULT_TRACKER_DEFS = [
 var TRK_ID_RE = /^(water|book|sport|meditation|food|sleep|c[0-9a-z]{3,14})$/;
 var TRK_LEGACY_CAPS = { water: 20, book: 480, sport: 240, meditation: 60, food: 10, sleep: 960 };
 var TRK_MAX_DEFS = 10;
+// شناسه‌های معتبر گربه (قبل از state init برای sanitize)
+var CAT_CLOTHES_IDS = ["hat", "bow", "scarf", "glasses", "bell"];
+var CAT_DECOR_IDS = ["cushion", "plant", "window", "tunnel", "poster", "lamp"];
+var CAT_MISSION_IDS = ["meal", "play2", "clean", "love3"];
 
 function defaultTrackerDefs() { return JSON.parse(JSON.stringify(DEFAULT_TRACKER_DEFS)); }
 
@@ -3388,8 +3441,9 @@ function renderCatMini() {
   info.className = "cm-info";
   var nm = document.createElement("b");
   nm.textContent = cat.name || "گربه من";
+  var moodMini = catMoodInfo(cat);
   var stg = document.createElement("small");
-  stg.textContent = "مرحله " + toFa(stage + 1) + " — " + CAT_STAGES[stage].name + (cat.e < 15 ? " · خواب 💤" : "");
+  stg.textContent = moodMini.ico + " " + moodMini.txt + " · مرحله " + toFa(stage + 1);
   info.appendChild(nm);
   info.appendChild(stg);
   var bars = document.createElement("div");
@@ -7769,6 +7823,37 @@ var TOYS = [
   { id: "crown", icon: "👑", name: "تاج کوچولو", price: 600 }
 ];
 
+// 👗 لباس‌ها — روی خود گربه نشان داده می‌شوند
+var CAT_CLOTHES = [
+  { id: "hat", icon: "🎩", name: "کلاه جادو", price: 120, cls: "cl-hat" },
+  { id: "bow", icon: "🎀", name: "پاپیون", price: 90, cls: "cl-bow" },
+  { id: "scarf", icon: "🧣", name: "شال گردن", price: 110, cls: "cl-scarf" },
+  { id: "glasses", icon: "🕶️", name: "عینک خفن", price: 150, cls: "cl-glasses" },
+  { id: "bell", icon: "🔔", name: "زنگ گردن", price: 70, cls: "cl-bell" }
+];
+// 🏠 دکور اتاق گربه
+var CAT_DECOR = [
+  { id: "window", icon: "🪟", name: "پنجره آفتابی", price: 140, cls: "dc-window" },
+  { id: "plant", icon: "🪴", name: "گلدان سبز", price: 80, cls: "dc-plant" },
+  { id: "cushion", icon: "🛋️", name: "بالش مخملی", price: 100, cls: "dc-cushion" },
+  { id: "tunnel", icon: "🕳️", name: "تونل بازی", price: 120, cls: "dc-tunnel" },
+  { id: "poster", icon: "🐟", name: "پوستر ماهی", price: 60, cls: "dc-poster" },
+  { id: "lamp", icon: "🏮", name: "چراغ شب", price: 90, cls: "dc-lamp" }
+];
+// 🎁 مأموریت مراقبت روزانه — یکی در روز، چرخشی
+var CAT_MISSIONS = [
+  { id: "meal", ico: "🍲", txt: "غذا و آب امروز", need: { feed: 1, water: 1 }, coins: 5, xp: 6 },
+  { id: "play2", ico: "🎾", txt: "۲ دور بازی", need: { play: 2 }, coins: 5, xp: 6 },
+  { id: "clean", ico: "🧼", txt: "حمام بده یا ۲ بار شانه کن", anyOf: [{ bath: 1 }, { brush: 2 }], coins: 5, xp: 6 },
+  { id: "love3", ico: "🤗", txt: "۳ بار محبت", need: { pet: 3 }, coins: 5, xp: 6 }
+];
+function catMissionToday() {
+  var t = todayKey();
+  var h = 0;
+  for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973;
+  return CAT_MISSIONS[h % CAT_MISSIONS.length];
+}
+
 var CAT_STAGES = [
   { name: "بچه‌گربهٔ نجاتیافته", hint: "ضعیف و گرسنه — با مراقبت جان می‌گیرد" },
   { name: "در حال بهبود", hint: "آرام‌آرام قوی می‌شود؛ به مراقبت ادامه بده" },
@@ -7954,7 +8039,81 @@ function ensureCat() {
     if (state.cat.toys.length) state.cat.j = Math.min(100, state.cat.j + state.cat.toys.length * 2);
     saveState();
   }
+  if (!Array.isArray(state.cat.clothes)) state.cat.clothes = [];
+  if (!Array.isArray(state.cat.decor)) state.cat.decor = [];
+  if (!Array.isArray(state.catLog)) state.catLog = [];
+  if (!state.catCare || typeof state.catCare !== "object") state.catCare = { last: null, streak: 0, best: 0 };
+  if (!state.catMission || typeof state.catMission !== "object" || state.catMission.day !== todayKey()) {
+    var mToday = catMissionToday();
+    var keepDone = state.catMission && state.catMission.day === todayKey() && state.catMission.done === true && state.catMission.id === mToday.id;
+    state.catMission = { day: todayKey(), id: mToday.id, done: keepDone === true };
+  }
   catActsReset(state.cat);
+}
+
+// 📜 تاریخچه رشد — رویدادهای مهم گربه
+function catLogPush(ico, txt) {
+  if (!Array.isArray(state.catLog)) state.catLog = [];
+  state.catLog.unshift({ t: Date.now(), ico: String(ico || "🐾").slice(0, 4), txt: String(txt || "").slice(0, 80) });
+  if (state.catLog.length > 40) state.catLog.length = 40;
+}
+
+// 🔥 استمرار مراقبت — فقط پاداش مثبت؛ از دست دادن روز جریمه‌ی نمایشی ندارد
+function catCareStreakTouch() {
+  var c = state.catCare || (state.catCare = { last: null, streak: 0, best: 0 });
+  var today = todayKey();
+  if (c.last === today) return;
+  c.streak = (c.last === keyDaysAgo(1)) ? c.streak + 1 : 1;
+  if (c.streak > c.best) c.best = c.streak;
+  c.last = today;
+  var milestones = { 7: 5, 14: 10, 30: 20, 60: 30 };
+  if (milestones[c.streak]) {
+    addCoins(milestones[c.streak], "استمرار مراقبت گربه");
+    catLogPush("🏅", "استمرار مراقبت " + toFa(c.streak) + " روزه — پاداش سکه گرفتی");
+    showToast("🔥 استمرار مراقبت: " + toFa(c.streak) + " روز! پاداش " + toFa(milestones[c.streak]) + " سکه");
+    catFx("🏅", 4);
+  }
+}
+
+// 🎁 مأموریت مراقبت روزانه — بعد از هر اقدام مراقبت چک می‌شود
+function catMissionCheck() {
+  var m = state.catMission;
+  if (!m || m.day !== todayKey() || m.done) return;
+  var def = catMissionToday();
+  if (def.id !== m.id) { m.id = def.id; }
+  var ok = false;
+  if (def.anyOf) {
+    for (var a = 0; a < def.anyOf.length && !ok; a++) {
+      var part = def.anyOf[a], partOk = true;
+      for (var k in part) if (catActCount(state.cat, k) < part[k]) partOk = false;
+      if (partOk) ok = true;
+    }
+  } else {
+    ok = true;
+    for (var k2 in def.need) if (catActCount(state.cat, k2) < def.need[k2]) ok = false;
+  }
+  if (ok) {
+    m.done = true;
+    addCoins(def.coins, "مأموریت مراقبت گربه");
+    addXp(def.xp, "مأموریت مراقبت گربه");
+    catLogPush("🎁", "مأموریت مراقبت امروز انجام شد: " + def.txt);
+    showToast("🎁 مأموریت مراقبت کامل شد! +" + toFa(def.coins) + " سکه");
+    catFx("🏅", 3);
+    saveState();
+    renderXpBits();
+  }
+}
+
+// 😺 حال گربه — با متن ملایم و بدون فشار
+function catMoodInfo(cat) {
+  if (cat.e < 15) return { ico: "💤", txt: "خواب‌آلود و آرام" };
+  if (cat.h < 30) return { ico: "🍽️", txt: "کمی گرسنه است" };
+  if (cat.c < 30) return { ico: "🛁", txt: "دوست دارد تمیز شود" };
+  if (cat.j < 30) return { ico: "🎾", txt: "حوصله بازی دارد" };
+  var a = catAvg(cat);
+  if (a >= 80) return { ico: "😻", txt: "عالی و خوشحال" };
+  if (a >= 55) return { ico: "😺", txt: "آرام و راضی" };
+  return { ico: "🙂", txt: "منتظر مراقبت توست" };
 }
 
 function catLevelUp(before, after, quiet) {
@@ -7998,6 +8157,7 @@ function catAwardDailyLevel(day, quiet) {
   var progress = dayStats(day);
   if (!progress.total || progress.pct !== 100 || state.cat.levelDay === day) return false;
   var before = catLevel(state.cat);
+  var stageBefore = catStage(state.cat);
   var room = Number.MAX_SAFE_INTEGER - before;
   if (room <= 0) return false;
   var bankedUsed = Math.min(state.cat.levelDebt || 0, room - 1);
@@ -8006,6 +8166,10 @@ function catAwardDailyLevel(day, quiet) {
   state.cat.levelDay = day;
   catRaiseToFloor(state.cat);
   saveState();
+  if (catStage(state.cat) !== stageBefore) {
+    catLogPush("🌟", "به مرحله‌ی «" + CAT_STAGES[catStage(state.cat)].name + "» رسید!");
+    catFx("🌟", 4);
+  }
   catLevelUp(before, state.cat.level, quiet === true);
   return true;
 }
@@ -8106,6 +8270,19 @@ function renderCat() {
   var levelPct = daily.pct || 0;
   $("catNameTxt").textContent = cat.name ? cat.name : "گربه من";
   $("catStageLbl").textContent = "مرحله " + toFa(stage + 1) + " از " + toFa(CAT_STAGES.length) + ": " + CAT_STAGES[stage].name + " — " + CAT_STAGES[stage].hint;
+  // 😺 حال گربه — متن ملایم و بدون فشار
+  var moodNow = catMoodInfo(cat);
+  var moodEl = $("catMood");
+  if (moodEl) {
+    moodEl.textContent = "";
+    var moodIco = document.createElement("span");
+    moodIco.className = "cat-mood-ico";
+    moodIco.textContent = moodNow.ico;
+    var moodTxt = document.createElement("span");
+    moodTxt.textContent = moodNow.txt;
+    moodEl.appendChild(moodIco);
+    moodEl.appendChild(moodTxt);
+  }
   $("catLevelNum").textContent = toFa(level);
   $("catLevelFill").style.width = levelPct + "%";
   $("catLevelPct").textContent = daily.total ? toFa(daily.done) + "/" + toFa(daily.total) : "—";
@@ -8121,11 +8298,24 @@ function renderCat() {
     else goal.textContent = (bankedLevels ? toFa(bankedLevels) + " لول ذخیره‌شده داری؛ " : "") + "همه‌ی کارهای امروز را کامل کن: " + toFa(daily.done) + " از " + toFa(daily.total);
   }
   var hint = $("catActionsHint");
-  if (hint) hint.textContent = "سطح " + toFa(level) + " · هزینه مراقبت +" + toFa(Math.round((catCostMultiplier() - 1) * 100)) + "٪ · پاداش سکه ×" + toFa(Math.round(catCoinMultiplier() * 100) / 100);
+  if (hint) hint.textContent = "سطح " + toFa(level) + " · هزینه مراقبت +" + toFa(Math.round((catCostMultiplier() - 1) * 100)) + "٪ · 🔥 استمرار مراقبت: " + toFa((state.catCare && state.catCare.streak) || 0) + " روز (رکورد " + toFa((state.catCare && state.catCare.best) || 0) + ")";
+  // 🏠 اتاق گربه — دیوار، کف و دکورها
   var arena = $("catArena");
   arena.textContent = "";
+  var room = document.createElement("div");
+  room.className = "cat-room";
+  var decorList = cat.decor || [];
+  for (var di = 0; di < CAT_DECOR.length; di++) {
+    if (decorList.indexOf(CAT_DECOR[di].id) === -1) continue;
+    var dspan = document.createElement("span");
+    dspan.className = "cat-decor " + CAT_DECOR[di].cls;
+    dspan.textContent = CAT_DECOR[di].icon;
+    dspan.title = CAT_DECOR[di].name;
+    room.appendChild(dspan);
+  }
   var wrap = document.createElement("div");
-  wrap.className = "cat-art";
+  wrap.className = "cat-art cat-pettable";
+  wrap.title = "کلیک = نوازش";
   var img = document.createElement("img");
   var catBase = "cat-stage-" + (stage + 1 < 10 ? "0" + (stage + 1) : String(stage + 1));
   img.src = catBase + ".webp";
@@ -8147,6 +8337,16 @@ function renderCat() {
     zz.textContent = "💤";
     wrap.appendChild(zz);
   }
+  // 👗 لباس‌ها روی خود گربه
+  var clothesList = cat.clothes || [];
+  for (var cl2 = 0; cl2 < CAT_CLOTHES.length; cl2++) {
+    if (clothesList.indexOf(CAT_CLOTHES[cl2].id) === -1) continue;
+    var cspan = document.createElement("span");
+    cspan.className = "cat-cloth " + CAT_CLOTHES[cl2].cls;
+    cspan.textContent = CAT_CLOTHES[cl2].icon;
+    cspan.title = CAT_CLOTHES[cl2].name;
+    wrap.appendChild(cspan);
+  }
   var ownedToys = cat.toys || [];
   if (ownedToys.length) {
     var tb = document.createElement("div");
@@ -8159,7 +8359,58 @@ function renderCat() {
     }
     if (tb.childNodes.length) wrap.appendChild(tb);
   }
-  arena.appendChild(wrap);
+  // واکنش به لمس — کلیک روی گربه = نوازش (همان اکشن محبت با سقف و هزینه‌ی خودش)
+  wrap.addEventListener("click", function () { catDoAction("pet"); });
+  arena.appendChild(room);
+  room.appendChild(wrap);
+  // 🎁 مأموریت مراقبت امروز
+  var mBox = $("catMissionBox");
+  if (mBox) {
+    var mdef = catMissionToday();
+    var mst = state.catMission;
+    mBox.textContent = "";
+    mBox.className = "cat-mission" + (mst && mst.done && mst.day === todayKey() ? " done" : "");
+    var mIco = document.createElement("span");
+    mIco.className = "cat-mission-ico";
+    mIco.textContent = mdef.ico;
+    var mTxt = document.createElement("div");
+    mTxt.className = "cat-mission-txt";
+    var mT1 = document.createElement("b");
+    mT1.textContent = "مأموریت مراقبت امروز: " + mdef.txt;
+    var mT2 = document.createElement("small");
+    if (mst && mst.done && mst.day === todayKey()) {
+      mT2.textContent = "✅ انجام شد — پاداش گرفتی";
+    } else {
+      var progTxt = "";
+      if (mdef.need) {
+        var pr1 = [];
+        for (var mk in mdef.need) {
+          if (!Object.prototype.hasOwnProperty.call(mdef.need, mk)) continue;
+          var dd = catActionDef(mk);
+          pr1.push((dd ? dd.name : mk) + " " + toFa(Math.min(catActCount(cat, mk), mdef.need[mk])) + "/" + toFa(mdef.need[mk]));
+        }
+        progTxt = pr1.join(" + ");
+      }
+      if (mdef.anyOf) {
+        var parts2 = [];
+        for (var a3 = 0; a3 < mdef.anyOf.length; a3++) {
+          var pr2 = [];
+          for (var mk3 in mdef.anyOf[a3]) {
+            if (!Object.prototype.hasOwnProperty.call(mdef.anyOf[a3], mk3)) continue;
+            var dd3 = catActionDef(mk3);
+            pr2.push((dd3 ? dd3.name : mk3) + " " + toFa(Math.min(catActCount(cat, mk3), mdef.anyOf[a3][mk3])) + "/" + toFa(mdef.anyOf[a3][mk3]));
+          }
+          parts2.push(pr2.join(" + "));
+        }
+        progTxt = parts2.join(" یا ");
+      }
+      mT2.textContent = "پیشرفت: " + progTxt + " — پاداش " + toFa(mdef.coins) + " سکه و " + toFa(mdef.xp) + " XP";
+    }
+    mTxt.appendChild(mT1);
+    mTxt.appendChild(mT2);
+    mBox.appendChild(mIco);
+    mBox.appendChild(mTxt);
+  }
   // آمار
   var st = $("catStats");
   st.textContent = "";
@@ -8190,43 +8441,16 @@ function renderCat() {
     if (stage >= CAT_STAGES.length - 1) txt += " · بالاترین ظاهر";
     devLbl.textContent = txt;
   }
-  // فروشگاه
+  // فروشگاه سه‌بخشی: اسباب‌بازی / لباس / دکور اتاق
   var shop = $("catShop");
   shop.textContent = "";
   var shopTitle = document.createElement("div");
   shopTitle.style.cssText = "font-size:.8rem;font-weight:bold;color:var(--muted);margin-bottom:4px";
-  shopTitle.textContent = "🛒 اسباب‌بازی‌ها — سکه: " + toFa(state.coins || 0) + " | سکه از تیک کارها، پومودورو، بازی ذهن و مأموریت‌ها به دست می‌آید";
+  shopTitle.textContent = "🛒 فروشگاه گربه — سکه از تیک کارها، پومودورو، بازی ذهن و مأموریت‌ها";
   shop.appendChild(shopTitle);
-  var rowShop = document.createElement("div"); rowShop.className = "cat-shop-row";
-  for (var t2 = 0; t2 < TOYS.length; t2++) {
-    var toy = TOYS[t2];
-    var own = cat.toys.indexOf(toy.id) !== -1;
-    var price = catItemCost(toy.price);
-    var chip = document.createElement("button");
-    chip.type = "button"; chip.className = "toy-chip" + (own ? " own" : "");
-    chip.innerHTML = toy.icon + " " + toy.name + (own ? " ✔" : " — " + COIN_ICON + toFa(price));
-    if (!own) {
-      (function (ty) {
-        chip.addEventListener("click", function () {
-          if (state.cat.toys.indexOf(ty.id) !== -1) return;
-          var currentPrice = catItemCost(ty.price);
-          if ((state.coins || 0) < currentPrice) { catMsg("سکه کمه! کارها و مأموریت‌ها رو انجام بده"); return; }
-          state.coins -= currentPrice;
-          state.cat.toys.push(ty.id);
-          state.cat.j = Math.min(100, state.cat.j + 8);
-          saveState();
-          addXp(10, "خرید اسباب‌بازی");
-          renderCat();
-          renderXpBits();
-          catMsg(ty.name + " خریدی! گربه‌ات ذوق کرد 🎉");
-          catFx("🎁", 4);
-          haptic([20, 40, 20]);
-        });
-      })(toy);
-    }
-    rowShop.appendChild(chip);
-  }
-  shop.appendChild(rowShop);
+  shop.appendChild(catShopGroup("🧸 اسباب‌بازی", TOYS, cat.toys || [], "toy"));
+  shop.appendChild(catShopGroup("👗 لباس و اکسسوری", CAT_CLOTHES, cat.clothes || [], "cl"));
+  shop.appendChild(catShopGroup("🪴 دکور اتاق", CAT_DECOR, cat.decor || [], "dec"));
   if (!cat.name) {
     catMsg("این بچه‌گربه کوچولو رو از خیابون نجات دادی! یه اسم بهش بده 👇");
     var nmBtn = document.createElement("button");
@@ -8234,6 +8458,85 @@ function renderCat() {
     nmBtn.addEventListener("click", catNameAsk);
     shop.appendChild(nmBtn);
   }
+  // 📜 تاریخچه رشد
+  var logBody = $("catLogBody");
+  if (logBody) {
+    logBody.textContent = "";
+    var log = Array.isArray(state.catLog) ? state.catLog : [];
+    if (!log.length) {
+      var le = document.createElement("div");
+      le.className = "plan-empty";
+      le.textContent = "هنوز رویدادی ثبت نشده — با اولین ارتقای مرحله یا خرید، این‌جا پر می‌شود 🌱";
+      logBody.appendChild(le);
+    }
+    for (var lg = 0; lg < log.length && lg < 20; lg++) {
+      var lrow = document.createElement("div");
+      lrow.className = "cat-log-row";
+      var lico = document.createElement("span");
+      lico.className = "cat-log-ico";
+      lico.textContent = log[lg].ico;
+      var ltxt = document.createElement("span");
+      ltxt.className = "cat-log-txt";
+      ltxt.textContent = log[lg].txt;
+      var ldate = document.createElement("span");
+      ldate.className = "cat-log-date";
+      try { ldate.textContent = faDate(dateKey(new Date(log[lg].t))); } catch (e5) { ldate.textContent = ""; }
+      lrow.appendChild(lico);
+      lrow.appendChild(ltxt);
+      lrow.appendChild(ldate);
+      logBody.appendChild(lrow);
+    }
+  }
+}
+
+// خرید مشترک اسباب‌بازی/لباس/دکور — با تأیید ضمنی کلیک و بررسی سکه
+function catBuyItem(kind, item) {
+  ensureCat();
+  var arr = kind === "cl" ? state.cat.clothes : kind === "dec" ? state.cat.decor : state.cat.toys;
+  if (!arr) return;
+  if (arr.indexOf(item.id) !== -1) return;
+  var price = catItemCost(item.price);
+  if ((state.coins || 0) < price) { catMsg("سکه کمه! کارها و مأموریت‌ها رو انجام بده"); return; }
+  state.coins -= price;
+  arr.push(item.id);
+  state.cat.j = Math.min(100, state.cat.j + 6);
+  catLogPush(item.icon, item.name + " خریدی");
+  saveState();
+  addXp(8, "خرید برای گربه");
+  renderCat();
+  renderXpBits();
+  catMsg(item.name + " خریدی! گربه‌ات ذوق کرد 🎉");
+  catFx("🎁", 4);
+  haptic([20, 40, 20]);
+}
+
+// یک گروه فروشگاه با چیپ‌ها
+function catShopGroup(title, catalog, owned, kind) {
+  var box = document.createElement("div");
+  var lbl = document.createElement("div");
+  lbl.style.cssText = "font-size:.72rem;font-weight:700;color:var(--muted);margin:8px 0 4px";
+  lbl.textContent = title;
+  box.appendChild(lbl);
+  var rowG = document.createElement("div");
+  rowG.className = "cat-shop-row";
+  for (var gi = 0; gi < catalog.length; gi++) {
+    var item = catalog[gi];
+    var own = owned.indexOf(item.id) !== -1;
+    var price = catItemCost(item.price);
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "toy-chip" + (own ? " own" : "");
+    chip.innerHTML = item.icon + " " + item.name + (own ? " ✔" : " — " + COIN_ICON + toFa(price));
+    chip.title = item.name;
+    if (!own) {
+      (function (it, k) {
+        chip.addEventListener("click", function () { catBuyItem(k, it); });
+      })(item, kind);
+    }
+    rowG.appendChild(chip);
+  }
+  box.appendChild(rowG);
+  return box;
 }
 
 function catNameAsk() {
@@ -8271,11 +8574,20 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
   state.cat[stat] = Math.max(catStatFloor(state.cat), Math.min(100, state.cat[stat] + amount));
   state.cat.careToday = (state.cat.careToday || 0) + 1;
   state.cat.last = Date.now();
+  catCareStreakTouch();
+  catMissionCheck();
   saveState();
   renderCat();
   renderXpBits();
   if (msgTxt) catMsg(msgTxt);
   if (fx) catFx(fx, 3);
+  // انیمیشن واکنش به مراقبت — جهش کوچک گربه
+  var artEl = document.querySelector("#catArena .cat-art");
+  if (artEl) {
+    artEl.classList.remove("cat-hop");
+    void artEl.offsetWidth;
+    artEl.classList.add("cat-hop");
+  }
   haptic(15);
   addXp(2, "مراقبت از گربه");
   checkMissions();
@@ -9898,7 +10210,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.15.0";
+var APP_VER = "3.16.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -11329,7 +11641,44 @@ function sanitize(s) {
     if (Array.isArray(s.cat.toys)) {
       for (var ty = 0; ty < s.cat.toys.length; ty++) if (TOY_IDS.indexOf(s.cat.toys[ty]) !== -1 && cc.toys.indexOf(s.cat.toys[ty]) === -1) cc.toys.push(s.cat.toys[ty]);
     }
+    // 👗 لباس‌ها و 🏠 دکور
+    cc.clothes = [];
+    if (Array.isArray(s.cat.clothes)) {
+      for (var cl = 0; cl < s.cat.clothes.length && cc.clothes.length < CAT_CLOTHES_IDS.length; cl++) {
+        if (CAT_CLOTHES_IDS.indexOf(s.cat.clothes[cl]) !== -1 && cc.clothes.indexOf(s.cat.clothes[cl]) === -1) cc.clothes.push(s.cat.clothes[cl]);
+      }
+    }
+    cc.decor = [];
+    if (Array.isArray(s.cat.decor)) {
+      for (var dc2 = 0; dc2 < s.cat.decor.length && cc.decor.length < CAT_DECOR_IDS.length; dc2++) {
+        if (CAT_DECOR_IDS.indexOf(s.cat.decor[dc2]) !== -1 && cc.decor.indexOf(s.cat.decor[dc2]) === -1) cc.decor.push(s.cat.decor[dc2]);
+      }
+    }
+    // 🔥 استمرار مراقبت — هرگز جریمه نیست؛ فقط رکورد مثبت
+    cc.catCare = { last: null, streak: 0, best: 0 };
+    if (s.cat.catCare && typeof s.cat.catCare === "object") {
+      if (typeof s.cat.catCare.last === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.catCare.last)) cc.catCare.last = s.cat.catCare.last;
+      if (typeof s.cat.catCare.streak === "number" && isFinite(s.cat.catCare.streak) && s.cat.catCare.streak >= 0 && s.cat.catCare.streak <= 9999) cc.catCare.streak = Math.round(s.cat.catCare.streak);
+      if (typeof s.cat.catCare.best === "number" && isFinite(s.cat.catCare.best) && s.cat.catCare.best >= 0 && s.cat.catCare.best <= 9999) cc.catCare.best = Math.round(s.cat.catCare.best);
+    }
+    // 🎁 مأموریت مراقبت روزانه
+    cc.catMission = { day: null, id: null, done: false };
+    if (s.cat.catMission && typeof s.cat.catMission === "object") {
+      if (typeof s.cat.catMission.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.catMission.day)) cc.catMission.day = s.cat.catMission.day;
+      if (CAT_MISSION_IDS.indexOf(s.cat.catMission.id) !== -1) cc.catMission.id = s.cat.catMission.id;
+      cc.catMission.done = s.cat.catMission.done === true;
+    }
     clean.cat = cc;
+  }
+  // 📜 تاریخچه رشد گربه
+  clean.catLog = [];
+  if (Array.isArray(s.catLog)) {
+    for (var cge = 0; cge < s.catLog.length && clean.catLog.length < 40; cge++) {
+      var cle = s.catLog[cge];
+      if (cle && typeof cle.t === "number" && cle.t > 0 && typeof cle.ico === "string" && cle.ico && typeof cle.txt === "string" && cle.txt.trim()) {
+        clean.catLog.push({ t: Math.round(cle.t), ico: cle.ico.slice(0, 4), txt: cle.txt.trim().slice(0, 80) });
+      }
+    }
   }
   clean.missions = null;
   if (s.missions && typeof s.missions === "object") {

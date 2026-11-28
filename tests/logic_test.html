@@ -153,6 +153,20 @@
         var sEst = w.sanitize({ tasks: [{ id: 1, title: "x", createdAt: 1, est: 9999 }] });
         out("سقف est در sanitize", sEst.tasks[0].est === 480, "est=" + sEst.tasks[0].est);
 
+        // ---- 🐱 گربه: فیلدهای جدید + استمرار مراقبت ----
+        var catSan = w.sanitize({ cat: { h: 50, e: 50, j: 50, c: 50, clothes: ["hat", "badid"], decor: ["plant"], catCare: { last: w.todayKey(), streak: 5, best: 9 }, catMission: { day: w.todayKey(), id: "meal", done: true }, born: 1, last: 1, day: w.todayKey() }, catLog: [{ t: 1, ico: "🌟", txt: "تست رشد" }, { t: 2, ico: "", txt: "" }] });
+        out("sanitize لباس/دکور گربه", catSan.cat.clothes.length === 1 && catSan.cat.clothes[0] === "hat" && catSan.cat.decor.length === 1 && catSan.cat.decor[0] === "plant");
+        out("sanitize استمرار مراقبت", catSan.cat.catCare.streak === 5 && catSan.cat.catCare.best === 9);
+        out("sanitize مأموریت گربه", catSan.cat.catMission.id === "meal" && catSan.cat.catMission.done === true);
+        out("sanitize تاریخچه گربه", catSan.catLog.length === 1 && catSan.catLog[0].txt === "تست رشد");
+        w.state.cat = catSan.cat; w.state.catLog = catSan.catLog;
+        w.state.catCare = { last: w.keyDaysAgo(1), streak: 3, best: 3 };
+        w.catCareStreakTouch();
+        out("استمرار مراقبت پیوسته +۱", w.state.catCare.streak === 4 && w.state.catCare.last === w.todayKey());
+        w.state.catCare = { last: w.keyDaysAgo(4), streak: 3, best: 3 };
+        w.catCareStreakTouch();
+        out("استمرار مراقبت بعد از فاصله از نو (بدون جریمه)", w.state.catCare.streak === 1);
+
         // ---- تبدیل تاریخ شمسی ↔ میلادی (بردارهای شناخته‌شده) ----
         function jOf(y, m, d) { return w.g2jParts(new Date(y, m - 1, d, 12)); }
         var j1 = jOf(2026, 11, 28);
