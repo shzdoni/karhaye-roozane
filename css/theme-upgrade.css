@@ -1,0 +1,485 @@
+/* ==========================================================================
+   ✨ ارتقای گرافیکی حرفه‌ای + رفع کامل حالت تاریک + چیدمان دسکتاپ (v3.18.0)
+   ========================================================================== */
+
+:root {
+  --surface-1: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-tint: #eef2ff;
+  --surface-warm: #fffbeb;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --sh-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --sh-2: 0 8px 24px rgba(15, 23, 42, 0.09);
+  --sh-3: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="dark"] {
+  --bg: #0b1120;
+  --card: #111c32;
+  --surface-1: #111c32;
+  --surface-2: #0f172a;
+  --surface-tint: rgba(99, 102, 241, 0.16);
+  --surface-warm: rgba(245, 158, 11, 0.12);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #1e293b;
+  --border-subtle: rgba(148, 163, 184, 0.12);
+}
+
+body {
+  background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.06), transparent 42%), var(--bg);
+}
+html[data-theme="dark"] body {
+  background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.12), transparent 46%), #0b1120;
+}
+
+/* ---------- هدر جمع‌وجور + قرص سکه (Compact Top Header) ---------- */
+.app-topbar {
+  position: sticky;
+  top: calc(6px + env(safe-area-inset-top));
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+html[data-theme="dark"] .app-topbar {
+  background: rgba(17, 28, 50, 0.86);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+.topbar-right {
+  min-width: 0;
+  text-align: right;
+}
+.topbar-right .greet-hi {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-right .date {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* قرص سکه جمع‌وجور به‌جای بنر بزرگ */
+.global-wallet.wallet-pill {
+  position: static;
+  margin: 0;
+  padding: 6px 11px 6px 9px;
+  gap: 6px;
+  border-radius: var(--r-full);
+  background: linear-gradient(135deg, #1e1b4b, #312e81);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  box-shadow: 0 3px 10px rgba(30, 27, 75, 0.18);
+}
+.global-wallet.wallet-pill .gold-coin.coin-xl {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+}
+.global-wallet.wallet-pill .global-wallet-copy {
+  display: none;
+}
+.global-wallet.wallet-pill .global-wallet-value {
+  font-size: 0.96rem;
+  line-height: 1;
+}
+
+.avatar-btn {
+  width: 40px;
+  height: 40px;
+  font-size: 1.25rem;
+  border: 2px solid var(--border);
+  box-shadow: var(--sh-1);
+}
+
+header {
+  margin-bottom: 10px;
+}
+.quote-line {
+  margin-top: 0;
+  margin-bottom: 12px;
+  padding: 0 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ---------- کارت‌ها و دکمه‌های مدرن ---------- */
+.card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--sh-1);
+}
+.card:hover {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="dark"] .card {
+  background: var(--card);
+  border-color: rgba(148, 163, 184, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+.section-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.add-form button[type="submit"],
+.cm-go,
+.fab {
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 82%, #7c3aed));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.fab:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+/* ---------- سوئیچر داخلی گربه / ذهن و دکمه بازگشت لینک‌ها ---------- */
+.sub-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.sub-seg button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 9px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background var(--tr-fast), color var(--tr-fast), box-shadow var(--tr-fast);
+}
+.sub-seg button.active {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: var(--sh-1);
+}
+html[data-theme="dark"] .sub-seg {
+  background: #0f172a;
+}
+html[data-theme="dark"] .sub-seg button.active {
+  background: #1e293b;
+  color: #a5b4fc;
+}
+
+.links-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.links-back-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---------- نوار ناوبری پایین ۵ تبی با آیکون SVG ---------- */
+.mainnav {
+  max-width: 640px;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-bottom: none;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.mainnav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px 5px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border-radius: 14px;
+  color: var(--muted);
+}
+.mainnav button .nico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  filter: none;
+  opacity: 0.78;
+}
+.mainnav button .nico svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mainnav button.active {
+  color: var(--primary);
+  background: var(--primary-light);
+  font-weight: 700;
+}
+.mainnav button.active .nico {
+  opacity: 1;
+  transform: translateY(-1px) scale(1.08);
+}
+html[data-theme="dark"] .mainnav {
+  background: rgba(17, 28, 50, 0.92);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+html[data-theme="dark"] .mainnav button .nico {
+  filter: none;
+}
+html[data-theme="dark"] .mainnav button.active {
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.2);
+}
+
+/* ==========================================================================
+   🌙 رفع کامل حالت تاریک برای تمام کامپوننت‌های جاافتاده
+   ========================================================================== */
+html[data-theme="dark"] .game-box,
+html[data-theme="dark"] .room-card {
+  background: #0f172a;
+  border-color: #27354f;
+}
+html[data-theme="dark"] .gb-btn.sec,
+html[data-theme="dark"] .seq-options button,
+html[data-theme="dark"] .sud-cell,
+html[data-theme="dark"] .diff-cell,
+html[data-theme="dark"] .toy-chip,
+html[data-theme="dark"] .pf-av,
+html[data-theme="dark"] .pf-stat,
+html[data-theme="dark"] .lb-tab,
+html[data-theme="dark"] .lb-row,
+html[data-theme="dark"] .feed-row,
+html[data-theme="dark"] .feed-react,
+html[data-theme="dark"] .room-side,
+html[data-theme="dark"] .download-card,
+html[data-theme="dark"] .guide-item,
+html[data-theme="dark"] .link-address,
+html[data-theme="dark"] .reward-stat {
+  background: #0f172a;
+  border-color: #27354f;
+  color: var(--text);
+}
+html[data-theme="dark"] .mem-cell {
+  background: linear-gradient(135deg, #1e293b, #1e1b4b);
+  border-color: #334155;
+  color: var(--text);
+}
+html[data-theme="dark"] .mem-cell.open {
+  background: #1e293b;
+  border-color: var(--primary);
+}
+html[data-theme="dark"] .mem-cell.ok,
+html[data-theme="dark"] .diff-cell.found {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10b981;
+}
+html[data-theme="dark"] .sud-cell.fixed,
+html[data-theme="dark"] .pf-av.sel,
+html[data-theme="dark"] .lb-tab.active,
+html[data-theme="dark"] .lb-row.me,
+html[data-theme="dark"] .feed-react.mine,
+html[data-theme="dark"] .download-card.primary,
+html[data-theme="dark"] .links-hero {
+  background: rgba(99, 102, 241, 0.18);
+  border-color: #6366f1;
+  color: var(--text);
+}
+html[data-theme="dark"] .cat-stage-wrap {
+  background: linear-gradient(180deg, #172033 0%, #0f172a 100%);
+  border-color: #27354f;
+}
+html[data-theme="dark"] .cat-wallet {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(180, 83, 9, 0.14));
+  border-color: rgba(251, 191, 36, 0.35);
+}
+html[data-theme="dark"] .cat-wallet-icon {
+  background: #1e293b;
+}
+html[data-theme="dark"] .cat-wallet-copy b,
+html[data-theme="dark"] .cat-wallet-value {
+  color: #fde68a;
+}
+html[data-theme="dark"] .cat-wallet-copy small {
+  color: #fcd34d;
+}
+html[data-theme="dark"] .cat-act {
+  background: #0f172a;
+  border-color: #27354f;
+  color: var(--text);
+}
+html[data-theme="dark"] .cat-act.easy {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: linear-gradient(180deg, #0f172a, rgba(16, 185, 129, 0.12));
+}
+html[data-theme="dark"] .cat-act.medium {
+  border-color: rgba(59, 130, 246, 0.4);
+  background: linear-gradient(180deg, #0f172a, rgba(59, 130, 246, 0.12));
+}
+html[data-theme="dark"] .cat-act.hard {
+  border-color: rgba(236, 72, 153, 0.4);
+  background: linear-gradient(180deg, #0f172a, rgba(236, 72, 153, 0.12));
+}
+html[data-theme="dark"] .cat-act .cac,
+html[data-theme="dark"] .lb-score {
+  color: #fbbf24;
+}
+html[data-theme="dark"] .cat-dev,
+html[data-theme="dark"] .cat-daily-goal {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(99, 102, 241, 0.35);
+  color: #c7d2fe;
+}
+html[data-theme="dark"] .cat-daily-goal.done {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+html[data-theme="dark"] .toy-chip.own {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+}
+html[data-theme="dark"] .cat-level-track,
+html[data-theme="dark"] .cat-stat .cs-bar,
+html[data-theme="dark"] .xp-bar,
+html[data-theme="dark"] .reward-cap-track {
+  background: #1e293b;
+}
+html[data-theme="dark"] .reward-stat.coins {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
+}
+html[data-theme="dark"] .reward-stat.xp {
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(129, 140, 248, 0.4);
+  color: #c7d2fe;
+}
+html[data-theme="dark"] .reward-note {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+html[data-theme="dark"] .reward-note.limited,
+html[data-theme="dark"] .task-cap-note,
+html[data-theme="dark"] .cloud-warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+html[data-theme="dark"] .task-cap-note.full,
+html[data-theme="dark"] .app-warn {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+html[data-theme="dark"] .reward-next {
+  color: #cbd5e1;
+}
+html[data-theme="dark"] #impCancel,
+html[data-theme="dark"] #acctSignOut,
+html[data-theme="dark"] #acctMCancel,
+html[data-theme="dark"] .acct-badge {
+  background: #1e293b;
+  color: var(--text);
+}
+html[data-theme="dark"] .acct-badge.on {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+html[data-theme="dark"] #impReplace,
+html[data-theme="dark"] #acctDelete {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+html[data-theme="dark"] .cat-zzz,
+html[data-theme="dark"] .cat-toys span {
+  background: rgba(15, 23, 42, 0.78);
+  color: #f1f5f9;
+}
+
+/* ==========================================================================
+   💻 چیدمان حرفه‌ای دسکتاپ (RTL Sidebar + فضای بازتر)
+   ========================================================================== */
+@media (min-width: 900px) {
+  body {
+    padding: 24px 236px 40px 28px;
+    justify-content: center;
+  }
+  .app {
+    max-width: 820px;
+  }
+  .mainnav {
+    position: fixed;
+    top: 24px;
+    right: 20px;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 196px;
+    max-width: none;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 14px 10px;
+    border-radius: 22px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--sh-2);
+  }
+  .mainnav button {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    font-size: 0.86rem;
+    text-align: right;
+  }
+  .fab {
+    bottom: 28px;
+    left: 28px;
+  }
+}

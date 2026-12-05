@@ -1,7 +1,27 @@
-var CACHE = "karhaye-roozane-v30";
-var CORE = ["./", "./index.html", "./manifest.webmanifest", "./fonts/Vazirmatn-Regular.woff2", "./fonts/Vazirmatn-Medium.woff2", "./fonts/Vazirmatn-Bold.woff2", "./icon.svg?v=3.17.3", "./icon-192.png?v=3.17.3", "./icon-512.png?v=3.17.3", "./apple-touch-icon.png?v=3.17.3", "./favicon-32.png?v=3.17.3"];
+var CACHE = "karhaye-roozane-v31";
+var CORE = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./css/styles.css?v=3.18.0",
+  "./css/theme-upgrade.css?v=3.18.0",
+  "./js/cf-adapter.js?v=3.18.0",
+  "./js/app.js?v=3.18.0",
+  "./fonts/Vazirmatn-Regular.woff2",
+  "./fonts/Vazirmatn-Medium.woff2",
+  "./fonts/Vazirmatn-Bold.woff2",
+  "./icon.svg?v=3.17.3",
+  "./icon-192.png?v=3.17.3",
+  "./icon-512.png?v=3.17.3",
+  "./apple-touch-icon.png?v=3.17.3",
+  "./favicon-32.png?v=3.17.3"
+];
 var ART = [];
 for (var i = 1; i <= 10; i++) ART.push("./cat-stage-" + (i < 10 ? "0" + i : i) + ".webp");
+
+function isImmutableAsset(pathname) {
+  return /\.(woff2?|webp|png|jpg|jpeg|svg|ico)$/i.test(pathname);
+}
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
@@ -22,15 +42,33 @@ self.addEventListener("activate", function (e) {
   );
 });
 
-// Network-first: همیشه نسخه‌ی تازه می‌آید (با رد کردن کش HTTP)، آفلاین از کش
+// Cache-First برای فونت‌ها و تصاویر استاتیک؛ Network-First برای HTML/CSS/JS؛ API هرگز کش نمی‌شود
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var u;
   try { u = new URL(req.url); } catch (err) { return; }
   if (u.origin !== location.origin) return;
+  if (u.pathname.indexOf("/api/") === 0 || u.pathname.indexOf("/api/") !== -1) return;
+
+  if (isImmutableAsset(u.pathname)) {
+    e.respondWith(
+      caches.match(req).then(function (cached) {
+        if (cached) return cached;
+        return fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   e.respondWith(
-    fetch(req, { cache: "reload" }).then(function (res) {
+    fetch(req, { cache: "no-cache" }).then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});

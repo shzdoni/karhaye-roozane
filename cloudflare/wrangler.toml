@@ -1,0 +1,20 @@
+name = "karhaye-roozane-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# پس از ساخت دیتابیس با دستور:
+#   wrangler d1 create karhaye-roozane-db
+# مقدار database_id زیر را با شناسه واقعی جایگزین کنید.
+[[d1_databases]]
+binding = "DB"
+database_name = "karhaye-roozane-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# پاک‌سازی خودکار اتاق‌ها و کدهای دعوت منقضی هر یک ساعت (کاملاً رایگان!)
+[triggers]
+crons = ["0 * * * *"]
+
+[vars]
+CORS_ORIGIN = "*"
+# کلید JWT را حتماً با دستور زیر به صورت Secret ثبت کنید:
+#   wrangler secret put JWT_SECRET
