@@ -1,12 +1,12 @@
-var CACHE = "karhaye-roozane-v32";
+var CACHE = "karhaye-roozane-v33";
 var CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/styles.css?v=3.18.1",
-  "./css/theme-upgrade.css?v=3.18.1",
-  "./js/cf-adapter.js?v=3.18.1",
-  "./js/app.js?v=3.18.1",
+  "./css/styles.css?v=4.0.0",
+  "./css/theme-upgrade.css?v=4.0.0",
+  "./js/cf-adapter.js?v=4.0.0",
+  "./js/app.js?v=4.0.0",
   "./fonts/Vazirmatn-Regular.woff2",
   "./fonts/Vazirmatn-Medium.woff2",
   "./fonts/Vazirmatn-Bold.woff2",

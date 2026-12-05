@@ -16,7 +16,7 @@ function appBaseUrl() {
 var STORAGE_KEY = "dailyTasksApp_v1";
 
 // 🏅 شناسه‌های مجاز نشان‌ها (قبل از اولین sanitize لازم است)
-var BADGE_IDS = ["first", "t10", "t100", "t500", "s7", "s14", "s30", "pomo1", "pomo10", "goal", "rebound", "journal", "letter", "chal", "thanks", "mood5", "sport10", "book20", "mind5", "thousand", "wchamp", "undef"];
+var BADGE_IDS = ["first", "t10", "t100", "t500", "s7", "s14", "s30", "pomo1", "pomo10", "goal", "rebound", "journal", "letter", "chal", "thanks", "mood5", "sport10", "book20", "mind5", "thousand", "wchamp", "undef", "trkmaker", "trk30", "cat_lvl2", "cat_stage5", "cat_stage10", "cat_lvl15", "cat_care7", "cat_mis5", "cat_shop1", "fullday1"];
 
 // تاریخ به‌صورت کلید yyyy-mm-dd بر اساس «تاریخ محلی» (نه UTC) تا باگ نیمه‌شب نداشته باشیم
 function dateKey(d) {
@@ -617,16 +617,21 @@ function toggleDone(id, el, dayKey) {
     if (!ta) { ta = {}; state.tickAward[day] = ta; }
     var alreadyClaimed = !!ta[id]; // هر ردپای قبلی (true/object/revoked) یعنی پاداش این کار امروز تصمیمش گرفته شده
     var beforeCatLevel = state.cat ? catLevel(state.cat) : 1;
+    var beforeUserLevel = lvlOf(state.xp || 0);
     var rewardInfo = null;
     if (!alreadyClaimed) {
-      rewardInfo = onTickRewards(el, id);
-      // ثبت دقیق پاداش داده‌شده تا هنگام لغوِ تیک، همان مقدار برگشت داده شود
-      ta[id] = { c: Math.max(0, Math.round(rewardInfo.coins)), x: Math.max(0, Math.round(rewardInfo.xp)) };
+      rewardInfo = onTickRewards(el, id, { quiet: true });
+      // ثبت دقیق پاداش داده‌شده (سکه، XP حساب و XP گربه) تا هنگام لغوِ تیک دقیق برگردد
+      ta[id] = { c: Math.max(0, Math.round(rewardInfo.coins)), x: Math.max(0, Math.round(rewardInfo.xp)), cx: Math.max(0, Math.round(rewardInfo.catXp || 0)) };
     }
-    catAwardDailyLevel(day, false);
     var task = null;
     for (var ti = 0; ti < state.tasks.length; ti++) if (state.tasks[ti].id === id) task = state.tasks[ti];
-    showTaskRewardModal(task, { alreadyClaimed: alreadyClaimed, reward: rewardInfo, levelUp: !!state.cat && catLevel(state.cat) > beforeCatLevel });
+    showTaskRewardModal(task, {
+      alreadyClaimed: alreadyClaimed,
+      reward: rewardInfo,
+      levelUp: !!state.cat && catLevel(state.cat) > beforeCatLevel,
+      userLevelUp: lvlOf(state.xp || 0) > beforeUserLevel
+    });
   } else if (isToday) {
     // ↩️ لغو تیک: برگشت متقارن پاداش — فقط اگر برگشت نگرفته باشد و مقدارش ثبت شده باشد
     if (!state.tickAward || !state.tickAward[day]) return;
@@ -634,8 +639,10 @@ function toggleDone(id, el, dayKey) {
     if (!rec || typeof rec !== "object") return; // true/revoked قدیمی یا بدون رکورد — برگشتی ندارد
     var dc = Math.max(0, Math.round(rec.c || 0));
     var dx = Math.max(0, Math.round(rec.x || 0));
+    var dcx = Math.max(0, Math.round(rec.cx || 0));
     if (dc > 0) addCoins(-dc, "لغو تیک کار");
     if (dx > 0) addXp(-dx, "لغو تیک کار");
+    if (dcx > 0) addCatXp(-dcx, "لغو تیک کار", { quiet: true });
     // شمارنده ورزش هم متقارن برگردد
     var utask = null;
     for (var ui = 0; ui < state.tasks.length; ui++) if (state.tasks[ui].id === id) utask = state.tasks[ui];
@@ -645,7 +652,7 @@ function toggleDone(id, el, dayKey) {
     }
     state.tickAward[day][id] = "revoked"; // تیک دوباره پاداش نمی‌گیرد و برگشت دوباره هم انجام نمی‌شود
     saveState();
-    if (dc > 0 || dx > 0) showToast("پاداش تیک برگشت گرفته شد ↩️ (" + toFa(dc) + " سکه، " + toFa(dx) + " XP)");
+    if (dc > 0 || dx > 0 || dcx > 0) showToast("پاداش تیک برگشت گرفته شد ↩️ (" + toFa(dc) + " سکه، " + toFa(dx) + " XP" + (dcx ? "، " + toFa(dcx) + " XP گربه" : "") + ")");
   }
 }
 
@@ -654,27 +661,48 @@ function showTaskRewardModal(task, info) {
   var reward = info.reward || {};
   var coins = Math.max(0, Number(reward.coins) || 0);
   var xp = Math.max(0, Number(reward.xp) || 0);
+  var catXp = Math.max(0, Number(reward.catXp) || 0);
   var budget = taskCoinBudget();
   var daily = dayStats(todayKey());
-  var level = state.cat ? catLevel(state.cat) : 1;
-  $("taskRewardBadge").textContent = info.levelUp ? "⭐" : "✅";
-  $("taskRewardTitle").textContent = info.levelUp ? "عالی بود! گربه هم لول گرفت" : "آفرین! انجامش دادی";
+  var prog = state.cat ? catProgress(state.cat) : { level: 1, stage: 0, curInLevel: 0, needInLevel: 40, remaining: 40 };
+  var hasSpecial = !!(info.levelUp || info.userLevelUp || reward.fullDay);
+  $("taskRewardBadge").textContent = info.levelUp ? "🐱⭐" : info.userLevelUp ? "⬆️⚡" : reward.fullDay ? "🌟" : "✅";
+  $("taskRewardTitle").textContent = info.levelUp ? "عالی بود! گربه به سطح " + toFa(prog.level) + " رسید"
+    : info.userLevelUp ? "تبریک! به سطح حساب " + toFa(lvlOf(state.xp || 0)) + " رسیدی"
+    : reward.fullDay ? "🌟 همه‌ی کارهای امروز کامل شد!"
+    : "آفرین! انجامش دادی";
   $("taskRewardTask").textContent = task ? task.title : "کار امروز";
   $("taskRewardCoins").textContent = "+" + toFa(coins);
   $("taskRewardXp").textContent = "+" + toFa(xp);
+  if ($("taskRewardCatXp")) $("taskRewardCatXp").textContent = "+" + toFa(catXp);
+
+  var evEl = $("taskRewardEvents");
+  if (evEl) {
+    var evs = [];
+    if (reward.fullDay) evs.push("🌟 پاداش تکمیل روز: +۱۵ XP حساب، +۲۵ XP گربه و +۱۰ سکه ویژه!");
+    if (info.userLevelUp) evs.push("⚡ ارتقای سطح حساب به سطح " + toFa(lvlOf(state.xp || 0)) + "!");
+    if (info.levelUp) evs.push("🐱 رشد گربه به سطح " + toFa(prog.level) + (reward.catEvolved ? " — تکامل به «" + CAT_STAGES[prog.stage].name + "» ✨" : "!"));
+    if (evs.length) {
+      evEl.textContent = evs.join(" · ");
+      evEl.style.display = "block";
+    } else {
+      evEl.style.display = "none";
+    }
+  }
+
   var note = $("taskRewardNote");
-  var rewardLimited = !!(reward.tick && reward.tick.allowed < reward.tick.wanted) || !!(reward.full && reward.full.allowed < reward.full.wanted);
+  var rewardLimited = !!(reward.tick && reward.tick.allowed < reward.tick.wanted);
   if (info.alreadyClaimed) {
-    note.textContent = "این کار امروز یکبار پاداش سکه و XP گرفته؛ تیک دوباره فقط وضعیت کار را درست می‌کند و پاداش تکراری نمی‌دهد.";
+    note.textContent = "این کار امروز یک‌بار پاداش گرفته؛ تیک دوباره فقط وضعیت کار را ثبت می‌کند و پاداش تکراری نمی‌دهد.";
     note.className = "reward-note limited";
   } else if (rewardLimited) {
-    note.textContent = "فقط بخشی از سکه این کار داخل سقف روزانه جا شد؛ باقی سکه برای امروز محدود است و فردا دوباره فعال می‌شود.";
+    note.textContent = "سقف روزانه‌ی سکه تیک کارها (۳۰ سکه) پر شده؛ اما XP حساب، XP رشد گربه، مأموریت‌ها و بازی ذهن همچنان پاداش می‌دهند.";
     note.className = "reward-note limited";
   } else if (!budget.remaining) {
-    note.textContent = "سقف روزانه سکه تیک کارها پر شده؛ XP و پیشرفت گربه ادامه دارند، اما سکه جدید از کارها فردا دوباره فعال می‌شود.";
+    note.textContent = "سقف روزانه‌ی سکه کارها (۳۰ سکه) کامل شد! برای سکه بیشتر از مأموریت‌ها، پومودورو و بازی ذهن استفاده کن.";
     note.className = "reward-note limited";
   } else {
-    note.textContent = "کار ثبت شد و پاداش همین حالا به حسابت اضافه شد. با ادامه کارها، گربه هم قوی‌تر می‌شود.";
+    note.textContent = hasSpecial ? "همه‌ی پاداش‌ها یکجا به حسابت و رشد گربه اضافه شد 🎉" : "کار ثبت شد و سکه، XP حساب و XP گربه به حسابت اضافه شد.";
     note.className = "reward-note";
   }
   $("taskRewardCap").textContent = toFa(budget.earned) + " از " + toFa(budget.cap);
@@ -685,12 +713,12 @@ function showTaskRewardModal(task, info) {
   for (var i = 0; i < present.length; i++) if (!doneMap[present[i].id]) pending++;
   var next = $("taskRewardNext");
   if (budget.remaining > 0) {
-    var nextCoins = Math.min(catScaledCoins(2), budget.remaining);
-    next.textContent = (pending ? "تیک بعدی یک کار: " : "کارهای امروز تمام شد؛ تیک فردا: ") + toFa(nextCoins) + " سکه طلایی و ۵ XP. مأموریت‌ها و بازی ذهن هم پاداش روزانه خودشان را دارند.";
+    var nextCoins = Math.min(2, budget.remaining);
+    next.textContent = (pending ? "تیک بعدی: " : "کارهای امروز تمام شد؛ فردا: ") + "+" + toFa(nextCoins) + " سکه، +۵ XP حساب و +۴ XP گربه.";
   } else {
-    next.textContent = "سکه کارها تا فردا تمام شد؛ برای سکه بیشتر مأموریت‌ها را بگیر، بازی ذهن حل کن یا کارهای فردا را تیک بزن.";
+    next.textContent = "سقف سکه کارها امروز پر شده؛ مأموریت‌های روزانه، بازی ذهن، پومودورو و تکمیل روز همچنان سکه می‌دهند.";
   }
-  $("taskRewardProgress").textContent = "پیشرفت امروز: " + (daily.total ? toFa(daily.done) + " از " + toFa(daily.total) + " کار" : "بدون کار") + " · سطح گربه: " + toFa(level) + (state.cat && state.cat.levelDay === todayKey() ? " · لول امروز گرفته شده" : "");
+  $("taskRewardProgress").textContent = "امروز: " + (daily.total ? toFa(daily.done) + " از " + toFa(daily.total) + " کار" : "بدون کار") + " · گربه سطح " + toFa(prog.level) + " (" + toFa(prog.curInLevel) + "/" + toFa(prog.needInLevel) + " XP)";
   var modal = $("taskRewardModal");
   var rewardBox = modal.querySelector(".reward-modal");
   if (getComputedStyle(modal).display === "none") modal.dataset.prevOverflow = document.body.style.overflow || "";
@@ -1463,8 +1491,9 @@ function renderCatMini() {
   var nm = document.createElement("b");
   nm.textContent = cat.name || "گربه من";
   var moodMini = catMoodInfo(cat);
+  var progMini = catProgress(cat);
   var stg = document.createElement("small");
-  stg.textContent = moodMini.ico + " " + moodMini.txt + " · مرحله " + toFa(stage + 1);
+  stg.textContent = moodMini.ico + " سطح " + toFa(progMini.level) + " (" + toFa(progMini.curInLevel) + "/" + toFa(progMini.needInLevel) + " XP) · مرحله " + toFa(stage + 1);
   info.appendChild(nm);
   info.appendChild(stg);
   var bars = document.createElement("div");
@@ -3669,9 +3698,10 @@ function pomoFinish() {
     state.pomos[t] = (state.pomos[t] || 0) + 1;
     pomo.mode = "break";
     pomo.left = POMO_BREAK;
-    pomoNotify("🍅 یک پومودورو تمام شد! ۵ دقیقه استراحت کن");
+    pomoNotify("🍅 یک پومودورو تمام شد! +۱۵ XP حساب، +۱۰ XP گربه و +۵ سکه");
     addXp(15, "پومودورو کامل");
-    addCoins(3, "پومودورو کامل");
+    addCatXp(10, "پومودورو کامل");
+    addCoins(5, "پومودورو کامل");
   } else {
     pomo.mode = "work";
     pomo.left = POMO_WORK;
@@ -3703,7 +3733,8 @@ function restorePomo() {
       pomo.running = false;
       pomo.endAt = 0;
       addXp(15, "پومودورو کامل");
-      addCoins(3, "پومودورو کامل");
+      addCatXp(10, "پومودورو کامل");
+      addCoins(5, "پومودورو کامل");
       saveState();
       showToast("🍅 پومودورویی که پشت سر گذاشتی ثبت شد");
     } else {
@@ -4579,7 +4610,15 @@ var BADGES = [
   { id: "wchamp", icon: "🥇", name: "قهرمان هفتگی", hint: "بهترین هفته بین دوست‌ها", test: function (c) { return c.weeklyChamp; } },
   { id: "undef", icon: "🛡️", name: "شکست‌ناپذیر", hint: "۱۴ روز پشت‌سرهم تیک", test: function (c) { return c.maxRunDays >= 14; } },
   { id: "trkmaker", icon: "🎯", name: "پیگیرساز", hint: "اولین پیگیر دلخواه", test: function (c) { return c.customCount >= 1; } },
-  { id: "trk30", icon: "📈", name: "مستمر", hint: "۳۰ روز ثبت در پیگیرهای دلخواه", test: function (c) { return c.customDays >= 30; } }
+  { id: "trk30", icon: "📈", name: "مستمر", hint: "۳۰ روز ثبت در پیگیرهای دلخواه", test: function (c) { return c.customDays >= 30; } },
+  { id: "cat_lvl2", icon: "🐣", name: "اولین رشد گربه", hint: "رسیدن گربه به سطح ۲", rewardCoins: 10, rewardXp: 10, catAch: true, test: function (c) { return c.catLevel >= 2; } },
+  { id: "cat_stage5", icon: "🎀", name: "گربه‌ی خوش‌پوش", hint: "رسیدن گربه به مرحله ۵ تکامل", rewardCoins: 20, rewardXp: 20, catAch: true, test: function (c) { return c.catLevel >= 5; } },
+  { id: "cat_stage10", icon: "👑", name: "گربه‌ی افسانه‌ای", hint: "رسیدن گربه به مرحله ۱۰ تکامل", rewardCoins: 50, rewardXp: 40, catAch: true, test: function (c) { return c.catLevel >= 10; } },
+  { id: "cat_lvl15", icon: "🌌", name: "فراتر از افسانه", hint: "رسیدن گربه به سطح ۱۵", rewardCoins: 75, rewardXp: 50, catAch: true, test: function (c) { return c.catLevel >= 15; } },
+  { id: "cat_care7", icon: "💖", name: "مراقب وفادار", hint: "۷ روز استمرار مراقبت از گربه", rewardCoins: 15, rewardXp: 15, catAch: true, test: function (c) { return c.catCareBest >= 7; } },
+  { id: "cat_mis5", icon: "🎁", name: "استاد مأموریت گربه", hint: "تکمیل ۵ مأموریت مراقبت گربه", rewardCoins: 20, rewardXp: 15, catAch: true, test: function (c) { return c.catMissionsDone >= 5; } },
+  { id: "cat_shop1", icon: "🛍️", name: "اولین خرید گربه", hint: "خرید اولین وسیله از فروشگاه گربه", rewardCoins: 10, rewardXp: 10, catAch: true, test: function (c) { return c.catShopOwned >= 1; } },
+  { id: "fullday1", icon: "🌟", name: "روز بی‌نقص", hint: "تکمیل همه‌ی کارهای یک روز", rewardCoins: 10, rewardXp: 15, catAch: true, test: function (c) { return c.anyFullDay; } }
 ];
 
 function badgeContext() {
@@ -4608,6 +4647,11 @@ function badgeContext() {
   for (var gk in state.gratitude) { if (state.gratitude[gk] && state.gratitude[gk].length) { c.anyGratitude = true; break; } }
   // فیلدهای ارتقا
   c.xpTotal = state.xp || 0;
+  c.catLevel = state.cat ? catLevel(state.cat) : 1;
+  c.catCareBest = (state.catCare && state.catCare.best) || 0;
+  c.catMissionsDone = (state.cat && state.cat.missionsDone) || 0;
+  c.catShopOwned = state.cat ? ((state.cat.toys || []).length + (state.cat.clothes || []).length + (state.cat.decor || []).length) : 0;
+  c.anyFullDay = !!state.fullDayAwarded || !!(state.cat && state.cat.levelDay);
   c.sportTicks = (state.counters && state.counters.sport) || 0;
   c.mindWins = 0;
   if (state.games && state.games.wins) { for (var wj in state.games.wins) c.mindWins += state.games.wins[wj]; }
@@ -4652,9 +4696,9 @@ function badgeContext() {
   return c;
 }
 
-function renderBadges() {
+function renderBadges(opts) {
+  opts = opts || {};
   var grid = $("badgeGrid");
-  if (!grid) return;
   var ctx = badgeContext();
   var newly = [];
   for (var i = 0; i < BADGES.length; i++) {
@@ -4662,11 +4706,19 @@ function renderBadges() {
     if (!state.badges[b.id] && b.test(ctx)) { state.badges[b.id] = todayKey(); newly.push(b); }
   }
   if (newly.length) {
+    if (!opts.silent) {
+      for (var ni = 0; ni < newly.length; ni++) {
+        var nb = newly[ni];
+        if (nb.rewardCoins) addCoins(nb.rewardCoins, "دستاورد: " + nb.name, true);
+        if (nb.rewardXp) addXp(nb.rewardXp, "دستاورد: " + nb.name, { quiet: true });
+      }
+      badgeBlast(newly);
+      if (newly.length === 1) cloudFeedPost("نشان «" + newly[0].name + "» را گرفت " + newly[0].icon + "🏅");
+      else cloudFeedPost(toFa(newly.length) + " نشان جدید گرفت 🎉");
+    }
     saveState();
-    badgeBlast(newly);
-    if (newly.length === 1) cloudFeedPost("نشان «" + newly[0].name + "» را گرفت " + newly[0].icon + "🏅");
-    else cloudFeedPost(toFa(newly.length) + " نشان جدید گرفت 🎉");
   }
+  if (!grid) return;
   $("badgeCount").textContent = toFa(Object.keys(state.badges).length) + " از " + toFa(BADGES.length);
   grid.textContent = "";
   for (var bi = 0; bi < BADGES.length; bi++) {
@@ -4681,7 +4733,7 @@ function renderBadges() {
     nm.textContent = state.badges[bd.id] ? bd.name : "🔒";
     var hh = document.createElement("div");
     hh.className = "bh";
-    hh.textContent = bd.hint;
+    hh.textContent = bd.hint + (bd.rewardCoins ? " (+" + toFa(bd.rewardCoins) + " سکه)" : "");
     cell.appendChild(ic);
     cell.appendChild(nm);
     cell.appendChild(hh);
@@ -5156,12 +5208,10 @@ function lvlFloorXp(l) { var l2 = l - 1; return l2 * l2 * 30; }
 
 var COIN_ICON = '<span class="gold-coin" aria-hidden="true"></span>';
 var TASK_COIN_DAILY_CAP = 30;
-function catCoinMultiplier() {
-  if (!state.cat) return 1;
-  return 1 + Math.max(0, catLevel(state.cat) - 1) * 0.015;
-}
+// اقتصاد شفاف v4: بدون ضریب مخفی افزایش قیمت یا پاداش
+function catCoinMultiplier() { return 1; }
 function catScaledCoins(n) {
-  return Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.round((Number(n) || 0) * catCoinMultiplier())));
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.round(Number(n) || 0)));
 }
 function taskCoinBudget() {
   var day = todayKey();
@@ -5201,10 +5251,10 @@ function floatFx(txt, atEl, cls) {
   setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1500);
 }
 
-function logTx(cur, n, why) {
+function logTx(cur, n, why, bal) {
   if (!state || !n) return;
   if (!Array.isArray(state.ledger)) state.ledger = [];
-  state.ledger.push({
+  var entry = {
     id: "tx" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
     t: Date.now(),
     cur: cur,
@@ -5212,29 +5262,31 @@ function logTx(cur, n, why) {
     why: String(why || "").slice(0, 60),
     uid: (typeof CLOUD === "object" && CLOUD && CLOUD.uid) ? CLOUD.uid : "local",
     ok: true
-  });
+  };
+  if (typeof bal === "number" && isFinite(bal)) entry.bal = Math.round(bal);
+  state.ledger.push(entry);
   if (state.ledger.length > 200) state.ledger.splice(0, state.ledger.length - 200);
 }
 
-function addXp(n, why) {
+function addXp(n, why, opts) {
   if (!n) return;
-  logTx("xp", n, why);
+  opts = opts || {};
   if (typeof state.lvlBonusMax !== "number" || !isFinite(state.lvlBonusMax)) state.lvlBonusMax = lvlOf(state.xp || 0);
   var before = lvlOf(state.xp || 0);
   state.xp = Math.max(0, (state.xp || 0) + n); // XP هرگز منفی نمی‌شود
+  logTx("xp", n, why, state.xp);
   var after = lvlOf(state.xp);
   if (after > before) {
     // پاداش هر سطح فقط یک‌بار: پایین‌آمدن XP (لغو تیک/کاهش پیگیر) و برگشتن دوباره، پاداش تکراری نمی‌سازد
     var maxAw = state.lvlBonusMax;
     if (after > maxAw) {
       state.lvlBonusMax = after;
-      showToast("⬆️ سطح " + toFa(after) + " شدی! " + why + " 🎉");
-      addCoins(after * 5, "پاداش سطح جدید");
+      if (!opts.quiet) showToast("⬆️ سطح حساب " + toFa(after) + " شدی! +" + toFa(after * 5) + " سکه 🎉");
+      addCoins(after * 5, "پاداش سطح " + toFa(after) + " حساب", true);
       haptic([30, 60, 30]);
       cloudFeedPost("به سطح " + toFa(after) + " رسید ⬆️⚡");
     }
   }
-  if (n > 0) catGrow(n);
   scheduleSave();
   renderXpBits();
   checkBadges();
@@ -5247,8 +5299,8 @@ function checkBadges() { if (state && state.badges) renderBadges(); }
 function addCoins(n, why, exact) {
   if (!n) return;
   if (n > 0 && exact !== true) n = catScaledCoins(n);
-  logTx("coins", n, why);
   state.coins = Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, (state.coins || 0) + n));
+  logTx("coins", n, why, state.coins);
   scheduleSave();
   if (n > 0) {
     var f = document.createElement("div");
@@ -5265,26 +5317,103 @@ function addCoins(n, why, exact) {
   if (state.cat && $("catActions")) renderCat();
 }
 
+var ledgerFilter = "all";
+function renderLedger(filter) {
+  if (filter) ledgerFilter = filter;
+  var list = $("ledgerList");
+  if (!list) return;
+  var filtWrap = $("ledgerFilters");
+  if (filtWrap) {
+    var fbs = filtWrap.querySelectorAll("button");
+    for (var fi = 0; fi < fbs.length; fi++) {
+      fbs[fi].className = "chip" + (fbs[fi].dataset.lf === ledgerFilter ? " active" : "");
+    }
+  }
+  list.textContent = "";
+  var all = Array.isArray(state.ledger) ? state.ledger.slice().reverse() : [];
+  var items = all.filter(function (tx) {
+    if (!tx) return false;
+    if (ledgerFilter === "coin_in") return tx.cur === "coins" && tx.amt > 0;
+    if (ledgerFilter === "coin_out") return tx.cur === "coins" && tx.amt < 0;
+    if (ledgerFilter === "xp") return tx.cur === "xp" || tx.cur === "catXp";
+    return true;
+  }).slice(0, 60);
+  if (!items.length) {
+    var em = document.createElement("div");
+    em.className = "plan-empty";
+    em.textContent = "هنوز تراکنشی در این دسته ثبت نشده است.";
+    list.appendChild(em);
+    return;
+  }
+  for (var i = 0; i < items.length; i++) {
+    var tx = items[i];
+    var row = document.createElement("div");
+    row.className = "ledger-row";
+    var ico = document.createElement("div");
+    ico.className = "ledger-ico";
+    ico.textContent = tx.cur === "coins" ? (tx.amt >= 0 ? "🪙" : "🛒") : (tx.cur === "catXp" ? "🐱" : "⚡");
+    var main = document.createElement("div");
+    main.className = "ledger-main";
+    var why = document.createElement("div");
+    why.className = "ledger-why";
+    why.textContent = tx.why || (tx.cur === "coins" ? "تراکنش سکه" : tx.cur === "catXp" ? "رشد گربه" : "تجربه حساب");
+    var meta = document.createElement("div");
+    meta.className = "ledger-meta";
+    var whenTxt = "";
+    try {
+      var dObj = new Date(tx.t);
+      whenTxt = faDate(dateKey(dObj)) + " · " + dObj.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {}
+    var balTxt = typeof tx.bal === "number" ? (" · موجودی: " + toFa(tx.bal) + (tx.cur === "coins" ? " سکه" : " XP")) : "";
+    meta.textContent = whenTxt + balTxt;
+    main.appendChild(why);
+    main.appendChild(meta);
+    var amt = document.createElement("span");
+    var sign = tx.amt >= 0 ? "+" : "−";
+    var unit = tx.cur === "coins" ? " سکه" : (tx.cur === "catXp" ? " XP گربه" : " XP");
+    amt.className = "ledger-amt " + (tx.cur === "coins" ? (tx.amt >= 0 ? "pos" : "neg") : (tx.cur === "catXp" ? "catxp" : "xp"));
+    amt.textContent = sign + toFa(Math.abs(tx.amt)) + unit;
+    row.appendChild(ico);
+    row.appendChild(main);
+    row.appendChild(amt);
+    list.appendChild(row);
+  }
+}
+
 function renderXpBits() {
-  var lvl = lvlOf(state.xp || 0);
+  var xpNow = state.xp || 0;
+  var lvl = lvlOf(xpNow);
   var floor = lvlFloorXp(lvl), next = lvlFloorXp(lvl + 1);
-  var pct = Math.max(0, Math.min(100, Math.round(((state.xp - floor) / (next - floor)) * 100)));
+  var curInLvl = Math.max(0, xpNow - floor);
+  var needInLvl = Math.max(1, next - floor);
+  var remainXp = Math.max(0, next - xpNow);
+  var pct = Math.max(0, Math.min(100, Math.round((curInLvl / needInLvl) * 100)));
   var f1 = $("xpFill"), f2 = $("pfXpFill");
-  if (f1) { f1.style.width = pct + "%"; $("xpLbl").textContent = toFa(state.xp) + " XP"; $("xpLvlLbl").textContent = toFa(lvl); }
-  if (f2) { f2.style.width = pct + "%"; $("pfXpLbl").textContent = toFa(state.xp) + " XP"; $("pfLvl").textContent = toFa(lvl); }
+  if (f1) { f1.style.width = pct + "%"; $("xpLbl").textContent = toFa(xpNow) + " XP"; $("xpLvlLbl").textContent = toFa(lvl); }
+  if (f2) { f2.style.width = pct + "%"; $("pfXpLbl").textContent = toFa(xpNow) + " XP"; $("pfLvl").textContent = toFa(lvl); }
+  var det = $("pfXpDetail");
+  if (det) det.textContent = toFa(curInLvl) + " از " + toFa(needInLvl) + " XP در سطح " + toFa(lvl) + " (" + toFa(pct) + "٪) · " + toFa(remainXp) + " XP تا سطح " + toFa(lvl + 1);
   var c0 = $("globalCoinsLbl"), c1 = $("coinsLbl"), c2 = $("pfCoinLbl"), c3 = $("catCoinsLbl");
   if (c0) c0.textContent = toFa(state.coins || 0);
   if (c1) c1.textContent = toFa(state.coins || 0);
   if (c2) c2.textContent = toFa(state.coins || 0);
   if (c3) c3.textContent = toFa(state.coins || 0);
   var budget = taskCoinBudget();
-  var capText = "سقف سکه تیک کارهای امروز: " + toFa(budget.earned) + " از " + toFa(budget.cap);
-  var walletHint = $("globalWalletHint"), capNote = $("taskCapNote");
+  var capPct = Math.min(100, Math.round((budget.earned / Math.max(1, budget.cap)) * 100));
+  var capText = toFa(budget.earned) + " از " + toFa(budget.cap) + " سکه روزانه تیک کارها دریافت شده است";
+  var walletHint = $("globalWalletHint"), capNote = $("taskCapNote"), capFill = $("taskCapFill"), capSub = $("taskCapSub");
   if (walletHint) walletHint.textContent = capText;
   if (capNote) {
-    capNote.textContent = capText + (budget.remaining ? "" : " · سقف پر شد؛ سکه جدید فردا");
+    capNote.textContent = capText + (budget.remaining ? "" : " ✅");
     capNote.className = "task-cap-note" + (budget.remaining ? "" : " full");
   }
+  if (capFill) capFill.style.width = capPct + "%";
+  if (capSub) {
+    capSub.textContent = budget.remaining
+      ? "پاداش هر کار: +۵ XP حساب · +۴ XP گربه · +۲ سکه (مأموریت‌ها، بازی ذهن، پومودورو و تکمیل روز سقف جداگانه دارند)"
+      : "سقف سکه کارها امروز پر شد؛ اما XP حساب، رشد گربه، مأموریت‌ها، پومودورو، بازی ذهن و تکمیل روز همچنان سکه و امتیاز می‌دهند!";
+  }
+  if ($("ledgerList") && state.tab === "profile") renderLedger();
 }
 
 function badgeBlast(newly) {
@@ -5308,16 +5437,20 @@ function badgeBlast(newly) {
 
 var SPORT_RE = /ورزش|پیاده|دوی|تمرین|ژیم|باشگاه|بدن|کشتی|شنا|دوچرخه|یوگا/;
 
-function onTickRewards(el, taskId) {
-  var beforeCoins = state.coins || 0, beforeXp = state.xp || 0;
+function onTickRewards(el, taskId, opts) {
+  opts = opts || {};
+  ensureCat();
+  var beforeCoins = state.coins || 0, beforeXp = state.xp || 0, beforeCatXp = (state.cat && state.cat.xp) || 0;
+  var stageBefore = catStage(state.cat);
   var task = null;
   for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === taskId) task = state.tasks[i];
   var isSport = task && SPORT_RE.test(task.title);
   if (isSport) { state.counters.sport = (state.counters.sport || 0) + 1; }
-  addXp(5, "تیک کار");
-  var tickReward = addTaskCoins(2, "تیک کار");
+  addXp(5, "تیک کار: " + (task ? task.title.slice(0, 24) : "کار امروز"), { quiet: opts.quiet });
+  addCatXp(4, "انجام کار", { quiet: opts.quiet });
+  var tickReward = addTaskCoins(2, "تیک کار: " + (task ? task.title.slice(0, 24) : "کار امروز"));
   if (isSport && state.cat) { state.cat.e = Math.min(100, state.cat.e + 8); state.cat.j = Math.min(100, state.cat.j + 4); catMsg("ورزش کردی! انرژی گربه‌ات هم بالا رفت 💪"); }
-  // پاداش روز کامل: همه‌ی کارهای حاضر در امروز + فقط یک‌بار در هر روز
+  // پاداش ویژه‌ی تکمیل تمام کارهای روز (یک‌بار در روز — سکه ویژه خارج از سقف کارها + ۲۵ XP گربه)
   var dayKeyNow = todayKey();
   var presentToday = tasksPresentOn(dayKeyNow);
   var doneTodayMap = state.history[dayKeyNow] || {};
@@ -5326,18 +5459,29 @@ function onTickRewards(el, taskId) {
     if (!doneTodayMap[presentToday[t].id]) { all = false; break; }
   }
   var fullReward = null;
+  var fullDay = false;
   if (all && state.fullDayAwarded !== dayKeyNow) {
     state.fullDayAwarded = dayKeyNow;
-    fullReward = addTaskCoins(10, "همه‌ی کارهای امروز کامل");
-    addXp(10, "همه‌ی کارهای امروز کامل");
+    fullDay = true;
+    addCoins(10, "پاداش تکمیل همه‌ی کارهای امروز", true);
+    fullReward = { wanted: 10, allowed: 10 };
+    addXp(15, "تکمیل همه‌ی کارهای امروز", { quiet: opts.quiet });
     if (state.cat) { state.cat.h = Math.min(100, state.cat.h + 10); state.cat.j = Math.min(100, state.cat.j + 10); }
-    catAwardDailyLevel(dayKeyNow, false);
-    showToast("🌟 همه‌ی کارهای امروز انجام شد! یک سطح برای گربه" + (fullReward.allowed ? " و " + toFa(fullReward.allowed) + " سکه" : "؛ سقف سکه امروز پر است"));
+    catAwardDailyLevel(dayKeyNow, !!opts.quiet);
+    if (!opts.quiet) showToast("🌟 همه‌ی کارهای امروز انجام شد! +۱۰ سکه، +۱۵ XP و +۲۵ XP رشد گربه");
     cloudFeedPost("همه‌ی کارهای امروزش را انجام داد 🌟✅");
   }
   try { checkStreakMilestone(); } catch (e) {}
   checkMissions();
-  return { xp: Math.max(0, (state.xp || 0) - beforeXp), coins: Math.max(0, (state.coins || 0) - beforeCoins), tick: tickReward, full: fullReward };
+  return {
+    xp: Math.max(0, (state.xp || 0) - beforeXp),
+    coins: Math.max(0, (state.coins || 0) - beforeCoins),
+    catXp: Math.max(0, ((state.cat && state.cat.xp) || 0) - beforeCatXp),
+    catEvolved: catStage(state.cat) > stageBefore,
+    fullDay: fullDay,
+    tick: tickReward,
+    full: fullReward
+  };
 }
 
 // نرخ پاداش هر پیگیر به‌ازای هر «گام» (واحد) — افزایش و کاهش دقیقاً هم‌نرخ
@@ -5374,6 +5518,7 @@ function onTrackerChange(id, old, val, def) {
     tw[id] = rec;
     if (gx > 0) addXp(gx, dName);
     if (gcReal > 0) addCoins(gcReal, dName, true);
+    addCatXp(delta * 2, "پیگیر: " + dName);
     if (id === "sport") state.counters.sport = (state.counters.sport || 0) + delta;
     if (state.cat) {
       if (id === "water") state.cat.e = Math.min(100, state.cat.e + 2 * delta);
@@ -5396,6 +5541,7 @@ function onTrackerChange(id, old, val, def) {
     tw[id] = rec;
     if (dx > 0) addXp(-dx, "کاهش " + dName);
     if (dc > 0) addCoins(-dc, "کاهش " + dName);
+    addCatXp(-(gone * 2), "کاهش " + dName, { quiet: true });
     if (id === "sport") state.counters.sport = Math.max(0, (state.counters.sport || 0) - gone);
     if (state.cat) {
       if (id === "water") state.cat.e = Math.max(floor, state.cat.e - 2 * gone);
@@ -5494,7 +5640,8 @@ function renderMissions() {
           if (!d.chk()) { renderMissions(); return; }
           state.missions.claimed[d.id] = true;
           addXp(d.xp, "مأموریت: " + d.txt);
-          addCoins(d.coins, "مأموریت: " + d.txt);
+          addCatXp(8, "مأموریت روزانه");
+          addCoins(d.coins, "مأموریت: " + d.txt, true);
           saveState();
           renderMissions();
           haptic(20);
@@ -5509,7 +5656,8 @@ function renderMissions() {
           if (state.missions[d.self] === todayKey()) return;
           state.missions[d.self] = todayKey();
           addXp(d.xp, "مأموریت: " + d.txt);
-          addCoins(d.coins, "مأموریت: " + d.txt);
+          addCatXp(8, "مأموریت روزانه");
+          addCoins(d.coins, "مأموریت: " + d.txt, true);
           saveState();
           renderMissions();
         });
@@ -5522,6 +5670,7 @@ function renderMissions() {
     list.appendChild(row);
   }
   renderXpBits();
+  renderLedger();
 }
 
 /* ==================# 🧠 چالش ذهن (۶ بازی) #================== */
@@ -5549,7 +5698,8 @@ function gameEarn(gid, pts) {
   if (recPts > (state.games.rec[gid] || 0)) state.games.rec[gid] = recPts;
   if (real < pts) showToast(real > 0 ? "سقف پاداش روزانه‌ی بازی‌ها تقریباً پر شد؛ فقط " + toFa(real) + " امتیاز گرفتی" : "سقف پاداش روزانه‌ی بازی‌ها (۶۰) پر است؛ بازی برای سرگرمی ادامه دارد 🎮");
   addXp(real, "بازی ذهن");
-  addCoins(real, "بازی ذهن");
+  addCoins(real, "بازی ذهن", true);
+  if (real > 0) addCatXp(Math.min(10, Math.max(4, Math.round(real * 0.6))), "بازی ذهن");
   saveState();
   renderMindMenu();
   return real;
@@ -5952,35 +6102,35 @@ function renderMind() { renderMindMenu(); }
 /* ==================# 🐱 گربه مجازی #================== */
 
 var TOYS = [
-  { id: "ball", icon: "🧶", name: "توپ پشمالو", price: 80 },
-  { id: "mouse", icon: "🐭", name: "موش پارچه‌ای", price: 150 },
-  { id: "tower", icon: "🏗️", name: "برج بازی", price: 300 },
-  { id: "crown", icon: "👑", name: "تاج کوچولو", price: 600 }
+  { id: "ball", icon: "🧶", name: "توپ پشمالو", price: 60, reqLevel: 1 },
+  { id: "mouse", icon: "🐭", name: "موش پارچه‌ای", price: 120, reqLevel: 2 },
+  { id: "tower", icon: "🏗️", name: "برج بازی", price: 240, reqLevel: 5 },
+  { id: "crown", icon: "👑", name: "تاج سلطنتی", price: 450, reqLevel: 10 }
 ];
 
-// 👗 لباس‌ها — روی خود گربه نشان داده می‌شوند
+// 👗 لباس‌ها — روی خود گربه نشان داده می‌شوند (با شرط بازشدن شفاف)
 var CAT_CLOTHES = [
-  { id: "hat", icon: "🎩", name: "کلاه جادو", price: 120, cls: "cl-hat" },
-  { id: "bow", icon: "🎀", name: "پاپیون", price: 90, cls: "cl-bow" },
-  { id: "scarf", icon: "🧣", name: "شال گردن", price: 110, cls: "cl-scarf" },
-  { id: "glasses", icon: "🕶️", name: "عینک خفن", price: 150, cls: "cl-glasses" },
-  { id: "bell", icon: "🔔", name: "زنگ گردن", price: 70, cls: "cl-bell" }
+  { id: "bell", icon: "🔔", name: "زنگ گردن", price: 50, cls: "cl-bell", reqLevel: 1 },
+  { id: "bow", icon: "🎀", name: "پاپیون", price: 80, cls: "cl-bow", reqLevel: 2 },
+  { id: "scarf", icon: "🧣", name: "شال گردن", price: 100, cls: "cl-scarf", reqLevel: 4 },
+  { id: "hat", icon: "🎩", name: "کلاه جادو", price: 130, cls: "cl-hat", reqLevel: 6 },
+  { id: "glasses", icon: "🕶️", name: "عینک خفن", price: 160, cls: "cl-glasses", reqMissions: 3 }
 ];
 // 🏠 دکور اتاق گربه
 var CAT_DECOR = [
-  { id: "window", icon: "🪟", name: "پنجره آفتابی", price: 140, cls: "dc-window" },
-  { id: "plant", icon: "🪴", name: "گلدان سبز", price: 80, cls: "dc-plant" },
-  { id: "cushion", icon: "🛋️", name: "بالش مخملی", price: 100, cls: "dc-cushion" },
-  { id: "tunnel", icon: "🕳️", name: "تونل بازی", price: 120, cls: "dc-tunnel" },
-  { id: "poster", icon: "🐟", name: "پوستر ماهی", price: 60, cls: "dc-poster" },
-  { id: "lamp", icon: "🏮", name: "چراغ شب", price: 90, cls: "dc-lamp" }
+  { id: "poster", icon: "🐟", name: "پوستر ماهی", price: 50, cls: "dc-poster", reqLevel: 1 },
+  { id: "plant", icon: "🪴", name: "گلدان سبز", price: 75, cls: "dc-plant", reqLevel: 2 },
+  { id: "lamp", icon: "🏮", name: "چراغ شب", price: 90, cls: "dc-lamp", reqLevel: 3 },
+  { id: "cushion", icon: "🛋️", name: "بالش مخملی", price: 110, cls: "dc-cushion", reqLevel: 5 },
+  { id: "tunnel", icon: "🕳️", name: "تونل بازی", price: 130, cls: "dc-tunnel", reqLevel: 7 },
+  { id: "window", icon: "🪟", name: "پنجره آفتابی", price: 160, cls: "dc-window", reqLevel: 8 }
 ];
 // 🎁 مأموریت مراقبت روزانه — یکی در روز، چرخشی
 var CAT_MISSIONS = [
-  { id: "meal", ico: "🍲", txt: "غذا و آب امروز", need: { feed: 1, water: 1 }, coins: 5, xp: 6 },
-  { id: "play2", ico: "🎾", txt: "۲ دور بازی", need: { play: 2 }, coins: 5, xp: 6 },
-  { id: "clean", ico: "🧼", txt: "حمام بده یا ۲ بار شانه کن", anyOf: [{ bath: 1 }, { brush: 2 }], coins: 5, xp: 6 },
-  { id: "love3", ico: "🤗", txt: "۳ بار محبت", need: { pet: 3 }, coins: 5, xp: 6 }
+  { id: "meal", ico: "🍲", txt: "غذا و آب امروز", need: { feed: 1, water: 1 }, coins: 8, xp: 8, catXp: 15 },
+  { id: "play2", ico: "🎾", txt: "۲ دور بازی", need: { play: 2 }, coins: 8, xp: 8, catXp: 15 },
+  { id: "clean", ico: "🧼", txt: "حمام بده یا ۲ بار شانه کن", anyOf: [{ bath: 1 }, { brush: 2 }], coins: 8, xp: 8, catXp: 15 },
+  { id: "love3", ico: "🤗", txt: "۳ بار محبت", need: { pet: 3 }, coins: 8, xp: 8, catXp: 15 }
 ];
 function catMissionToday() {
   var t = todayKey();
@@ -5990,34 +6140,95 @@ function catMissionToday() {
 }
 
 var CAT_STAGES = [
-  { name: "بچه‌گربهٔ نجاتیافته", hint: "ضعیف و گرسنه — با مراقبت جان می‌گیرد" },
-  { name: "در حال بهبود", hint: "آرام‌آرام قوی می‌شود؛ به مراقبت ادامه بده" },
-  { name: "بانمک و کنجکاو", hint: "موهایش برق می‌زند و سرحال شده" },
-  { name: "بازیگوش", hint: "پرانرژی و شیطون؛ عاشق بازی" },
-  { name: "خوش‌پوش", hint: "مرتب و آراسته با یقهٔ آبی" },
-  { name: "نازنازی", hint: "لوس و شکمو؛ عاشق بالش نرم" },
-  { name: "ماجراجو", hint: "دلش می‌خواهد دنیا را ببیند" },
-  { name: "شاهزادهٔ خانه", hint: "تاج گذاشته و فرمانروایی می‌کند" },
-  { name: "گربهٔ جادویی", hint: "هاله‌ای جادویی دورش می‌درخشد" },
-  { name: "گربهٔ افسانه‌ای", hint: "باشکوه‌ترین شکل ممکن؛ افسانه شد!" }
+  { name: "بچه‌گربهٔ نجاتیافته", hint: "ضعیف و گرسنه — با مراقبت جان می‌گیرد", unlock: "سطح ۱", reward: "شروع ماجراجویی" },
+  { name: "در حال بهبود", hint: "آرام‌آرام قوی می‌شود؛ به مراقبت ادامه بده", unlock: "سطح ۲", reward: "+۲۰ سکه + بازشدن پاپیون، گلدان و موش" },
+  { name: "بانمک و کنجکاو", hint: "موهایش برق می‌زند و سرحال شده", unlock: "سطح ۳", reward: "+۲۰ سکه + بازشدن چراغ شب" },
+  { name: "بازیگوش", hint: "پرانرژی و شیطون؛ عاشق بازی", unlock: "سطح ۴", reward: "+۲۰ سکه + بازشدن شال گردن" },
+  { name: "خوش‌پوش", hint: "مرتب و آراسته با یقهٔ آبی", unlock: "سطح ۵", reward: "+۲۰ سکه + برج بازی و بالش مخملی + دستاورد" },
+  { name: "نازنازی", hint: "لوس و شکمو؛ عاشق بالش نرم", unlock: "سطح ۶", reward: "+۲۰ سکه + بازشدن کلاه جادو" },
+  { name: "ماجراجو", hint: "دلش می‌خواهد دنیا را ببیند", unlock: "سطح ۷", reward: "+۲۰ سکه + بازشدن تونل بازی" },
+  { name: "شاهزادهٔ خانه", hint: "تاج گذاشته و فرمانروایی می‌کند", unlock: "سطح ۸", reward: "+۲۰ سکه + بازشدن پنجره آفتابی" },
+  { name: "گربهٔ جادویی", hint: "هاله‌ای جادویی دورش می‌درخشد", unlock: "سطح ۹", reward: "+۲۰ سکه + نزدیک‌ترین قدم به افسانه" },
+  { name: "گربهٔ افسانه‌ای", hint: "باشکوه‌ترین شکل ممکن؛ افسانه شد!", unlock: "سطح ۱۰", reward: "+۲۰ سکه + تاج سلطنتی + هاله طلایی + دستاورد" }
 ];
 var CAT_STAGE_AT = [20, 30, 40, 50, 59, 68, 76, 84, 92];
 var CAT_DEV_AT = [0, 50, 130, 250, 410, 620, 880, 1190, 1550, 1960];
 var CAT_LEVEL_STEP = 500;
 
-// هزینه‌ها در سطح ۱ کم‌اند و با سطح گربه آرام افزایش می‌یابند.
+// قیمت‌های شفاف و ثابت (بدون ضریب مخفی)
 var CAT_ACTIONS = [
-  { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, baseCost: 3, tier: "medium", cap: 3 },
-  { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, baseCost: 1, tier: "easy", cap: 5 },
-  { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, baseCost: 6, tier: "hard", cap: 1 },
-  { id: "brush", ico: "✨", name: "شانه", stat: "c", gain: 4, baseCost: 2, tier: "medium", cap: 3 },
-  { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, baseCost: 4, tier: "hard", cap: 3 },
-  { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, baseCost: 1, tier: "easy", cap: 5 }
+  { id: "feed", ico: "🍲", name: "غذا", stat: "h", statIco: "❤️", gain: 6, baseCost: 3, tier: "medium", cap: 3 },
+  { id: "water", ico: "💧", name: "آب", stat: "e", statIco: "⚡", gain: 5, baseCost: 1, tier: "easy", cap: 5 },
+  { id: "bath", ico: "🛁", name: "حمام", stat: "c", statIco: "🧼", gain: 10, baseCost: 6, tier: "hard", cap: 1 },
+  { id: "brush", ico: "✨", name: "شانه", stat: "c", statIco: "🧼", gain: 4, baseCost: 2, tier: "medium", cap: 3 },
+  { id: "play", ico: "🎾", name: "بازی", stat: "j", statIco: "😊", gain: 7, baseCost: 4, tier: "hard", cap: 3 },
+  { id: "pet", ico: "🤗", name: "محبت", stat: "j", statIco: "😊", gain: 3, baseCost: 1, tier: "easy", cap: 5 }
 ];
 function catActionDef(id) { for (var i = 0; i < CAT_ACTIONS.length; i++) if (CAT_ACTIONS[i].id === id) return CAT_ACTIONS[i]; return null; }
-function catCostMultiplier() { return 1 + Math.max(0, catLevel(state.cat) - 1) * 0.012; }
-function catActionCost(act) { return Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.ceil((act.baseCost || 1) * catCostMultiplier()))); }
-function catItemCost(base) { return Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.ceil((Number(base) || 1) * catCostMultiplier()))); }
+function catCostMultiplier() { return 1; }
+function catActionCost(act) { return Math.max(1, Math.round(act.baseCost || 1)); }
+function catItemCost(base) { return Math.max(1, Math.round(Number(base) || 1)); }
+
+// سیستم XP اختصاصی رشد گربه (مستقل از XP حساب کاربر)
+function catXpStep(level) { return 40 + Math.max(0, level - 1) * 15; }
+function catXpFloor(level) {
+  var l = Math.max(1, Math.round(level || 1));
+  var sum = 0;
+  for (var i = 1; i < l; i++) sum += catXpStep(i);
+  return sum;
+}
+function catLevelFromXp(xp) {
+  var v = Math.max(0, Math.floor(Number(xp) || 0));
+  var lvl = 1;
+  while (lvl < 9999) {
+    var step = catXpStep(lvl);
+    if (v < step) break;
+    v -= step;
+    lvl++;
+  }
+  return lvl;
+}
+function catPrestigeTitle(level) {
+  if (level >= 30) return "🌌 استاد کیهان";
+  if (level >= 20) return "✨ سلطان نور";
+  if (level >= 15) return "👑 افسانه‌ی طلایی";
+  if (level >= 11) return "⭐ نگهبان ستاره";
+  if (level === 10) return "🏆 افسانه‌ای";
+  return "";
+}
+function catProgress(cat) {
+  var lvl = catLevel(cat);
+  var xp = (cat && typeof cat.xp === "number" && isFinite(cat.xp) && cat.xp >= 0) ? Math.round(cat.xp) : catXpFloor(lvl);
+  var floor = catXpFloor(lvl);
+  var step = catXpStep(lvl);
+  var curIn = Math.max(0, xp - floor);
+  var pct = Math.max(0, Math.min(100, Math.round((curIn / step) * 100)));
+  var stg = Math.min(CAT_STAGES.length - 1, lvl - 1);
+  return {
+    level: lvl,
+    stage: stg,
+    xp: xp,
+    floor: floor,
+    next: floor + step,
+    curInLevel: curIn,
+    needInLevel: step,
+    remaining: Math.max(0, step - curIn),
+    pct: pct,
+    stagesDone: Math.min(CAT_STAGES.length, lvl)
+  };
+}
+function catItemUnlocked(item, cat) {
+  if (!item) return { ok: true, reason: "" };
+  var lvl = catLevel(cat);
+  if (item.reqLevel && lvl < item.reqLevel) {
+    return { ok: false, reason: "نیاز به سطح " + toFa(item.reqLevel) + " گربه" };
+  }
+  var mDone = (cat && cat.missionsDone) || 0;
+  if (item.reqMissions && mDone < item.reqMissions) {
+    return { ok: false, reason: "نیاز به " + toFa(item.reqMissions) + " مأموریت گربه (" + toFa(mDone) + "/" + toFa(item.reqMissions) + ")" };
+  }
+  return { ok: true, reason: "" };
+}
 
 function catAvg(cat) { return (cat.h + cat.e + cat.j + cat.c) / 4; }
 function catStatStage(cat) {
@@ -6026,11 +6237,11 @@ function catStatStage(cat) {
   for (var i = 0; i < CAT_STAGE_AT.length; i++) if (a >= CAT_STAGE_AT[i]) s = i + 1;
   return s;
 }
-function catLevelStart(level) {
-  if (level <= CAT_DEV_AT.length) return CAT_DEV_AT[Math.max(0, level - 1)];
-  return CAT_DEV_AT[CAT_DEV_AT.length - 1] + (level - CAT_DEV_AT.length) * CAT_LEVEL_STEP;
-}
+function catLevelStart(level) { return catXpFloor(level); }
 function catLevel(cat) {
+  if (cat && typeof cat.xp === "number" && isFinite(cat.xp) && cat.xp >= 0) {
+    return Math.max(1, catLevelFromXp(cat.xp));
+  }
   if (cat && typeof cat.level === "number" && isFinite(cat.level) && cat.level >= 1) {
     return Math.min(Number.MAX_SAFE_INTEGER, Math.round(cat.level));
   }
@@ -6041,6 +6252,43 @@ function catLevel(cat) {
     level += Math.floor((d - CAT_DEV_AT[CAT_DEV_AT.length - 1]) / CAT_LEVEL_STEP);
   }
   return level;
+}
+function addCatXp(n, why, opts) {
+  if (!n) return 0;
+  opts = opts || {};
+  ensureCat();
+  var cat = state.cat;
+  var beforeLvl = catLevel(cat);
+  var beforeStage = catStage(cat);
+  var curXp = (typeof cat.xp === "number" && isFinite(cat.xp) && cat.xp >= 0) ? cat.xp : catXpFloor(beforeLvl);
+  var nextXp = Math.max(0, Math.round(curXp + n));
+  cat.xp = nextXp;
+  var afterLvl = catLevelFromXp(nextXp);
+  cat.level = afterLvl;
+  logTx("catXp", n, why || "رشد گربه", nextXp);
+  catRaiseToFloor(cat);
+  if (afterLvl > beforeLvl) {
+    var maxR = (typeof cat.maxRewardedLvl === "number" && isFinite(cat.maxRewardedLvl)) ? cat.maxRewardedLvl : beforeLvl;
+    if (afterLvl > maxR) {
+      var bonus = 0;
+      for (var lv = maxR + 1; lv <= afterLvl; lv++) {
+        bonus += lv <= CAT_STAGES.length ? 20 : 15;
+      }
+      cat.maxRewardedLvl = afterLvl;
+      if (bonus > 0) addCoins(bonus, "پاداش ارتقای سطح " + toFa(afterLvl) + " گربه", true);
+      if (catStage(cat) > beforeStage) {
+        catLogPush("🌟", "تکامل به مرحله‌ی «" + CAT_STAGES[catStage(cat)].name + "» (سطح " + toFa(afterLvl) + ")");
+      } else {
+        catLogPush("⭐", "گربه به سطح " + toFa(afterLvl) + " رسید");
+      }
+    }
+    catLevelUp(beforeLvl, afterLvl, opts.quiet === true);
+  }
+  scheduleSave();
+  renderCat();
+  if (typeof renderCatMini === "function") renderCatMini();
+  checkBadges();
+  return afterLvl - beforeLvl;
 }
 function catDevStage(cat) { return Math.min(CAT_STAGES.length - 1, catLevel(cat) - 1); }
 function catStage(cat) { return catDevStage(cat); }
@@ -6231,10 +6479,12 @@ function catMissionCheck() {
   }
   if (ok) {
     m.done = true;
-    addCoins(def.coins, "مأموریت مراقبت گربه");
+    state.cat.missionsDone = (state.cat.missionsDone || 0) + 1;
+    addCoins(def.coins, "مأموریت مراقبت گربه", true);
     addXp(def.xp, "مأموریت مراقبت گربه");
+    addCatXp(def.catXp || 15, "مأموریت مراقبت گربه");
     catLogPush("🎁", "مأموریت مراقبت امروز انجام شد: " + def.txt);
-    showToast("🎁 مأموریت مراقبت کامل شد! +" + toFa(def.coins) + " سکه");
+    showToast("🎁 مأموریت مراقبت کامل شد! +" + toFa(def.coins) + " سکه و +" + toFa(def.catXp || 15) + " XP گربه");
     catFx("🏅", 3);
     saveState();
     renderXpBits();
@@ -6254,8 +6504,9 @@ function catMoodInfo(cat) {
 }
 
 function catLevelUp(before, after, quiet) {
+  var evolved = Math.min(CAT_STAGES.length - 1, after - 1) > Math.min(CAT_STAGES.length - 1, before - 1);
   if (!quiet) {
-    showToast("🐱 گربه به سطح " + toFa(after) + " رسید!");
+    showToast(evolved ? "🌟 گربه به مرحله «" + CAT_STAGES[Math.min(CAT_STAGES.length - 1, after - 1)].name + "» تکامل یافت! (سطح " + toFa(after) + ")" : "🐱 گربه به سطح " + toFa(after) + " رسید!");
     haptic([30, 60, 30]);
     cloudFeedPost("گربه‌اش به سطح " + toFa(after) + " رسید 🐱✨");
   }
@@ -6273,41 +6524,29 @@ function catLevelUp(before, after, quiet) {
   var level = document.createElement("b");
   level.textContent = "سطح " + toFa(after);
   var text = document.createElement("span");
-  text.textContent = after - before > 1 ? "همه‌ی کارهای امروز کامل شد و لول‌های ذخیره‌شده هم اضافه شد!" : "همه‌ی کارهای امروز کامل شد؛ قوی‌تر شد!";
+  text.textContent = evolved ? "تکامل جدید: " + CAT_STAGES[Math.min(CAT_STAGES.length - 1, after - 1)].name + " ✨" : "رشد عالی! گربه‌ات قوی‌تر شد 🎉";
   box.appendChild(level);
   box.appendChild(text);
   overlay.appendChild(box);
   host.appendChild(overlay);
-  setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 1500);
+  setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 1800);
 }
 
 function catGrow(n) {
   ensureCat();
-  state.cat.dev = Math.min(Number.MAX_SAFE_INTEGER, state.cat.dev + catGrowthFromXp(n));
+  state.cat.dev = Math.min(Number.MAX_SAFE_INTEGER, (state.cat.dev || 0) + catGrowthFromXp(n));
   catRaiseToFloor(state.cat);
-  renderCat();
 }
 
+// پاداش ویژه تکمیل تمام کارهای روزانه (۲۵ XP رشد گربه — دیگر تنها راه لول‌آپ نیست!)
 function catAwardDailyLevel(day, quiet) {
   ensureCat();
   day = day || todayKey();
   var progress = dayStats(day);
   if (!progress.total || progress.pct !== 100 || state.cat.levelDay === day) return false;
-  var before = catLevel(state.cat);
-  var stageBefore = catStage(state.cat);
-  var room = Number.MAX_SAFE_INTEGER - before;
-  if (room <= 0) return false;
-  var bankedUsed = Math.min(state.cat.levelDebt || 0, room - 1);
-  state.cat.level = before + bankedUsed + 1;
-  state.cat.levelDebt = Math.max(0, (state.cat.levelDebt || 0) - bankedUsed);
   state.cat.levelDay = day;
-  catRaiseToFloor(state.cat);
+  addCatXp(25, "پاداش ویژه تکمیل کارهای امروز", { quiet: quiet === true });
   saveState();
-  if (catStage(state.cat) !== stageBefore) {
-    catLogPush("🌟", "به مرحله‌ی «" + CAT_STAGES[catStage(state.cat)].name + "» رسید!");
-    catFx("🌟", 4);
-  }
-  catLevelUp(before, state.cat.level, quiet === true);
   return true;
 }
 
@@ -6397,17 +6636,104 @@ function catStatRow(ico, lbl, val, col) {
   return row;
 }
 
+var catPreview = null; // { kind: "toy"|"cl"|"dec", item }
+
+function catPreviewItem(kind, item) {
+  catPreview = { kind: kind, item: item };
+  renderCat();
+  var arena = $("catArena");
+  if (arena) { try { arena.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }
+}
+function catClearPreview() {
+  catPreview = null;
+  renderCat();
+}
+
+// مهاجرت امن داده‌های قدیمی به سیستم گیمیفیکیشن نسخه ۴ (بدون کاهش یا افزایش ناخواسته سطح و بدون از دست رفتن داده)
+var GAMIF_VER = 4;
+function migrateGamificationV4() {
+  if (!state || typeof state !== "object") return false;
+  var changed = false;
+  if (state.cat && typeof state.cat === "object") {
+    var curLvl = 1;
+    if (typeof state.cat.level === "number" && isFinite(state.cat.level) && state.cat.level >= 1) {
+      curLvl = Math.round(state.cat.level);
+    } else if (typeof state.cat.dev === "number" && isFinite(state.cat.dev) && state.cat.dev > 0) {
+      curLvl = 1;
+      for (var di = 1; di < CAT_DEV_AT.length; di++) if (state.cat.dev >= CAT_DEV_AT[di]) curLvl = di + 1;
+      if (state.cat.dev >= CAT_DEV_AT[CAT_DEV_AT.length - 1]) curLvl += Math.floor((state.cat.dev - CAT_DEV_AT[CAT_DEV_AT.length - 1]) / CAT_LEVEL_STEP);
+    }
+    if (typeof state.cat.xp !== "number" || !isFinite(state.cat.xp) || state.cat.xp < 0) {
+      state.cat.xp = catXpFloor(curLvl);
+      state.cat.level = curLvl;
+      changed = true;
+    } else {
+      var fromXp = catLevelFromXp(state.cat.xp);
+      if (state.cat.level !== fromXp) { state.cat.level = fromXp; changed = true; }
+    }
+    if (typeof state.cat.maxRewardedLvl !== "number" || !isFinite(state.cat.maxRewardedLvl) || state.cat.maxRewardedLvl < state.cat.level) {
+      state.cat.maxRewardedLvl = state.cat.level;
+      changed = true;
+    }
+    if (typeof state.cat.missionsDone !== "number" || !isFinite(state.cat.missionsDone) || state.cat.missionsDone < 0) {
+      state.cat.missionsDone = 0;
+      changed = true;
+    }
+  }
+  if (typeof state.lvlBonusMax !== "number" || !isFinite(state.lvlBonusMax)) {
+    state.lvlBonusMax = lvlOf(state.xp || 0);
+    changed = true;
+  }
+  if (state.gamifVer !== GAMIF_VER) {
+    state.gamifVer = GAMIF_VER;
+    // ثبت بی‌صدای دستاوردهایی که کاربر از قبل واجد شرایطشان بوده تا پاداش تکراری/اسپم نگیرد
+    try { renderBadges({ silent: true }); } catch (e) {}
+    changed = true;
+  }
+  if (changed) saveState();
+  return changed;
+}
+
 function renderCat() {
   ensureCat();
+  if (state.gamifVer !== GAMIF_VER || typeof state.cat.xp !== "number") migrateGamificationV4();
   if (!$("catArena")) return;
   var cat = state.cat;
-  var stage = catStage(cat);
-  var level = catLevel(cat);
+  var prog = catProgress(cat);
+  var stage = prog.stage;
+  var level = prog.level;
   var daily = dayStats(todayKey());
-  var levelPct = daily.pct || 0;
   $("catNameTxt").textContent = cat.name ? cat.name : "گربه من";
   $("catStageLbl").textContent = "مرحله " + toFa(stage + 1) + " از " + toFa(CAT_STAGES.length) + ": " + CAT_STAGES[stage].name + " — " + CAT_STAGES[stage].hint;
-  // 😺 حال گربه — متن ملایم و بدون فشار
+
+  // نشان پرستیژ برای سطح ۱۰ و بالاتر
+  var pBadge = $("catPrestigeBadge");
+  if (pBadge) {
+    var pTitle = catPrestigeTitle(level);
+    if (pTitle) { pBadge.textContent = pTitle; pBadge.style.display = "inline-block"; }
+    else { pBadge.style.display = "none"; }
+  }
+
+  // بنر پیش‌نمایش زنده فروشگاه
+  var pBan = $("catPreviewBanner");
+  if (pBan) {
+    if (catPreview && catPreview.item) {
+      pBan.textContent = "";
+      var ps = document.createElement("span");
+      ps.textContent = "👁 پیش‌نمایش: " + catPreview.item.icon + " " + catPreview.item.name;
+      var pb = document.createElement("button");
+      pb.type = "button";
+      pb.textContent = "بستن پیش‌نمایش";
+      pb.addEventListener("click", catClearPreview);
+      pBan.appendChild(ps);
+      pBan.appendChild(pb);
+      pBan.style.display = "flex";
+    } else {
+      pBan.style.display = "none";
+    }
+  }
+
+  // 😺 حال گربه
   var moodNow = catMoodInfo(cat);
   var moodEl = $("catMood");
   if (moodEl) {
@@ -6420,28 +6746,77 @@ function renderCat() {
     moodEl.appendChild(moodIco);
     moodEl.appendChild(moodTxt);
   }
+
+  // نوار XP اختصاصی رشد گربه
   $("catLevelNum").textContent = toFa(level);
-  $("catLevelFill").style.width = levelPct + "%";
-  $("catLevelPct").textContent = daily.total ? toFa(daily.done) + "/" + toFa(daily.total) : "—";
+  $("catLevelFill").style.width = prog.pct + "%";
+  $("catLevelPct").textContent = toFa(prog.pct) + "٪";
+  if ($("catStagesDoneLbl")) $("catStagesDoneLbl").textContent = "مراحل تکامل: " + toFa(prog.stagesDone) + " از " + toFa(CAT_STAGES.length);
+  if ($("catXpLbl")) $("catXpLbl").textContent = toFa(prog.curInLevel) + " از " + toFa(prog.needInLevel) + " XP گربه";
+  if ($("catXpRemainLbl")) $("catXpRemainLbl").textContent = toFa(prog.remaining) + " XP تا سطح " + toFa(level + 1);
   var levelTrack = $("catLevelFill").parentNode;
-  levelTrack.setAttribute("aria-valuenow", String(levelPct));
-  levelTrack.setAttribute("aria-valuetext", "امروز " + toFa(daily.done) + " از " + toFa(daily.total) + " کار");
+  levelTrack.setAttribute("aria-valuenow", String(prog.pct));
+  levelTrack.setAttribute("aria-valuetext", toFa(prog.curInLevel) + " از " + toFa(prog.needInLevel) + " XP گربه");
+
   var goal = $("catDailyGoal");
   if (goal) {
-    var bankedLevels = Math.max(0, cat.levelDebt || 0);
     goal.className = "cat-daily-goal" + (cat.levelDay === todayKey() ? " done" : "");
-    if (cat.levelDay === todayKey()) goal.textContent = "✅ لول امروز گرفته شد؛ فرصت‌های ذخیره‌شده هم پرداخت شدند. فردا دوباره!";
-    else if (!daily.total) goal.textContent = bankedLevels ? toFa(bankedLevels) + " لول ذخیره‌شده داری؛ برای دریافتشان حداقل یک کار برای امروز اضافه کن و همه را کامل کن." : "برای لول بعد، حداقل یک کار برای امروز اضافه کن و همه را کامل کن.";
-    else goal.textContent = (bankedLevels ? toFa(bankedLevels) + " لول ذخیره‌شده داری؛ " : "") + "همه‌ی کارهای امروز را کامل کن: " + toFa(daily.done) + " از " + toFa(daily.total);
+    if (cat.levelDay === todayKey()) goal.textContent = "✅ پاداش ویژه‌ی تکمیل امروز (+۲۵ XP گربه و +۱۰ سکه) دریافت شد! با کارهای بیشتر، بازی ذهن، پومودورو و مراقبت همچنان XP گربه می‌گیری.";
+    else if (!daily.total) goal.textContent = "تکمیل همه‌ی کارهای امروز: +۲۵ XP ویژه رشد گربه و +۱۰ سکه (علاوه بر XP هر کار، مأموریت و پومودورو).";
+    else goal.textContent = "پاداش ویژه تکمیل روز (" + toFa(daily.done) + " از " + toFa(daily.total) + " کار): +۲۵ XP رشد گربه و +۱۰ سکه";
   }
+
+  // پیش‌نمایش مرحله بعدی تکامل (یا پرستیژ پس از مرحله ۱۰)
+  var nextCard = $("catNextEvoCard");
+  if (nextCard) {
+    nextCard.textContent = "";
+    var nh = document.createElement("h3");
+    nh.className = "section-title";
+    nh.textContent = stage < CAT_STAGES.length - 1 ? "مرحله بعدی تکامل" : "رشد فراتر از افسانه (پرستیژ)";
+    nextCard.appendChild(nh);
+    var nw = document.createElement("div");
+    nw.className = "cat-next-evo";
+    var nextStageIdx = Math.min(CAT_STAGES.length - 1, stage + 1);
+    var nImg = document.createElement("img");
+    nImg.className = "cat-next-thumb" + (stage < CAT_STAGES.length - 1 ? " locked-blur" : "");
+    var nBase = "cat-stage-" + (nextStageIdx + 1 < 10 ? "0" + (nextStageIdx + 1) : String(nextStageIdx + 1));
+    nImg.src = nBase + ".webp";
+    nImg.alt = CAT_STAGES[nextStageIdx].name;
+    nImg.onerror = function () { if (!nImg.dataset.fb) { nImg.dataset.fb = "1"; nImg.src = nBase + ".jpg"; } };
+    var nInfo = document.createElement("div");
+    nInfo.className = "cat-next-info";
+    var nb = document.createElement("b");
+    var nsm = document.createElement("small");
+    var nrew = document.createElement("span");
+    nrew.className = "cat-next-reward";
+    if (stage < CAT_STAGES.length - 1) {
+      nb.textContent = "مرحله " + toFa(nextStageIdx + 1) + ": " + CAT_STAGES[nextStageIdx].name + " (" + CAT_STAGES[nextStageIdx].unlock + ")";
+      nsm.textContent = CAT_STAGES[nextStageIdx].hint + " · فقط " + toFa(prog.remaining) + " XP گربه تا باز شدن";
+      nrew.textContent = "🎁 " + CAT_STAGES[nextStageIdx].reward;
+    } else {
+      var nextMilestone = level < 15 ? 15 : level < 20 ? 20 : level < 30 ? 30 : level + 5;
+      nb.textContent = "سطح بعدی: سطح " + toFa(level + 1) + " · هدف بعدی: سطح " + toFa(nextMilestone);
+      nsm.textContent = "همه‌ی ۱۰ ظاهر تکامل باز شدند! با بالا رفتن سطح، عنوان‌های ویژه، هاله‌ی طلایی و سکه‌ی ارتقا می‌گیری (" + toFa(prog.remaining) + " XP تا سطح بعد).";
+      nrew.textContent = "🎁 +۱۵ سکه در هر سطح + عنوان‌های پرستیژ";
+    }
+    nInfo.appendChild(nb);
+    nInfo.appendChild(nsm);
+    nInfo.appendChild(nrew);
+    nw.appendChild(nImg);
+    nw.appendChild(nInfo);
+    nextCard.appendChild(nw);
+  }
+
   var hint = $("catActionsHint");
-  if (hint) hint.textContent = "سطح " + toFa(level) + " · هزینه مراقبت +" + toFa(Math.round((catCostMultiplier() - 1) * 100)) + "٪ · 🔥 استمرار مراقبت: " + toFa((state.catCare && state.catCare.streak) || 0) + " روز (رکورد " + toFa((state.catCare && state.catCare.best) || 0) + ")";
-  // 🏠 اتاق گربه — دیوار، کف و دکورها
+  if (hint) hint.textContent = "هر مراقبت: +۴ XP گربه و +۲ XP حساب · قیمت‌ها ثابت و شفاف · 🔥 استمرار مراقبت: " + toFa((state.catCare && state.catCare.streak) || 0) + " روز (رکورد " + toFa((state.catCare && state.catCare.best) || 0) + ")";
+
+  // 🏠 اتاق گربه — دیوار، کف، دکورها (+ پیش‌نمایش زنده در صورت انتخاب)
   var arena = $("catArena");
   arena.textContent = "";
   var room = document.createElement("div");
-  room.className = "cat-room";
-  var decorList = cat.decor || [];
+  room.className = "cat-room" + (level >= 10 ? " prestige-aura" : "");
+  var decorList = (cat.decor || []).slice();
+  if (catPreview && catPreview.kind === "dec" && decorList.indexOf(catPreview.item.id) === -1) decorList.push(catPreview.item.id);
   for (var di = 0; di < CAT_DECOR.length; di++) {
     if (decorList.indexOf(CAT_DECOR[di].id) === -1) continue;
     var dspan = document.createElement("span");
@@ -6452,7 +6827,7 @@ function renderCat() {
   }
   var wrap = document.createElement("div");
   wrap.className = "cat-art cat-pettable";
-  wrap.title = "کلیک = نوازش";
+  wrap.title = "کلیک = نوازش رایگان";
   var img = document.createElement("img");
   var catBase = "cat-stage-" + (stage + 1 < 10 ? "0" + (stage + 1) : String(stage + 1));
   img.src = catBase + ".webp";
@@ -6474,8 +6849,9 @@ function renderCat() {
     zz.textContent = "💤";
     wrap.appendChild(zz);
   }
-  // 👗 لباس‌ها روی خود گربه
-  var clothesList = cat.clothes || [];
+  // 👗 لباس‌ها روی خود گربه (+ پیش‌نمایش زنده)
+  var clothesList = (cat.clothes || []).slice();
+  if (catPreview && catPreview.kind === "cl" && clothesList.indexOf(catPreview.item.id) === -1) clothesList.push(catPreview.item.id);
   for (var cl2 = 0; cl2 < CAT_CLOTHES.length; cl2++) {
     if (clothesList.indexOf(CAT_CLOTHES[cl2].id) === -1) continue;
     var cspan = document.createElement("span");
@@ -6484,7 +6860,8 @@ function renderCat() {
     cspan.title = CAT_CLOTHES[cl2].name;
     wrap.appendChild(cspan);
   }
-  var ownedToys = cat.toys || [];
+  var ownedToys = (cat.toys || []).slice();
+  if (catPreview && catPreview.kind === "toy" && ownedToys.indexOf(catPreview.item.id) === -1) ownedToys.push(catPreview.item.id);
   if (ownedToys.length) {
     var tb = document.createElement("div");
     tb.className = "cat-toys";
@@ -6496,10 +6873,10 @@ function renderCat() {
     }
     if (tb.childNodes.length) wrap.appendChild(tb);
   }
-  // واکنش به لمس — رایگان و فقط نمایشی (لمس اتفاقی دیگر سکه خرج نمی‌کند؛ محبتِ واقعی با دکمه‌ی «محبت»)
   wrap.addEventListener("click", function () { catTapPurr(); });
   arena.appendChild(room);
   room.appendChild(wrap);
+
   // 🎁 مأموریت مراقبت امروز
   var mBox = $("catMissionBox");
   if (mBox) {
@@ -6513,10 +6890,10 @@ function renderCat() {
     var mTxt = document.createElement("div");
     mTxt.className = "cat-mission-txt";
     var mT1 = document.createElement("b");
-    mT1.textContent = "مأموریت مراقبت امروز: " + mdef.txt;
+    mT1.textContent = mdef.txt;
     var mT2 = document.createElement("small");
     if (mst && mst.done && mst.day === todayKey()) {
-      mT2.textContent = "✅ انجام شد — پاداش گرفتی";
+      mT2.textContent = "✅ انجام شد — +" + toFa(mdef.coins) + " سکه، +" + toFa(mdef.xp) + " XP حساب و +" + toFa(mdef.catXp || 15) + " XP گربه دریافت شد";
     } else {
       var progTxt = "";
       if (mdef.need) {
@@ -6541,7 +6918,7 @@ function renderCat() {
         }
         progTxt = parts2.join(" یا ");
       }
-      mT2.textContent = "پیشرفت: " + progTxt + " — پاداش " + toFa(mdef.coins) + " سکه و " + toFa(mdef.xp) + " XP";
+      mT2.textContent = "پیشرفت: " + progTxt + " · پاداش: +" + toFa(mdef.coins) + " سکه، +" + toFa(mdef.xp) + " XP و +" + toFa(mdef.catXp || 15) + " XP گربه";
     }
     mTxt.appendChild(mT1);
     mTxt.appendChild(mT2);
@@ -6555,7 +6932,7 @@ function renderCat() {
   st.appendChild(catStatRow("⚡", "انرژی", cat.e, "linear-gradient(90deg,#fbbf24,#f59e0b)"));
   st.appendChild(catStatRow("😊", "شادی", cat.j, "linear-gradient(90deg,#4ade80,#22c55e)"));
   st.appendChild(catStatRow("🧼", "تمیزی", cat.c, "linear-gradient(90deg,#38bdf8,#0ea5e9)"));
-  // دکمه‌ها
+  // دکمه‌های مراقبت با شفافیت هزینه، اثر و سقف باقی‌مانده
   var acts = $("catActions");
   acts.textContent = "";
   for (var a = 0; a < CAT_ACTIONS.length; a++) {
@@ -6567,24 +6944,29 @@ function renderCat() {
     if (left <= 0 || (state.coins || 0) < cost) b.className += " dim";
     if (left <= 0) b.disabled = true;
     b.innerHTML = '<span class="cai">' + act.ico + '</span><span class="can">' + act.name + '</span>' +
-      '<span class="cac">' + COIN_ICON + '<b>' + toFa(cost) + '</b></span>';
+      '<span class="cac">' + COIN_ICON + '<b>' + toFa(cost) + '</b></span>' +
+      '<span class="cam">+' + toFa(act.gain) + ' ' + (act.statIco || '') + ' · باقی ' + toFa(left) + '</span>';
     (function (def) { b.addEventListener("click", function () { catDoAction(def.id); }); })(act);
     acts.appendChild(b);
   }
-  // پیشرفت رشد
+  // سابقه رشد
   var devLbl = $("catDevLbl");
   if (devLbl) {
-    var txt = "🌱 رشد تجربه‌ای: " + toFa(cat.dev || 0) + " · سطح گربه بدون سقف و فقط با کامل‌کردن کارهای روز";
-    if (stage >= CAT_STAGES.length - 1) txt += " · بالاترین ظاهر";
+    var txt = "🌱 مجموع XP رشد گربه: " + toFa(prog.xp) + (cat.dev ? " · سابقه قدیمی: " + toFa(cat.dev) : "");
     devLbl.textContent = txt;
   }
-  // فروشگاه سه‌بخشی: اسباب‌بازی / لباس / دکور اتاق
+  // فروشگاه سه‌بخشی حرفه‌ای
   var shop = $("catShop");
   shop.textContent = "";
-  var shopTitle = document.createElement("div");
-  shopTitle.style.cssText = "font-size:.8rem;font-weight:bold;color:var(--muted);margin-bottom:4px";
-  shopTitle.textContent = "🛒 فروشگاه گربه — سکه از تیک کارها، پومودورو، بازی ذهن و مأموریت‌ها";
+  var shopTitle = document.createElement("h3");
+  shopTitle.className = "section-title";
+  shopTitle.textContent = "🛒 فروشگاه لباس، اسباب‌بازی و دکور";
   shop.appendChild(shopTitle);
+  var shopHint = document.createElement("p");
+  shopHint.className = "card-hint";
+  shopHint.style.marginBottom = "8px";
+  shopHint.textContent = "روی «👁» بزن تا قبل از خرید روی گربه یا اتاق پیش‌نمایش ببینی. هر خرید +۱۰ XP گربه و +۸ XP حساب می‌دهد.";
+  shop.appendChild(shopHint);
   shop.appendChild(catShopGroup("🧸 اسباب‌بازی", TOYS, cat.toys || [], "toy"));
   shop.appendChild(catShopGroup("👗 لباس و اکسسوری", CAT_CLOTHES, cat.clothes || [], "cl"));
   shop.appendChild(catShopGroup("🪴 دکور اتاق", CAT_DECOR, cat.decor || [], "dec"));
@@ -6595,6 +6977,31 @@ function renderCat() {
     nmBtn.addEventListener("click", catNameAsk);
     shop.appendChild(nmBtn);
   }
+  // 🏅 دستاوردهای گربه
+  var achGrid = $("catAchGrid");
+  if (achGrid) {
+    achGrid.textContent = "";
+    for (var bi2 = 0; bi2 < BADGES.length; bi2++) {
+      var bd2 = BADGES[bi2];
+      if (!bd2.catAch) continue;
+      var unlocked = !!state.badges[bd2.id];
+      var itemEl = document.createElement("div");
+      itemEl.className = "cat-ach-item " + (unlocked ? "unlocked" : "locked");
+      var icoEl = document.createElement("span");
+      icoEl.className = "cat-ach-ico";
+      icoEl.textContent = unlocked ? bd2.icon : "🔒";
+      var txtEl = document.createElement("div");
+      var bEl = document.createElement("b");
+      bEl.textContent = bd2.name;
+      var sEl = document.createElement("small");
+      sEl.textContent = bd2.hint + (bd2.rewardCoins ? " · +" + toFa(bd2.rewardCoins) + " سکه" : "");
+      txtEl.appendChild(bEl);
+      txtEl.appendChild(sEl);
+      itemEl.appendChild(icoEl);
+      itemEl.appendChild(txtEl);
+      achGrid.appendChild(itemEl);
+    }
+  }
   // 📜 تاریخچه رشد
   var logBody = $("catLogBody");
   if (logBody) {
@@ -6603,7 +7010,7 @@ function renderCat() {
     if (!log.length) {
       var le = document.createElement("div");
       le.className = "plan-empty";
-      le.textContent = "هنوز رویدادی ثبت نشده — با اولین ارتقای مرحله یا خرید، این‌جا پر می‌شود 🌱";
+      le.textContent = "هنوز رویدادی ثبت نشده — با اولین ارتقای سطح یا خرید، این‌جا پر می‌شود 🌱";
       logBody.appendChild(le);
     }
     for (var lg = 0; lg < log.length && lg < 20; lg++) {
@@ -6626,54 +7033,111 @@ function renderCat() {
   }
 }
 
-// خرید مشترک اسباب‌بازی/لباس/دکور — با تأیید ضمنی کلیک و بررسی سکه
+// خرید مشترک اسباب‌بازی/لباس/دکور — با بررسی شرط باز شدن و موجودی سکه
 function catBuyItem(kind, item) {
   ensureCat();
   var arr = kind === "cl" ? state.cat.clothes : kind === "dec" ? state.cat.decor : state.cat.toys;
-  if (!arr) return;
-  if (arr.indexOf(item.id) !== -1) return;
+  if (!arr) return false;
+  if (arr.indexOf(item.id) !== -1) return false;
+  var ul = catItemUnlocked(item, state.cat);
+  if (!ul.ok) { catMsg("🔒 " + ul.reason); return false; }
   var price = catItemCost(item.price);
-  if ((state.coins || 0) < price) { catMsg("سکه کمه! کارها و مأموریت‌ها رو انجام بده"); return; }
+  if ((state.coins || 0) < price) { catMsg("سکه کافی نیست! (" + toFa(price - (state.coins || 0)) + " سکه کم داری)"); return false; }
   state.coins -= price;
-  logTx("coins", -price, "خرید گربه: " + item.name);
+  logTx("coins", -price, "خرید گربه: " + item.name, state.coins);
   arr.push(item.id);
+  if (catPreview && catPreview.item && catPreview.item.id === item.id) catPreview = null;
   state.cat.j = Math.min(100, state.cat.j + 6);
-  catLogPush(item.icon, item.name + " خریدی");
+  catLogPush(item.icon, item.name + " خریدی (-" + toFa(price) + " سکه)");
   saveState();
   addXp(8, "خرید برای گربه");
+  addCatXp(10, "خرید برای گربه: " + item.name);
   renderCat();
   renderXpBits();
-  catMsg(item.name + " خریدی! گربه‌ات ذوق کرد 🎉");
+  catMsg(item.name + " خریدی! گربه‌ات ذوق کرد (+۱۰ XP گربه) 🎉");
   catFx("🎁", 4);
   haptic([20, 40, 20]);
+  return true;
 }
 
-// یک گروه فروشگاه با چیپ‌ها
+// یک گروه فروشگاه با کارت‌های حرفه‌ای (قیمت، وضعیت، شرط بازشدن، پیش‌نمایش)
 function catShopGroup(title, catalog, owned, kind) {
   var box = document.createElement("div");
   var lbl = document.createElement("div");
-  lbl.style.cssText = "font-size:.72rem;font-weight:700;color:var(--muted);margin:8px 0 4px";
+  lbl.style.cssText = "font-size:.76rem;font-weight:700;color:var(--muted);margin:10px 0 4px";
   lbl.textContent = title;
   box.appendChild(lbl);
-  var rowG = document.createElement("div");
-  rowG.className = "cat-shop-row";
+  var grid = document.createElement("div");
+  grid.className = "shop-grid";
+  var coinsNow = state.coins || 0;
   for (var gi = 0; gi < catalog.length; gi++) {
     var item = catalog[gi];
     var own = owned.indexOf(item.id) !== -1;
+    var ul = catItemUnlocked(item, state.cat);
     var price = catItemCost(item.price);
-    var chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "toy-chip" + (own ? " own" : "");
-    chip.innerHTML = item.icon + " " + item.name + (own ? " ✔" : " — " + COIN_ICON + toFa(price));
-    chip.title = item.name;
-    if (!own) {
-      (function (it, k) {
-        chip.addEventListener("click", function () { catBuyItem(k, it); });
-      })(item, kind);
+    var canAfford = coinsNow >= price;
+    var card = document.createElement("div");
+    card.className = "shop-card" + (own ? " owned" : (!ul.ok ? " locked" : ""));
+    var top = document.createElement("div");
+    top.className = "shop-card-top";
+    var ico = document.createElement("div");
+    ico.className = "shop-ico";
+    ico.textContent = item.icon;
+    var meta = document.createElement("div");
+    meta.className = "shop-meta";
+    var nm = document.createElement("b");
+    nm.textContent = item.name;
+    var st = document.createElement("small");
+    st.textContent = own ? "خریداری‌شده ✔" : ("قیمت: " + toFa(price) + " سکه");
+    meta.appendChild(nm);
+    meta.appendChild(st);
+    top.appendChild(ico);
+    top.appendChild(meta);
+    card.appendChild(top);
+    if (!own && !ul.ok) {
+      var cond = document.createElement("div");
+      cond.className = "shop-cond";
+      cond.textContent = "🔒 " + ul.reason;
+      card.appendChild(cond);
+    } else if (!own && !canAfford) {
+      var lack = document.createElement("div");
+      lack.className = "shop-cond";
+      lack.textContent = toFa(price - coinsNow) + " سکه کم داری";
+      card.appendChild(lack);
     }
-    rowG.appendChild(chip);
+    var btns = document.createElement("div");
+    btns.className = "shop-btns";
+    if (own) {
+      var okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "shop-buy-btn owned-btn";
+      okBtn.disabled = true;
+      okBtn.textContent = "✔ در مجموعه";
+      btns.appendChild(okBtn);
+    } else {
+      var buyBtn = document.createElement("button");
+      buyBtn.type = "button";
+      buyBtn.className = "shop-buy-btn";
+      buyBtn.disabled = !ul.ok || !canAfford;
+      buyBtn.textContent = !ul.ok ? "🔒 قفل" : (!canAfford ? "سکه کم" : "خرید (" + toFa(price) + ")");
+      (function (it, k) {
+        buyBtn.addEventListener("click", function () { catBuyItem(k, it); });
+      })(item, kind);
+      var prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "shop-prev-btn";
+      prevBtn.title = "پیش‌نمایش روی گربه";
+      prevBtn.textContent = "👁";
+      (function (it, k) {
+        prevBtn.addEventListener("click", function () { catPreviewItem(k, it); });
+      })(item, kind);
+      btns.appendChild(buyBtn);
+      btns.appendChild(prevBtn);
+    }
+    card.appendChild(btns);
+    grid.appendChild(card);
   }
-  box.appendChild(rowG);
+  box.appendChild(grid);
   return box;
 }
 
@@ -6725,7 +7189,7 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
     catMsg("سکه کافی نداری — بازی کن، کار تیک بزن یا مأموریت بگیر تا سکه بیاد");
     return false;
   }
-  if (cost) { state.coins -= cost; logTx("coins", -cost, "مراقبت گربه: " + (def ? def.name : stat)); }
+  if (cost) { state.coins -= cost; logTx("coins", -cost, "مراقبت گربه: " + (def ? def.name : stat), state.coins); }
   if (def) {
     state.cat.actsDay = todayKey();
     if (!state.cat.acts) state.cat.acts = {};
@@ -6751,6 +7215,7 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
   }
   haptic(15);
   addXp(2, "مراقبت از گربه");
+  addCatXp(4, "مراقبت از گربه: " + (def ? def.name : stat));
   checkMissions();
   return true;
 }
@@ -6865,6 +7330,7 @@ function renderProfile() {
     st.appendChild(cell);
   }
   renderXpBits();
+  renderLedger();
 }
 
 function ensureProfile() {
@@ -8380,7 +8846,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.18.1";
+var APP_VER = "4.0.0";
 var pendingImport = null;
 var importTries = 0;
 
@@ -9466,13 +9932,20 @@ function mergeImport() {
       state.cat.c = Math.max(state.cat.c, inc.cat.c);
       if (typeof state.cat.dev !== "number" && typeof inc.cat.dev !== "number") state.cat.dev = null;
       else state.cat.dev = Math.max(state.cat.dev || 0, inc.cat.dev || 0);
+      if (typeof inc.cat.xp === "number") state.cat.xp = Math.max(state.cat.xp || 0, inc.cat.xp);
+      if (typeof inc.cat.maxRewardedLvl === "number") state.cat.maxRewardedLvl = Math.max(state.cat.maxRewardedLvl || 1, inc.cat.maxRewardedLvl);
+      state.cat.missionsDone = Math.max(state.cat.missionsDone || 0, inc.cat.missionsDone || 0);
       if (typeof inc.cat.level === "number" && inc.cat.level > (state.cat.level || 0)) state.cat.level = inc.cat.level;
       if (typeof inc.cat.levelDay === "string" && inc.cat.levelDay > (state.cat.levelDay || "")) state.cat.levelDay = inc.cat.levelDay;
       state.cat.petCarry = Math.max(state.cat.petCarry || 0, inc.cat.petCarry || 0);
       state.cat.levelDebt = Math.max(state.cat.levelDebt || 0, inc.cat.levelDebt || 0);
       if (inc.cat.levelDebtDay > (state.cat.levelDebtDay || "")) state.cat.levelDebtDay = inc.cat.levelDebtDay;
       if (!state.cat.name && inc.cat.name) state.cat.name = inc.cat.name;
-      for (var ty = 0; ty < inc.cat.toys.length; ty++) if (state.cat.toys.indexOf(inc.cat.toys[ty]) === -1) state.cat.toys.push(inc.cat.toys[ty]);
+      for (var ty = 0; ty < (inc.cat.toys || []).length; ty++) if (state.cat.toys.indexOf(inc.cat.toys[ty]) === -1) state.cat.toys.push(inc.cat.toys[ty]);
+      state.cat.clothes = state.cat.clothes || [];
+      for (var clm = 0; clm < (inc.cat.clothes || []).length; clm++) if (state.cat.clothes.indexOf(inc.cat.clothes[clm]) === -1) state.cat.clothes.push(inc.cat.clothes[clm]);
+      state.cat.decor = state.cat.decor || [];
+      for (var dcm = 0; dcm < (inc.cat.decor || []).length; dcm++) if (state.cat.decor.indexOf(inc.cat.decor[dcm]) === -1) state.cat.decor.push(inc.cat.decor[dcm]);
     }
   }
   if (!state.profile && inc.profile) state.profile = inc.profile;
@@ -9480,6 +9953,7 @@ function mergeImport() {
   if (!state.lastBackupAt || (inc.lastBackupAt && inc.lastBackupAt > state.lastBackupAt)) state.lastBackupAt = inc.lastBackupAt || state.lastBackupAt;
   if (!state.tz && inc.tz) state.tz = inc.tz;
   state = sanitize(state);
+  migrateGamificationV4();
   acctAfterLocalReplace();
   snapshotDay();
   saveState();
@@ -9804,6 +10278,9 @@ function sanitize(s) {
       playedToday: (typeof s.cat.playedToday === "number" && s.cat.playedToday >= 0 && s.cat.playedToday <= 30) ? Math.round(s.cat.playedToday) : 0,
       name: (typeof s.cat.name === "string" && s.cat.name.trim() && s.cat.name.length <= 20) ? s.cat.name.trim() : "",
       dev: (typeof s.cat.dev === "number" && isFinite(s.cat.dev) && s.cat.dev >= 0 && s.cat.dev <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.dev) : null,
+      xp: (typeof s.cat.xp === "number" && isFinite(s.cat.xp) && s.cat.xp >= 0 && s.cat.xp <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.xp) : null,
+      maxRewardedLvl: (typeof s.cat.maxRewardedLvl === "number" && isFinite(s.cat.maxRewardedLvl) && s.cat.maxRewardedLvl >= 1 && s.cat.maxRewardedLvl <= 100000) ? Math.round(s.cat.maxRewardedLvl) : null,
+      missionsDone: (typeof s.cat.missionsDone === "number" && isFinite(s.cat.missionsDone) && s.cat.missionsDone >= 0 && s.cat.missionsDone <= 100000) ? Math.round(s.cat.missionsDone) : 0,
       level: (typeof s.cat.level === "number" && isFinite(s.cat.level) && s.cat.level >= 1 && s.cat.level <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.level) : null,
       levelDay: (typeof s.cat.levelDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.cat.levelDay)) ? s.cat.levelDay : null,
       petCarry: (typeof s.cat.petCarry === "number" && isFinite(s.cat.petCarry) && s.cat.petCarry >= 0 && s.cat.petCarry <= Number.MAX_SAFE_INTEGER) ? Math.round(s.cat.petCarry) : 0,
@@ -9932,7 +10409,11 @@ function sanitize(s) {
         if (tv2 === true) { taClean[tai] = true; taN++; }
         else if (tv2 === "revoked") { taClean[tai] = "revoked"; taN++; }
         else if (tv2 && typeof tv2 === "object" && isFinite(Number(tv2.c)) && isFinite(Number(tv2.x))) {
-          taClean[tai] = { c: Math.max(0, Math.min(1000000, Math.round(Number(tv2.c)))), x: Math.max(0, Math.min(1000000, Math.round(Number(tv2.x)))) };
+          taClean[tai] = {
+            c: Math.max(0, Math.min(1000000, Math.round(Number(tv2.c)))),
+            x: Math.max(0, Math.min(1000000, Math.round(Number(tv2.x)))),
+            cx: isFinite(Number(tv2.cx)) ? Math.max(0, Math.min(1000000, Math.round(Number(tv2.cx)))) : 0
+          };
           taN++;
         }
       }
@@ -9970,9 +10451,9 @@ function sanitize(s) {
     var ledStart = Math.max(0, s.ledger.length - 200);
     for (var li = ledStart; li < s.ledger.length; li++) {
       var le = s.ledger[li];
-      if (!le || typeof le !== "object" || (le.cur !== "xp" && le.cur !== "coins")) continue;
+      if (!le || typeof le !== "object" || (le.cur !== "xp" && le.cur !== "coins" && le.cur !== "catXp")) continue;
       if (typeof le.amt !== "number" || !isFinite(le.amt) || Math.abs(le.amt) > 1000000) continue;
-      clean.ledger.push({
+      var ledObj = {
         id: (typeof le.id === "string" && le.id.length <= 40) ? le.id : "tx" + li,
         t: (typeof le.t === "number" && le.t > 0) ? Math.round(le.t) : 0,
         cur: le.cur,
@@ -9980,7 +10461,9 @@ function sanitize(s) {
         why: (typeof le.why === "string") ? le.why.slice(0, 60) : "",
         uid: (typeof le.uid === "string" && le.uid.length <= 128) ? le.uid : "local",
         ok: le.ok === true
-      });
+      };
+      if (typeof le.bal === "number" && isFinite(le.bal) && le.bal >= 0 && le.bal <= Number.MAX_SAFE_INTEGER) ledObj.bal = Math.round(le.bal);
+      clean.ledger.push(ledObj);
     }
   }
   // 📸 اسنپ‌شات روزانه تا آمار روزهای گذشته با تغییر لیست کارها عوض نشود
@@ -9999,6 +10482,7 @@ function sanitize(s) {
   clean.tab = (typeof s.tab === "string" && ["home", "club", "mind", "cat", "links", "profile"].indexOf(s.tab) !== -1) ? s.tab : "home";
   // نسخه‌بندی اسکیما + منطقه‌زمانی + تاریخ آخرین پشتیبان + وضعیت پومودورو
   clean.v = 2;
+  clean.gamifVer = (typeof s.gamifVer === "number" && isFinite(s.gamifVer) && s.gamifVer >= 1 && s.gamifVer <= 100) ? Math.round(s.gamifVer) : 0;
   clean.tz = (typeof s.tz === "string" && /^[A-Za-z0-9_\/+.-]{2,48}$/.test(s.tz)) ? s.tz : null;
   clean.lastBackupAt = (typeof s.lastBackupAt === "number" && s.lastBackupAt > 1000000000000 && s.lastBackupAt < 4102444800000) ? Math.round(s.lastBackupAt) : null;
   clean.accountUid = (typeof s.accountUid === "string" && /^[A-Za-z0-9_-]{8,128}$/.test(s.accountUid)) ? s.accountUid : null;
@@ -10523,6 +11007,21 @@ if (bootEncrypted) {
   for (var sb = 0; sb < subBtns.length; sb++) {
     (function (b) { b.addEventListener("click", function () { switchTab(b.dataset.subtab); }); })(subBtns[sb]);
   }
+  var lfWrap = $("ledgerFilters");
+  if (lfWrap) {
+    var lfBtns = lfWrap.querySelectorAll("button");
+    for (var lfi = 0; lfi < lfBtns.length; lfi++) {
+      (function (b) { b.addEventListener("click", function () { renderLedger(b.dataset.lf); }); })(lfBtns[lfi]);
+    }
+  }
+  if ($("catOpenLedger")) $("catOpenLedger").addEventListener("click", function () {
+    switchTab("profile");
+    setTimeout(function () {
+      var lc = $("ledgerCard");
+      if (lc) lc.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  });
+  try { migrateGamificationV4(); } catch (e) {}
   if ($("copyAppLink")) $("copyAppLink").addEventListener("click", function () {
     var url = appBaseUrl();
     if (navigator.clipboard && navigator.clipboard.writeText) {

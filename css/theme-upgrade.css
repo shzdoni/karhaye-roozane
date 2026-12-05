@@ -560,3 +560,383 @@ a.footer-btn {
     left: 28px;
   }
 }
+
+
+/* ==========================================================================
+   🎮 سیستم گیمیفیکیشن حرفه‌ای v4.0.0 (گربه، فروشگاه، دفترکل، پاداش یکپارچه)
+   ========================================================================== */
+
+/* نوار سقف روزانه سکه کارها */
+.task-cap-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.task-cap-box .task-cap-note {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+.task-cap-box .task-cap-note.full {
+  color: #b45309;
+}
+.task-cap-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin: 7px 0 6px;
+}
+.task-cap-bar-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  transition: width 0.35s ease;
+}
+.task-cap-sub {
+  font-size: 0.68rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+html[data-theme="dark"] .task-cap-box {
+  background: #0f172a;
+  border-color: #27354f;
+}
+html[data-theme="dark"] .task-cap-box .task-cap-note.full {
+  color: #fcd34d;
+}
+
+/* صفحه گربه — کارت‌های تفکیک‌شده */
+.cat-hero-head,
+.cat-sec-head,
+.cat-xp-top,
+.cat-xp-meta,
+.cat-wallet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cat-hero-head { margin-bottom: 10px; }
+.cat-stage-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; line-height: 1.6; }
+.cat-prestige-badge {
+  background: linear-gradient(135deg, #f59e0b, #ec4899);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28);
+}
+.cat-room.prestige-aura {
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55), 0 0 24px rgba(168, 85, 247, 0.25);
+}
+.cat-preview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--primary-light);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  font-size: 0.78rem;
+  color: var(--text);
+}
+.cat-preview-banner button {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.cat-wallet-foot {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.link-mini-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.link-mini-btn:hover { border-color: var(--primary); }
+html[data-theme="dark"] .link-mini-btn { background: #0f172a; color: #a5b4fc; }
+
+.cat-stages-done { font-size: 0.76rem; font-weight: 700; color: var(--primary); }
+.cat-xp-meta { margin-top: 6px; font-size: 0.74rem; color: var(--muted); }
+.cat-xp-meta span:first-child { font-weight: 700; color: var(--text); }
+
+/* پیش‌نمایش مرحله بعدی تکامل */
+.cat-next-evo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cat-next-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  flex: none;
+}
+.cat-next-thumb.locked-blur { filter: saturate(0.75) brightness(0.95); }
+.cat-next-info { flex: 1; min-width: 0; }
+.cat-next-info b { display: block; font-size: 0.88rem; color: var(--text); }
+.cat-next-info small { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 3px; line-height: 1.6; }
+.cat-next-reward {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-warm);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #92400e;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+html[data-theme="dark"] .cat-next-reward { color: #fde68a; }
+
+/* دکمه‌های مراقبت با شفافیت هزینه، باقی‌مانده و اثر */
+.cat-act .cam {
+  font-size: 0.64rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* فروشگاه حرفه‌ای گربه */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+@media (max-width: 380px) {
+  .shop-grid { grid-template-columns: 1fr; }
+}
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+}
+.shop-card.owned {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: var(--success-light);
+}
+.shop-card.locked {
+  opacity: 0.82;
+}
+.shop-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shop-ico {
+  font-size: 1.55rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 1px solid var(--border);
+}
+.shop-meta { flex: 1; min-width: 0; }
+.shop-meta b { display: block; font-size: 0.82rem; color: var(--text); }
+.shop-meta small { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+.shop-cond {
+  font-size: 0.68rem;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  padding: 3px 7px;
+  border-radius: 8px;
+}
+.shop-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+.shop-buy-btn,
+.shop-prev-btn {
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+.shop-buy-btn {
+  flex: 1;
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.shop-buy-btn:disabled {
+  background: var(--border);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.shop-buy-btn.owned-btn {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+}
+.shop-prev-btn {
+  background: var(--card);
+  color: var(--text);
+}
+html[data-theme="dark"] .shop-card { background: #0f172a; border-color: #27354f; }
+html[data-theme="dark"] .shop-card.owned { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); }
+html[data-theme="dark"] .shop-ico,
+html[data-theme="dark"] .shop-prev-btn { background: #1e293b; border-color: #334155; }
+html[data-theme="dark"] .shop-cond { color: #fcd34d; }
+
+/* دستاوردهای گربه */
+.cat-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cat-ach-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.74rem;
+}
+.cat-ach-item.unlocked {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: var(--surface-warm);
+}
+.cat-ach-item.locked { opacity: 0.65; }
+.cat-ach-ico { font-size: 1.25rem; flex: none; }
+.cat-ach-item b { display: block; color: var(--text); font-size: 0.76rem; }
+.cat-ach-item small { display: block; color: var(--muted); font-size: 0.66rem; }
+html[data-theme="dark"] .cat-ach-item { background: #0f172a; border-color: #27354f; }
+html[data-theme="dark"] .cat-ach-item.unlocked { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); }
+
+/* XP حساب کاربر */
+.xp-detail-line {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+/* تاریخچه امتیاز و سکه (Ledger) */
+.ledger-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.ledger-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.ledger-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex: none;
+}
+.ledger-main { flex: 1; min-width: 0; }
+.ledger-why { font-size: 0.8rem; font-weight: 600; color: var(--text); word-break: break-word; }
+.ledger-meta { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+.ledger-amt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  direction: ltr;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.ledger-amt.pos { background: rgba(16, 185, 129, 0.14); color: #047857; }
+.ledger-amt.neg { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+.ledger-amt.xp { background: rgba(99, 102, 241, 0.14); color: #4338ca; }
+.ledger-amt.catxp { background: rgba(236, 72, 153, 0.14); color: #be185d; }
+html[data-theme="dark"] .ledger-row { background: #0f172a; border-color: #27354f; }
+html[data-theme="dark"] .ledger-ico { background: #1e293b; border-color: #334155; }
+html[data-theme="dark"] .ledger-amt.pos { color: #6ee7b7; }
+html[data-theme="dark"] .ledger-amt.neg { color: #fca5a5; }
+html[data-theme="dark"] .ledger-amt.xp { color: #a5b4fc; }
+html[data-theme="dark"] .ledger-amt.catxp { color: #f9a8d4; }
+
+/* مودال پاداش یکپارچه ۳ ستونه */
+.reward-stats.reward-stats-3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.reward-stat.catxp {
+  border-color: #f9a8d4;
+  background: linear-gradient(180deg, #fff, #fdf2f8);
+  color: #be185d;
+}
+html[data-theme="dark"] .reward-stat.catxp {
+  background: rgba(236, 72, 153, 0.15);
+  border-color: rgba(244, 114, 182, 0.42);
+  color: #f9a8d4;
+}
+.reward-events {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(236, 72, 153, 0.12));
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.8;
+}

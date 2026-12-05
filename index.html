@@ -37,8 +37,8 @@
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.3">
-<link rel="stylesheet" href="css/styles.css?v=3.18.1">
-<link rel="stylesheet" href="css/theme-upgrade.css?v=3.18.1">
+<link rel="stylesheet" href="css/styles.css?v=4.0.0">
+<link rel="stylesheet" href="css/theme-upgrade.css?v=4.0.0">
 </head>
 <body>
 <div id="lockScreen">
@@ -161,7 +161,11 @@
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <span class="progress-label" id="progressPct">۰٪</span>
     </div>
-    <div class="task-cap-note" id="taskCapNote" aria-live="polite">سقف سکه تیک کارهای امروز: ۰ از ۳۰</div>
+    <div class="task-cap-box" id="taskCapBox">
+      <div class="task-cap-note" id="taskCapNote" aria-live="polite">سقف سکه تیک کارهای امروز: ۰ از ۳۰</div>
+      <div class="task-cap-bar"><div class="task-cap-bar-fill" id="taskCapFill"></div></div>
+      <div class="task-cap-sub" id="taskCapSub">پاداش هر کار: +۵ XP حساب · +۴ XP گربه · +۲ سکه (سایر منابع مانند مأموریت، بازی ذهن و پومودورو سقف جداگانه دارند)</div>
+    </div>
     <div class="celebrate" id="celebrate" style="display:none"></div>
 
     <div style="margin-top:10px">
@@ -507,33 +511,90 @@
     <button type="button" data-subtab="cat" class="active">🐱 گربه من</button>
     <button type="button" data-subtab="mind">🧠 چالش ذهن</button>
   </div>
-  <div class="card">
-    <h2 class="section-title"><span id="catNameTxt">گربه من</span></h2>
-    <div class="cat-wallet" aria-live="polite" aria-atomic="true">
+
+  <!-- ۱. نام و تصویر بزرگ گربه -->
+  <div class="card cat-hero-card">
+    <div class="cat-hero-head">
+      <div>
+        <h2 class="section-title" style="margin:0"><span id="catNameTxt">گربه من</span></h2>
+        <div id="catStageLbl" aria-live="polite" class="cat-stage-sub"></div>
+      </div>
+      <span class="cat-prestige-badge" id="catPrestigeBadge" style="display:none"></span>
+    </div>
+    <div id="catPreviewBanner" class="cat-preview-banner" style="display:none"></div>
+    <div class="cat-stage-wrap"><div id="catArena"></div><div id="catLevelFx"></div></div>
+    <div class="cat-msg" id="catMsg"></div>
+  </div>
+
+  <!-- ۲. موجودی سکه -->
+  <div class="card cat-wallet-card">
+    <div class="cat-wallet" aria-live="polite" aria-atomic="true" style="margin:0">
       <div class="cat-wallet-icon"><span class="gold-coin coin-lg" aria-hidden="true"></span></div>
       <div class="cat-wallet-copy">
-        <b>موجودی سکه</b>
-        <small>برای مراقبت و خرید اسباب‌بازی</small>
+        <b>موجودی سکه‌های طلایی</b>
+        <small>تنها واحد پولی مراقبت و فروشگاه گربه</small>
       </div>
       <b class="cat-wallet-value" id="catCoinsLbl">۰</b>
     </div>
-    <div id="catStageLbl" aria-live="polite" style="font-size:.78rem;color:var(--muted);margin-bottom:6px"></div>
-    <div class="cat-mood" id="catMood" aria-live="polite"></div>
-    <div class="cat-level-row" aria-live="polite">
+    <div class="cat-wallet-foot">
+      <span>همگام در تمام صفحات</span>
+      <button type="button" class="link-mini-btn" id="catOpenLedger">📜 تاریخچه سکه و امتیاز</button>
+    </div>
+  </div>
+
+  <!-- ۳. سطح و نوار XP رشد اختصاصی گربه -->
+  <div class="card cat-xp-card">
+    <div class="cat-xp-top">
       <span class="cat-level-pill">سطح <b id="catLevelNum">۱</b></span>
-      <div class="cat-level-track" role="progressbar" aria-label="پیشرفت لول روزانه گربه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cat-level-fill" id="catLevelFill" style="width:0%"></div></div>
+      <span class="cat-stages-done" id="catStagesDoneLbl">مرحله ۱ از ۱۰</span>
+    </div>
+    <div class="cat-level-row" aria-live="polite" style="margin-top:8px">
+      <div class="cat-level-track" role="progressbar" aria-label="پیشرفت XP رشد گربه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cat-level-fill" id="catLevelFill" style="width:0%"></div></div>
       <span class="cat-level-pct" id="catLevelPct">۰٪</span>
     </div>
-    <div class="cat-daily-goal" id="catDailyGoal">برای لول بعد، همه‌ی کارهای امروز را کامل کن.</div>
-    <div id="catMissionBox"></div>
-    <div class="cat-stage-wrap"><div id="catArena"></div><div id="catLevelFx"></div></div>
-    <div id="catStats"></div>
+    <div class="cat-xp-meta">
+      <span id="catXpLbl">۰ از ۴۰ XP گربه</span>
+      <span id="catXpRemainLbl">۴۰ XP تا سطح بعد</span>
+    </div>
+    <div class="cat-daily-goal" id="catDailyGoal">تکمیل همه کارهای امروز: +۲۵ XP ویژه رشد گربه و +۱۰ سکه</div>
     <div class="cat-dev" id="catDevLbl"></div>
-    <div class="cat-actions-hint" id="catActionsHint"></div>
+  </div>
+
+  <!-- ۴. پیش‌نمایش مرحله بعدی تکامل -->
+  <div class="card cat-next-card" id="catNextEvoCard"></div>
+
+  <!-- ۵. وضعیت سلامت، انرژی، شادی و تمیزی -->
+  <div class="card">
+    <div class="cat-sec-head">
+      <h3 class="section-title" style="margin:0">وضعیت گربه</h3>
+      <div class="cat-mood" id="catMood" aria-live="polite" style="margin:0"></div>
+    </div>
+    <div id="catStats"></div>
+  </div>
+
+  <!-- ۶. مأموریت مراقبت امروز -->
+  <div class="card">
+    <h3 class="section-title">مأموریت مراقبت امروز</h3>
+    <div id="catMissionBox" style="margin:0"></div>
+  </div>
+
+  <!-- ۷. دکمه‌های مراقبت -->
+  <div class="card">
+    <h3 class="section-title">مراقبت از گربه</h3>
+    <div class="cat-actions-hint" id="catActionsHint" style="margin-top:0"></div>
     <div class="cat-actions" id="catActions"></div>
-    <div class="cat-shop" id="catShop"></div>
-    <div class="cat-msg" id="catMsg"></div>
-    <details class="acc" style="margin-top:10px">
+  </div>
+
+  <!-- ۸. فروشگاه لباس، اسباب‌بازی و دکور -->
+  <div class="card">
+    <div class="cat-shop" id="catShop" style="margin-top:0"></div>
+  </div>
+
+  <!-- ۹. تاریخچه رشد و دستاوردهای گربه -->
+  <div class="card">
+    <h3 class="section-title">دستاوردهای گربه</h3>
+    <div class="cat-ach-grid" id="catAchGrid"></div>
+    <details class="acc" style="margin-top:12px;margin-bottom:0">
       <summary>📜 تاریخچه رشد گربه</summary>
       <div class="acc-body" id="catLogBody"></div>
     </details>
@@ -682,12 +743,25 @@
       <button type="button" class="mis-btn" id="pfSave">💾 ذخیره</button>
     </div>
     <div class="xp-line">
-      <span class="xp-lbl">⚡ سطح <b id="pfLvl">۱</b></span>
+      <span class="xp-lbl">⚡ سطح حساب <b id="pfLvl">۱</b></span>
       <div class="xp-bar"><div class="xp-fill" id="pfXpFill" style="width:0%"></div></div>
       <span class="xp-lbl" id="pfXpLbl">۰ XP</span>
     </div>
+    <div class="xp-detail-line" id="pfXpDetail">۰ از ۳۰ XP برای رسیدن به سطح ۲ (۰٪)</div>
     <div style="margin-top:8px"><span class="coin-chip"><span class="gold-coin" aria-hidden="true"></span><span id="pfCoinLbl">۰</span></span></div>
     <div class="pf-stats" id="pfStats"></div>
+  </div>
+
+  <div class="card" id="ledgerCard">
+    <h2 class="section-title">📜 تاریخچه امتیاز و سکه</h2>
+    <p class="card-hint" style="margin-bottom:8px">تمام دریافت‌ها و مصرف‌های سکه، XP حساب و XP رشد گربه به ترتیب زمان.</p>
+    <div class="ledger-filters" id="ledgerFilters" role="tablist" aria-label="فیلتر تراکنش‌ها">
+      <button type="button" class="chip active" data-lf="all">همه</button>
+      <button type="button" class="chip" data-lf="coin_in">سکه دریافتی (+)</button>
+      <button type="button" class="chip" data-lf="coin_out">سکه مصرفی (−)</button>
+      <button type="button" class="chip" data-lf="xp">XP حساب و گربه</button>
+    </div>
+    <div class="ledger-list" id="ledgerList"></div>
   </div>
 
   <div class="card">
@@ -849,7 +923,7 @@
       <p id="taskRewardTask"></p>
     </div>
     <div class="reward-body">
-      <div class="reward-stats">
+      <div class="reward-stats reward-stats-3">
         <div class="reward-stat coins">
           <span class="reward-icon"><span class="gold-coin coin-lg" aria-hidden="true"></span></span>
           <b id="taskRewardCoins">+۰</b>
@@ -858,9 +932,15 @@
         <div class="reward-stat xp">
           <span class="reward-icon">⚡</span>
           <b id="taskRewardXp">+۰</b>
-          <small>تجربه</small>
+          <small>XP حساب</small>
+        </div>
+        <div class="reward-stat catxp">
+          <span class="reward-icon">🐱</span>
+          <b id="taskRewardCatXp">+۰</b>
+          <small>XP گربه</small>
         </div>
       </div>
+      <div class="reward-events" id="taskRewardEvents" style="display:none"></div>
       <div class="reward-note" id="taskRewardNote"></div>
       <div class="reward-cap">
         <div class="reward-cap-row"><span>سقف سکه تیک کارهای امروز</span><b id="taskRewardCap">۰ از ۳۰</b></div>
@@ -874,7 +954,7 @@
   </div>
 </div>
 
-<script src="js/cf-adapter.js?v=3.18.1"></script>
-<script src="js/app.js?v=3.18.1"></script>
+<script src="js/cf-adapter.js?v=4.0.0"></script>
+<script src="js/app.js?v=4.0.0"></script>
 </body>
 </html>

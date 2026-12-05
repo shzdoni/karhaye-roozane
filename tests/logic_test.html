@@ -300,6 +300,80 @@
         }
         out("رفت‌وبرگشت g2j روی ۲۰۰ روز پیوسته", rtOk);
 
+        // ---- 🎮 تست‌های سیستم گیمیفیکیشن v4.0.0 (گربه، XP، سکه، فروشگاه، مهاجرت) ----
+        // ۱) شفافیت اقتصاد (بدون ضریب مخفی)
+        out("اقتصاد شفاف: catCoinMultiplier === 1 و catCostMultiplier === 1", w.catCoinMultiplier() === 1 && w.catCostMultiplier() === 1);
+
+        // ۲) مهاجرت امن داده‌های قدیمی (حفظ دقیق سطح، XP، سکه، dev و وسایل بدون لول‌آپ ناخواسته)
+        w.state.xp = 210;
+        w.state.coins = 140;
+        w.state.gamifVer = 0;
+        w.state.lvlBonusMax = undefined;
+        w.state.cat = { born: 1700000000000, h: 60, e: 55, j: 50, c: 50, toys: ["ball"], clothes: ["bell"], decor: [], last: Date.now(), day: w.todayKey(), careToday: 0, playedToday: 0, name: "میو", dev: 450, level: 5, levelDay: null, petCarry: 0, levelDebt: 0, levelDebtDay: w.todayKey(), acts: {}, actsDay: w.todayKey() };
+        var coinsBeforeMig = w.state.coins;
+        w.migrateGamificationV4();
+        out("مهاجرت v4: سطح گربه دقیقاً ۵ حفظ شد (بدون کاهش یا پرش)", w.catLevel(w.state.cat) === 5 && w.state.cat.xp === w.catXpFloor(5), "lvl=" + w.catLevel(w.state.cat) + ", xp=" + w.state.cat.xp);
+        out("مهاجرت v4: سابقه dev، سکه‌ها، XP حساب و وسایل دست‌نخورده ماندند", w.state.cat.dev === 450 && w.state.coins === coinsBeforeMig && w.state.xp === 210 && w.state.cat.toys.indexOf("ball") !== -1 && w.state.cat.clothes.indexOf("bell") !== -1);
+        var migAgain = w.migrateGamificationV4();
+        out("مهاجرت v4: idempotent (اجرای مجدد تغییری نمی‌دهد)", migAgain === false && w.state.coins === coinsBeforeMig);
+
+        // ۳) تفکیک XP حساب و XP گربه + لول‌آپ مستقل گربه
+        w.state.xp = 0; w.state.coins = 0; w.state.lvlBonusMax = 1; w.state.ledger = []; w.state.badges = {};
+        w.state.cat = { born: Date.now(), h: 30, e: 30, j: 30, c: 30, toys: [], clothes: [], decor: [], last: Date.now(), day: w.todayKey(), careToday: 0, playedToday: 0, name: "پیشی", dev: 0, xp: 0, level: 1, maxRewardedLvl: 1, missionsDone: 0, levelDay: null, petCarry: 0, levelDebt: 0, levelDebtDay: w.todayKey(), acts: {}, actsDay: w.todayKey() };
+        w.addXp(25, "تست XP حساب", { quiet: true });
+        out("تفکیک XP: افزایش XP حساب، XP گربه را تغییر نمی‌دهد", w.state.xp === 25 && w.state.cat.xp === 0);
+        w.addCatXp(39, "رشد آزمایشی", { quiet: true });
+        out("رشد گربه قبل از آستانه ۴۰: هنوز سطح ۱ با پیشرفت ۳۹/۴۰", w.catLevel(w.state.cat) === 1 && w.catProgress(w.state.cat).curInLevel === 39 && w.catProgress(w.state.cat).remaining === 1);
+        var coinsBeforeCatLvl = w.state.coins;
+        w.addCatXp(1, "رسیدن به سطح ۲", { quiet: true });
+        out("لول‌آپ گربه به سطح ۲ + تغییر مرحله به ۲ + پاداش ۲۰ سکه", w.catLevel(w.state.cat) === 2 && w.catStage(w.state.cat) === 1 && w.state.coins >= coinsBeforeCatLvl + 20, "lvl=" + w.catLevel(w.state.cat) + ", coins=" + w.state.coins);
+
+        // ۴) تکامل تا سطح ۱۰ و ادامه پس از سطح ۱۰ (پرستیژ)
+        w.state.cat.xp = w.catXpFloor(10); w.state.cat.level = 10; w.state.cat.maxRewardedLvl = 10;
+        out("مرحله ۱۰ (افسانه‌ای) و عنوان پرستیژ", w.catStage(w.state.cat) === 9 && w.catPrestigeTitle(10).length > 0);
+        w.addCatXp(w.catXpStep(10), "سطح ۱۱", { quiet: true });
+        out("ادامه لول‌آپ پس از مرحله ۱۰ (سطح ۱۱ با ظاهر مرحله ۱۰ و عنوان پرستیژ)", w.catLevel(w.state.cat) === 11 && w.catStage(w.state.cat) === 9 && w.catPrestigeTitle(11).indexOf("نگهبان") !== -1);
+
+        // ۵) تیک کار، پاداش کامل روز، جلوگیری از پاداش تکراری و برگشت متقارن
+        w.state.tasks = [{ id: 901, title: "کار اول", createdAt: Date.now() }, { id: 902, title: "کار دوم", createdAt: Date.now() }];
+        w.state.history = {}; w.state.tickAward = {}; w.state.fullDayAwarded = null;
+        w.state.taskCoinDay = w.todayKey(); w.state.taskCoinsEarned = 0;
+        w.state.xp = 0; w.state.coins = 0; w.state.lvlBonusMax = 1;
+        w.state.cat.xp = 0; w.state.cat.level = 1; w.state.cat.maxRewardedLvl = 1; w.state.cat.levelDay = null;
+        w.toggleDone(901, w.todayKey());
+        var after1Xp = w.state.xp, after1Coins = w.state.coins, after1CatXp = w.state.cat.xp;
+        out("تیک کار اول: +۵ XP حساب، +۴ XP گربه، +۲ سکه", after1Xp === 5 && after1Coins === 2 && after1CatXp === 4, "xp=" + after1Xp + ", c=" + after1Coins + ", cx=" + after1CatXp);
+        // لغو تیک: برگشت متقارن
+        w.toggleDone(901, w.todayKey());
+        out("لغو تیک کار اول: برگشت کامل سکه، XP حساب و XP گربه", w.state.xp === 0 && w.state.coins === 0 && w.state.cat.xp === 0);
+        // تیک دوباره همان کار: نباید پاداش تکراری بدهد
+        w.toggleDone(901, w.todayKey());
+        out("ضدپاداش تکراری: تیک مجدد همان کار پاداش دوباره نمی‌دهد", w.state.xp === 0 && w.state.coins === 0 && w.state.cat.xp === 0);
+        // تیک کار دوم → تکمیل همه‌ی کارهای امروز → پاداش ویژه تکمیل روز
+        w.toggleDone(902, w.todayKey());
+        out("تکمیل همه کارهای امروز: پاداش ویژه +۱۵ XP، +۲۵ XP گربه و +۱۰ سکه", w.state.xp >= 20 && w.state.cat.xp >= 29 && w.state.coins >= 12, "xp=" + w.state.xp + ", cx=" + w.state.cat.xp + ", c=" + w.state.coins);
+
+        // ۶) سقف روزانه سکه تیک کارها (۳۰ سکه)
+        w.state.taskCoinsEarned = 29;
+        var capRes = w.addTaskCoins(2, "تست سقف");
+        out("سقف روزانه سکه کارها (۳۰): فقط ۱ سکه باقی‌مانده پرداخت می‌شود", capRes.allowed === 1 && capRes.remaining === 0);
+
+        // ۷) فروشگاه: شرط بازشدن، سکه ناکافی، خرید موفق و ثبت در دفترکل
+        w.state.cat.xp = 0; w.state.cat.level = 1; w.state.cat.toys = []; w.state.coins = 500;
+        var lockedBuy = w.catBuyItem("toy", { id: "crown", icon: "👑", name: "تاج سلطنتی", price: 450, reqLevel: 10 });
+        out("فروشگاه: وسیله قفل‌شده (سطح ۱۰) در سطح ۱ قابل خرید نیست", lockedBuy === false && w.state.coins === 500);
+        w.state.coins = 20;
+        var poorBuy = w.catBuyItem("toy", { id: "ball", icon: "🧶", name: "توپ پشمالو", price: 60, reqLevel: 1 });
+        out("فروشگاه: با سکه ناکافی خرید رد می‌شود", poorBuy === false && w.state.coins === 20);
+        w.state.coins = 100;
+        var okBuy = w.catBuyItem("toy", { id: "ball", icon: "🧶", name: "توپ پشمالو", price: 60, reqLevel: 1 });
+        out("فروشگاه: خرید موفق سکه کم می‌کند، وسیله اضافه می‌شود و +۱۰ XP گربه می‌دهد", okBuy === true && w.state.coins >= 40 && w.state.cat.toys.indexOf("ball") !== -1 && w.state.cat.xp >= 10);
+
+        // ۸) حفظ ledger (شامل catXp و bal) و فیلدهای v4 در sanitize
+        var sanV4 = w.sanitize(w.state);
+        var hasCatXpLed = sanV4.ledger.some(function (t) { return t.cur === "catXp" && typeof t.bal === "number"; });
+        out("sanitize: حفظ gamifVer، cat.xp و تراکنش‌های catXp/bal در دفترکل", sanV4.gamifVer === 4 && typeof sanV4.cat.xp === "number" && hasCatXpLed);
+
         document.getElementById("summary").textContent = "نتیجه: " + pass + " موفق، " + fail + " ناموفق " + (fail === 0 ? "🎉" : "❌");
         document.getElementById("summary").style.color = fail === 0 ? "#22c55e" : "#ef4444";
         // پاک‌سازی محیط تست برای اجرای بعدی (داده‌ی آزمایشی جایی ذخیره نمی‌ماند)
