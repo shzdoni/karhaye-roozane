@@ -5219,14 +5219,20 @@ function logTx(cur, n, why) {
 function addXp(n, why) {
   if (!n) return;
   logTx("xp", n, why);
+  if (typeof state.lvlBonusMax !== "number" || !isFinite(state.lvlBonusMax)) state.lvlBonusMax = lvlOf(state.xp || 0);
   var before = lvlOf(state.xp || 0);
   state.xp = Math.max(0, (state.xp || 0) + n); // XP هرگز منفی نمی‌شود
   var after = lvlOf(state.xp);
   if (after > before) {
-    showToast("⬆️ سطح " + toFa(after) + " شدی! " + why + " 🎉");
-    addCoins(after * 5, "پاداش سطح جدید");
-    haptic([30, 60, 30]);
-    cloudFeedPost("به سطح " + toFa(after) + " رسید ⬆️⚡");
+    // پاداش هر سطح فقط یک‌بار: پایین‌آمدن XP (لغو تیک/کاهش پیگیر) و برگشتن دوباره، پاداش تکراری نمی‌سازد
+    var maxAw = state.lvlBonusMax;
+    if (after > maxAw) {
+      state.lvlBonusMax = after;
+      showToast("⬆️ سطح " + toFa(after) + " شدی! " + why + " 🎉");
+      addCoins(after * 5, "پاداش سطح جدید");
+      haptic([30, 60, 30]);
+      cloudFeedPost("به سطح " + toFa(after) + " رسید ⬆️⚡");
+    }
   }
   if (n > 0) catGrow(n);
   scheduleSave();
@@ -5360,12 +5366,14 @@ function onTrackerChange(id, old, val, def) {
   var floor = state.cat ? catStatFloor(state.cat) : 0;
   if (delta > 0) {
     var gx = Math.round(delta * rate.x), gc = Math.round(delta * rate.c);
+    // سکه‌ی واقعیِ داده‌شده (بعد از ضریب گربه) ثبت می‌شود تا برگشت دقیقاً همان مقدار باشد
+    var gcReal = gc > 0 ? catScaledCoins(gc) : 0;
     rec.x = Math.round((rec.x || 0) + gx);
-    rec.c = Math.round((rec.c || 0) + gc);
+    rec.c = Math.round((rec.c || 0) + gcReal);
     rec.u = unitsNow;
     tw[id] = rec;
     if (gx > 0) addXp(gx, dName);
-    if (gc > 0) addCoins(gc, dName);
+    if (gcReal > 0) addCoins(gcReal, dName, true);
     if (id === "sport") state.counters.sport = (state.counters.sport || 0) + delta;
     if (state.cat) {
       if (id === "water") state.cat.e = Math.min(100, state.cat.e + 2 * delta);
@@ -5378,8 +5386,10 @@ function onTrackerChange(id, old, val, def) {
     }
   } else if (delta < 0) {
     var gone = -delta;
-    var dx = Math.min(Math.round(gone * rate.x), Math.max(0, rec.x || 0));
-    var dc = Math.min(Math.round(gone * rate.c), Math.max(0, rec.c || 0));
+    // برگشت متناسب با سهم واحدهای کم‌شده از کل پاداشِ ثبت‌شده (دقیق و متقارن)
+    var share = unitsGranted > 0 ? Math.min(1, gone / unitsGranted) : 1;
+    var dx = Math.min(Math.round((rec.x || 0) * share), Math.max(0, rec.x || 0));
+    var dc = Math.min(Math.round((rec.c || 0) * share), Math.max(0, rec.c || 0));
     rec.x = Math.max(0, (rec.x || 0) - dx);
     rec.c = Math.max(0, (rec.c || 0) - dc);
     rec.u = unitsNow;
@@ -5534,7 +5544,10 @@ function gameEarn(gid, pts) {
   state.games.wins[gid] = (state.games.wins[gid] || 0) + 1;
   if (state.games.winsToday !== today) { state.games.winsToday = today; state.games.winsTodayN = 0; }
   state.games.winsTodayN = (state.games.winsTodayN || 0) + 1;
-  if (real > (state.games.rec[gid] || 0)) state.games.rec[gid] = real;
+  // رکورد = امتیاز واقعی بازی (نه پاداشِ بریده‌شده با سقف روزانه)
+  var recPts = Math.max(0, Math.min(999, Math.round(pts)));
+  if (recPts > (state.games.rec[gid] || 0)) state.games.rec[gid] = recPts;
+  if (real < pts) showToast(real > 0 ? "سقف پاداش روزانه‌ی بازی‌ها تقریباً پر شد؛ فقط " + toFa(real) + " امتیاز گرفتی" : "سقف پاداش روزانه‌ی بازی‌ها (۶۰) پر است؛ بازی برای سرگرمی ادامه دارد 🎮");
   addXp(real, "بازی ذهن");
   addCoins(real, "بازی ذهن");
   saveState();
@@ -5572,6 +5585,9 @@ function startGame(gid) {
   else if (gid === "sudoku") gameSudoku(body);
   else if (gid === "riddle") gameRiddle(body);
   else if (gid === "diff") gameDiff(body);
+  setTimeout(function () {
+    try { body.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+  }, 40);
 }
 
 function gameShell(body, title, onClose) {
@@ -5623,7 +5639,7 @@ function gameGuess(body) {
 // ۲) دنباله اعداد
 function gameSeq(body) {
   var box = gameShell(body, "🔢 عدد بعدی کدام است؟");
-  var score = 0, round = 0, answer = 0, finished = false;
+  var score = 0, round = 0, answer = 0, finished = false, roundMiss = false;
   var q = document.createElement("div"); q.style.cssText = "font-size:1.4rem;font-weight:bold;text-align:center;margin:14px 0;direction:ltr";
   var opts = document.createElement("div"); opts.className = "seq-options";
   var msg = document.createElement("div"); msg.className = "gb-msg";
@@ -5640,8 +5656,14 @@ function gameSeq(body) {
     else if (r < 0.67) { var a2 = 1 + Math.floor(Math.random() * 4), m = 2 + Math.floor(Math.random() * 2); for (var i2 = 0; i2 < 5; i2++) terms.push(a2 * Math.pow(m, i2)); answer = a2 * Math.pow(m, 5); }
     else { var f = [1 + Math.floor(Math.random() * 3), 2 + Math.floor(Math.random() * 4)]; terms = [f[0], f[1]]; for (var i3 = 2; i3 < 5; i3++) terms.push(terms[i3 - 1] + terms[i3 - 2]); answer = terms[4] + terms[3]; }
     q.textContent = terms.join("، ") + "، ؟";
+    roundMiss = false;
     var set = new Set([answer]);
-    while (set.size < 4) set.add(answer + (Math.floor(Math.random() * 13) - 6) || answer + 3);
+    var guardS = 0;
+    while (set.size < 4 && guardS++ < 200) {
+      var cand = answer + (Math.floor(Math.random() * 13) - 6);
+      if (cand > 0) set.add(cand);
+    }
+    for (var fill = 1; set.size < 4; fill++) set.add(answer + fill);
     var arr = Array.from(set).sort(function (x, y) { return x - y; });
     for (var oi = 0; oi < arr.length; oi++) {
       var ob = document.createElement("button"); ob.type = "button"; ob.textContent = toFa(arr[oi]);
@@ -5649,16 +5671,23 @@ function gameSeq(body) {
         ob.addEventListener("click", function () {
           if (finished) return;
           if (val === answer) {
-            score += 2;
-            msg.textContent = "✅ درست! (" + toFa(score) + " امتیاز)";
+            // فقط جواب درستِ اولین تلاش امتیاز دارد؛ امتحان‌کردن همه‌ی گزینه‌ها امتیاز نمی‌سازد
+            if (!roundMiss) score += 2;
+            msg.textContent = (roundMiss ? "✅ درست، ولی بدون امتیاز این دور" : "✅ درست!") + " (" + toFa(score) + " امتیاز) — دور " + toFa(round) + " از ۵";
             haptic(15);
             if (round >= 5) {
               finished = true; lockOpts();
-              var earned = gameEarn("seq", score);
+              var earned = score > 0 ? gameEarn("seq", score) : 0;
               msg.textContent = "🏆 تموم شد! " + toFa(earned) + " امتیاز";
               setTimeout(function () { startGame("seq"); }, 1500);
             } else setTimeout(gen, 700);
-          } else { msg.textContent = "❌ نه! دوباره فکر کن"; haptic(30); }
+          } else {
+            roundMiss = true;
+            this.disabled = true;
+            this.style.opacity = ".4";
+            msg.textContent = "❌ نه! دوباره فکر کن (این دور امتیاز ندارد)";
+            haptic(30);
+          }
         });
       })(arr[oi]);
       opts.appendChild(ob);
@@ -5767,11 +5796,32 @@ function gameSudoku(body) {
   var solved = false;
   checkBtn.addEventListener("click", function () {
     if (solved) return;
+    // بررسی با قوانین سودوکو (نه مقایسه با یک جواب خاص): هر جواب معتبر پذیرفته می‌شود
+    var vals = [];
+    for (var r4 = 0; r4 < 4; r4++) {
+      vals.push([]);
+      for (var c4 = 0; c4 < 4; c4++) {
+        var cellEl0 = gEl.children[r4 * 4 + c4];
+        vals[r4].push(puzzle[r4][c4] !== 0 ? puzzle[r4][c4] : parseInt(cellEl0.dataset.v || 0, 10));
+      }
+    }
+    function cellOk(r, c) {
+      var v0 = vals[r][c];
+      if (!v0) return false;
+      for (var k2 = 0; k2 < 4; k2++) {
+        if (k2 !== c && vals[r][k2] === v0) return false;
+        if (k2 !== r && vals[k2][c] === v0) return false;
+      }
+      var br = r - (r % 2), bc = c - (c % 2);
+      for (var rr2 = br; rr2 < br + 2; rr2++) for (var cc2 = bc; cc2 < bc + 2; cc2++) {
+        if ((rr2 !== r || cc2 !== c) && vals[rr2][cc2] === v0) return false;
+      }
+      return true;
+    }
     var ok = true;
-    for (var r4 = 0; r4 < 4; r4++) for (var c4 = 0; c4 < 4; c4++) {
-      var cellEl = gEl.children[r4 * 4 + c4];
-      var v = puzzle[r4][c4] !== 0 ? puzzle[r4][c4] : parseInt(cellEl.dataset.v || 0, 10);
-      if (v !== sol[r4][c4]) { ok = false; if (puzzle[r4][c4] === 0) cellEl.classList.add("bad"); }
+    for (var r5 = 0; r5 < 4; r5++) for (var c5 = 0; c5 < 4; c5++) {
+      var cellEl = gEl.children[r5 * 4 + c5];
+      if (!cellOk(r5, c5)) { ok = false; if (puzzle[r5][c5] === 0) cellEl.classList.add("bad"); }
       else cellEl.classList.remove("bad");
     }
     if (ok) { solved = true; checkBtn.disabled = true; var earned = gameEarn("sudoku", 15); msg.textContent = "🏆 درست حل شد! " + toFa(earned) + " امتیاز"; haptic([20, 40, 20]); setTimeout(function () { startGame("sudoku"); }, 1800); }
@@ -5785,16 +5835,16 @@ var RIDDLES = [
   { q: "صبح ۴ پا، ظهر ۲ پا، شب ۳ پا — چیست؟", o: ["گربه", "انسان", "میز"], a: 1 },
   { q: "چیست که همیشه جلوترِ تو می‌رود ولی به تو نمی‌رسد؟", o: ["باد", "آینده", "سایه‌ات"], a: 2 },
   { q: "چند ماهِ سال ۲۸ روز دارند؟", o: ["یک ماه", "۱۱ ماه", "همه"], a: 2 },
-  { q: "چیزی که آب می‌شود ولی خیس نمی‌شود؟", o: ["یخ", "مه", "شکر"], a: 2 },
-  { q: "چه چیزی را نمی‌توانی در ظرف ۲ ثانیه‌ای بگویی؟", o: ["واژه‌های کوتاه", "اسم خودت", "هیچ‌کس: وقت تمام!"], a: 2 },
+  { q: "آن چیست که هرچه بیشتر خشک می‌کند، خیس‌تر می‌شود؟", o: ["باد", "حوله", "آفتاب"], a: 1 },
+  { q: "آن چیست که دندان دارد ولی گاز نمی‌گیرد؟", o: ["تمساح", "سگ", "شانه"], a: 2 },
   { q: "با یک دست چه چیزی را نمی‌توانی بگیری؟", o: ["موبایل", "آرنج خودت", "توپ"], a: 1 },
   { q: "چه چیزِ سبکی است که حتی قوی‌ترین آدم نمی‌تواند مدت زیادی نگهش دارد؟", o: ["نفس", "کاغذ", "پر"], a: 0 },
-  { q: "چیست که سرِ لوله می‌رود ولی پاره نمی‌شود؟", o: ["نخ در سوزن", "مهره", "توپ پینگ‌پنگ"], a: 0 },
+  { q: "آن چیست که گردن دارد ولی سر ندارد؟", o: ["زرافه", "بطری", "توپ"], a: 1 },
   { q: "من همیشه گرسنه‌ام؛ هر چه بخورم سیر نمی‌شوم — چه کسی هستم؟", o: ["آتش", "گربه", "کرم کتاب"], a: 0 },
-  { q: "چیست که بیشترِ مردم به آن نگاه می‌کنند اما کمیاب است؟", o: ["آینه (تصویر خودشان)", "ستاره", "قطبی"], a: 0 },
+  { q: "آن چیست که چشم دارد ولی نمی‌بیند؟", o: ["عینک", "سوزن", "جغد"], a: 1 },
   { q: "چیزی که می‌شکند بدون اینکه لمسش کنی؟", o: ["سکوت", "شیشه", "موز"], a: 0 },
   { q: "چه چیزی بالا می‌رود و هرگز پایین نمی‌آید؟", o: ["سن", "توپ", "باران"], a: 0 },
-  { q: "چیست که پر از سوراخ است ولی آب نگه می‌دارد؟", o: ["اسفنج", "سوراخ‌سوراخ‌کن", "توری"], a: 0 }
+  { q: "چیست که پر از سوراخ است ولی آب نگه می‌دارد؟", o: ["غربال", "اسفنج", "سبد"], a: 1 }
 ];
 
 function gameRiddle(body) {
@@ -5807,7 +5857,7 @@ function gameRiddle(body) {
   var msg = document.createElement("div"); msg.className = "gb-msg";
   if (already) msg.textContent = "امروز جواب این معما را دادی؛ فردا معمای تازه ⏳";
   box.appendChild(q); box.appendChild(opts); box.appendChild(msg);
-  var won = false;
+  var won = false, wrongs = 0;
   for (var i = 0; i < r.o.length; i++) {
     (function (oi) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = r.o[oi];
@@ -5822,10 +5872,14 @@ function gameRiddle(body) {
           already = true;
           if (!state.games) state.games = { rec: {}, wins: {}, earned: {} };
           state.games.riddleDay = todayKey();
-          var earned = gameEarn("riddle", 10);
+          // هر جواب اشتباه ۴ امتیاز کم می‌کند تا حدس‌زدن همه‌ی گزینه‌ها ارزش کامل نداشته باشد
+          var earned = gameEarn("riddle", Math.max(2, 10 - wrongs * 4));
           msg.textContent = "🎉 درسته! " + toFa(earned) + " امتیاز (فقط روزی یک‌بار)";
           haptic([20, 40, 20]);
         } else {
+          if (b.disabled) return;
+          wrongs++;
+          b.disabled = true;
           msg.textContent = "❌ اشتباه — دوباره امتحان کن";
           b.style.opacity = .4;
           haptic(25);
@@ -5855,6 +5909,7 @@ function gameDiff(body) {
   var g2 = g.slice();
   for (var d2 = 0; d2 < diffs.length; d2++) g2[diffs[d2].i] = diffs[d2].v;
   var wrap = document.createElement("div"); wrap.className = "diff-wrap";
+  var misses = 0, diffDone = false;
   var stats = document.createElement("div"); stats.className = "gb-msg"; stats.textContent = "پیدا شده: ۰ از ۳";
   var msg = document.createElement("div"); msg.className = "gb-msg";
   box.appendChild(stats); box.appendChild(wrap); box.appendChild(msg);
@@ -5868,13 +5923,16 @@ function gameDiff(body) {
           cell.addEventListener("click", function () {
             var isDiff = false;
             for (var dd = 0; dd < diffs.length; dd++) if (diffs[dd].i === idx) isDiff = true;
-            if (cell.classList.contains("found")) return;
+            if (diffDone || cell.classList.contains("found")) return;
             if (isDiff) {
               cell.classList.add("found"); haptic(20);
-              var nf = document.querySelectorAll(".diff-cell.found").length;
-              stats.textContent = "پیدا شده: " + toFa(nf) + " از ۳";
-              if (nf === 3) { var earned = gameEarn("diff", 12); msg.textContent = "🏆 همه پیدا شد! " + toFa(earned) + " امتیاز"; setTimeout(function () { startGame("diff"); }, 1700); }
+              var nf = wrap.querySelectorAll(".diff-cell.found").length;
+              stats.textContent = "پیدا شده: " + toFa(nf) + " از ۳" + (misses ? " · اشتباه: " + toFa(misses) : "");
+              if (nf === 3) { diffDone = true; var earned = gameEarn("diff", Math.max(3, 12 - misses * 2)); msg.textContent = "🏆 همه پیدا شد! " + toFa(earned) + " امتیاز"; setTimeout(function () { startGame("diff"); }, 1700); }
             } else {
+              // کلیک کورکورانه روی همه‌ی خانه‌ها جریمه دارد
+              misses++;
+              stats.textContent = "پیدا شده: " + toFa(wrap.querySelectorAll(".diff-cell.found").length) + " از ۳ · اشتباه: " + toFa(misses);
               cell.classList.add("miss"); haptic(30);
               setTimeout(function () { cell.classList.remove("miss"); }, 500);
             }
@@ -5952,7 +6010,7 @@ var CAT_ACTIONS = [
   { id: "feed", ico: "🍲", name: "غذا", stat: "h", gain: 6, baseCost: 3, tier: "medium", cap: 3 },
   { id: "water", ico: "💧", name: "آب", stat: "e", gain: 5, baseCost: 1, tier: "easy", cap: 5 },
   { id: "bath", ico: "🛁", name: "حمام", stat: "c", gain: 10, baseCost: 6, tier: "hard", cap: 1 },
-  { id: "brush", ico: "🪮", name: "شانه", stat: "c", gain: 4, baseCost: 2, tier: "medium", cap: 3 },
+  { id: "brush", ico: "✨", name: "شانه", stat: "c", gain: 4, baseCost: 2, tier: "medium", cap: 3 },
   { id: "play", ico: "🎾", name: "بازی", stat: "j", gain: 7, baseCost: 4, tier: "hard", cap: 3 },
   { id: "pet", ico: "🤗", name: "محبت", stat: "j", gain: 3, baseCost: 1, tier: "easy", cap: 5 }
 ];
@@ -5986,7 +6044,9 @@ function catLevel(cat) {
 }
 function catDevStage(cat) { return Math.min(CAT_STAGES.length - 1, catLevel(cat) - 1); }
 function catStage(cat) { return catDevStage(cat); }
-function catStatFloor(cat) { return Math.min(100, 5 + Math.floor((catLevel(cat) - 1) * 1.5)); }
+// کف آمار با سطح بالا می‌رود ولی حداکثر ۶۰ تا مراقبت در سطوح بالا هم معنا داشته باشد
+function catStatFloor(cat) { return Math.min(60, 5 + Math.floor((catLevel(cat) - 1) * 1.5)); }
+var CAT_PET_CARRY_MAX = 10;
 function catGrowthFromXp(n) { return Math.max(1, Math.round(Math.abs(Number(n) || 0) * 0.8)); }
 function catRaiseToFloor(cat) {
   var floor = catStatFloor(cat);
@@ -6004,7 +6064,7 @@ function catActCount(cat, id) {
 function catActRemaining(cat, id) {
   var def = catActionDef(id);
   if (!def) return 0;
-  var carry = id === "pet" && typeof cat.petCarry === "number" && isFinite(cat.petCarry) ? Math.max(0, Math.round(cat.petCarry)) : 0;
+  var carry = id === "pet" && typeof cat.petCarry === "number" && isFinite(cat.petCarry) ? Math.min(CAT_PET_CARRY_MAX, Math.max(0, Math.round(cat.petCarry))) : 0;
   var available = Math.min(Number.MAX_SAFE_INTEGER, carry + def.cap);
   return Math.max(0, available - catActCount(cat, id));
 }
@@ -6026,7 +6086,7 @@ function catActsReset(cat) {
       }
     }
     var available = Math.min(Number.MAX_SAFE_INTEGER, carry + missedDays * 5);
-    cat.petCarry = Math.max(0, available - petUsed);
+    cat.petCarry = Math.min(CAT_PET_CARRY_MAX, Math.max(0, available - petUsed));
     cat.actsDay = todayKey();
     cat.acts = {};
     cat.careToday = 0;
@@ -6436,8 +6496,8 @@ function renderCat() {
     }
     if (tb.childNodes.length) wrap.appendChild(tb);
   }
-  // واکنش به لمس — کلیک روی گربه = نوازش (همان اکشن محبت با سقف و هزینه‌ی خودش)
-  wrap.addEventListener("click", function () { catDoAction("pet"); });
+  // واکنش به لمس — رایگان و فقط نمایشی (لمس اتفاقی دیگر سکه خرج نمی‌کند؛ محبتِ واقعی با دکمه‌ی «محبت»)
+  wrap.addEventListener("click", function () { catTapPurr(); });
   arena.appendChild(room);
   room.appendChild(wrap);
   // 🎁 مأموریت مراقبت امروز
@@ -6575,6 +6635,7 @@ function catBuyItem(kind, item) {
   var price = catItemCost(item.price);
   if ((state.coins || 0) < price) { catMsg("سکه کمه! کارها و مأموریت‌ها رو انجام بده"); return; }
   state.coins -= price;
+  logTx("coins", -price, "خرید گربه: " + item.name);
   arr.push(item.id);
   state.cat.j = Math.min(100, state.cat.j + 6);
   catLogPush(item.icon, item.name + " خریدی");
@@ -6616,6 +6677,29 @@ function catShopGroup(title, catalog, owned, kind) {
   return box;
 }
 
+var catTapLast = 0;
+function catTapPurr() {
+  var now = Date.now();
+  if (now - catTapLast < 600) return;
+  catTapLast = now;
+  var arena = $("catArena");
+  if (arena) {
+    for (var i = 0; i < 2; i++) {
+      var hrt = document.createElement("div");
+      hrt.className = "purr-heart";
+      hrt.textContent = "💗";
+      hrt.style.left = (30 + Math.random() * 40) + "%";
+      hrt.style.top = (20 + Math.random() * 40) + "%";
+      arena.appendChild(hrt);
+      (function (f) { setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1600); })(hrt);
+    }
+  }
+  var artEl = document.querySelector("#catArena .cat-art");
+  if (artEl) { artEl.classList.remove("cat-hop"); void artEl.offsetWidth; artEl.classList.add("cat-hop"); }
+  catMsg("خرخرخر… 🥰 (برای افزایش شادی از دکمه‌ی «محبت» استفاده کن)");
+  haptic(10);
+}
+
 function catNameAsk() {
   var cat = state.cat;
   if (cat.name) return;
@@ -6641,7 +6725,7 @@ function catCare(stat, amount, msgTxt, fx, cost, actionId) {
     catMsg("سکه کافی نداری — بازی کن، کار تیک بزن یا مأموریت بگیر تا سکه بیاد");
     return false;
   }
-  if (cost) state.coins -= cost;
+  if (cost) { state.coins -= cost; logTx("coins", -cost, "مراقبت گربه: " + (def ? def.name : stat)); }
   if (def) {
     state.cat.actsDay = todayKey();
     if (!state.cat.acts) state.cat.acts = {};
@@ -6675,7 +6759,7 @@ var CAT_ACTION_MSG = {
   feed: ["نوش جان! گربه‌ات سیر شد 🍽️", "😋"],
   water: ["آب خورد و سرحال شد 💧", "💦"],
   bath: ["پسندیده و خوش‌بو شد! 🧼", "🧼"],
-  brush: ["موهاش نرم و مرتب شد 🪮", "✨"],
+  brush: ["موهاش نرم و مرتب شد ✨", "✨"],
   play: ["ذوق‌زده شد! 🎉", "💖"],
   pet: ["خرخرخر… عاشقتم می‌گه 🥰", "💖"]
 };
@@ -8296,7 +8380,7 @@ $("pwdModal").addEventListener("click", function (e) { if (e.target === $("pwdMo
 
 var BACKUP_APP = "karhaye-roozane";
 var BACKUP_VER = 2;
-var APP_VER = "3.18.0";
+var APP_VER = "3.18.1";
 var pendingImport = null;
 var importTries = 0;
 
@@ -9293,6 +9377,7 @@ function mergeImport() {
   unionDays(state.history, inc.history);
   unionDays(state.tickAward, inc.tickAward);
   if (inc.fullDayAwarded && (!state.fullDayAwarded || inc.fullDayAwarded > state.fullDayAwarded)) state.fullDayAwarded = inc.fullDayAwarded;
+  if (typeof inc.lvlBonusMax === "number" && isFinite(inc.lvlBonusMax)) state.lvlBonusMax = Math.max(state.lvlBonusMax || 0, inc.lvlBonusMax);
   // 🧊 یخ زنجیره: تعداد و پل‌های مصرف‌شده بیشترِ دو دستگاه؛ مایل‌استون هم بیشتر برنده
   ensureStreak();
   if (typeof inc.streakFreezes === "number") state.streakFreezes = Math.max(state.streakFreezes || 0, inc.streakFreezes);
@@ -9816,6 +9901,7 @@ function sanitize(s) {
     online: !!(s.privacy && typeof s.privacy === "object" && s.privacy.online === true)
   };
   clean.fullDayAwarded = (typeof s.fullDayAwarded === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.fullDayAwarded)) ? s.fullDayAwarded : null;
+  if (typeof s.lvlBonusMax === "number" && isFinite(s.lvlBonusMax) && s.lvlBonusMax >= 1 && s.lvlBonusMax <= 100000) clean.lvlBonusMax = Math.round(s.lvlBonusMax);
   // 🧊 یخ زنجیره + پاداش مایل‌استون زنجیره
   clean.streakFreezes = (typeof s.streakFreezes === "number" && isFinite(s.streakFreezes)) ? Math.max(0, Math.min(5, Math.round(s.streakFreezes))) : 0;
   clean.streakMilestoneRun = (typeof s.streakMilestoneRun === "number" && isFinite(s.streakMilestoneRun)) ? Math.max(0, Math.min(9999, Math.round(s.streakMilestoneRun))) : 0;
