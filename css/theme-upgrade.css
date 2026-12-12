@@ -940,3 +940,41 @@ html[data-theme="dark"] .reward-stat.catxp {
   color: var(--text);
   line-height: 1.8;
 }
+
+
+/* ==========================================================================
+   🎨 لوگوی رسمی برند «کارهای روزانه من» (v4.1.0)
+   ========================================================================== */
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.topbar-titles {
+  min-width: 0;
+}
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex: none;
+  display: block;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+}
+.lock-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  display: block;
+  margin: 0 auto 12px;
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.32);
+}
+.links-hero-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  display: block;
+  margin: 0 auto 10px;
+  box-shadow: 0 10px 28px rgba(79, 70, 229, 0.28);
+}

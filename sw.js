@@ -1,20 +1,20 @@
-var CACHE = "karhaye-roozane-v33";
+var CACHE = "karhaye-roozane-v34";
 var CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/styles.css?v=4.0.0",
-  "./css/theme-upgrade.css?v=4.0.0",
-  "./js/cf-adapter.js?v=4.0.0",
-  "./js/app.js?v=4.0.0",
+  "./css/styles.css?v=4.1.0",
+  "./css/theme-upgrade.css?v=4.1.0",
+  "./js/cf-adapter.js?v=4.1.0",
+  "./js/app.js?v=4.1.0",
   "./fonts/Vazirmatn-Regular.woff2",
   "./fonts/Vazirmatn-Medium.woff2",
   "./fonts/Vazirmatn-Bold.woff2",
-  "./icon.svg?v=3.17.3",
-  "./icon-192.png?v=3.17.3",
-  "./icon-512.png?v=3.17.3",
-  "./apple-touch-icon.png?v=3.17.3",
-  "./favicon-32.png?v=3.17.3"
+  "./icon.svg?v=4.1.0",
+  "./icon-192.png?v=4.1.0",
+  "./icon-512.png?v=4.1.0",
+  "./apple-touch-icon.png?v=4.1.0",
+  "./favicon-32.png?v=4.1.0"
 ];
 var ART = [];
 for (var i = 1; i <= 10; i++) ART.push("./cat-stage-" + (i < 10 ? "0" + i : i) + ".webp");
@@ -90,7 +90,7 @@ self.addEventListener("message", function (e) {
   if (d.type !== "notify") return;
   var title = typeof d.title === "string" && d.title ? d.title.slice(0, 120) : "کارهای روزانه";
   var body = typeof d.body === "string" ? d.body.slice(0, 300) : "";
-  var opts = { body: body, icon: "./icon-192.png?v=3.17.3", badge: "./icon-192.png?v=3.17.3", dir: "rtl", lang: "fa", tag: typeof d.tag === "string" ? d.tag.slice(0, 40) : "kr" };
+  var opts = { body: body, icon: "./icon-192.png?v=4.1.0", badge: "./icon-192.png?v=4.1.0", dir: "rtl", lang: "fa", tag: typeof d.tag === "string" ? d.tag.slice(0, 40) : "kr" };
   e.waitUntil(
     self.registration.showNotification(title, opts).catch(function () {})
   );

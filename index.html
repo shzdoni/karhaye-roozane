@@ -13,7 +13,7 @@
 <meta property="og:description" content="کارها، عادت‌ها، آمار، گربه مجازی و چالش با دوستان — فارسی، آفلاین، بدون تبلیغ.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shzdoni.github.io/karhaye-roozane/">
-<meta property="og:image" content="https://shzdoni.github.io/karhaye-roozane/icon-512.png">
+<meta property="og:image" content="https://shzdoni.github.io/karhaye-roozane/icon-512.png?v=4.1.0">
 <title>کارهای روزانه من</title>
 <script>
 // اعمال تم قبل از رندر (بدون فلش) — حالت تاریک و رنگ دلخواه در localStorage
@@ -35,15 +35,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3.17.3">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.17.3">
-<link rel="stylesheet" href="css/styles.css?v=4.0.0">
-<link rel="stylesheet" href="css/theme-upgrade.css?v=4.0.0">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4.1.0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4.1.0">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4.1.0">
+<link rel="stylesheet" href="css/styles.css?v=4.1.0">
+<link rel="stylesheet" href="css/theme-upgrade.css?v=4.1.0">
 </head>
 <body>
 <div id="lockScreen">
   <form class="lock-box" id="lockForm">
-    <div class="lock-emoji">🔒</div>
+    <img src="icon.svg?v=4.1.0" alt="کارهای روزانه من" class="lock-logo" width="64" height="64">
     <div id="lockTitle">برای دیدن برنامه رمز رو وارد کن</div>
     <input type="password" id="lockPin" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••">
     <input type="password" id="lockPin2" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="تکرار رمز" style="display:none">
@@ -53,9 +54,12 @@
 </div>
 <div class="app">
   <header class="app-topbar">
-    <div class="topbar-right">
-      <h1 class="greet-hi" id="greetText">سلام 👋</h1>
-      <div class="date" id="dateText"></div>
+    <div class="topbar-right topbar-brand">
+      <img src="icon.svg?v=4.1.0" alt="لوگوی کارهای روزانه من" class="brand-logo" width="38" height="38">
+      <div class="topbar-titles">
+        <h1 class="greet-hi" id="greetText">سلام 👋</h1>
+        <div class="date" id="dateText"></div>
+      </div>
     </div>
     <div class="topbar-left">
       <div class="global-wallet wallet-pill" aria-live="polite" aria-atomic="true" title="موجودی سکه‌های طلایی">
@@ -604,7 +608,7 @@
   <div class="tabsec" id="tabLinks" style="display:none">
     <button type="button" class="links-back-btn" data-subtab="profile">→ بازگشت به پروفایل</button>
     <div class="card links-hero">
-      <div class="links-hero-icon">🔗</div>
+      <img src="icon-192.png?v=4.1.0" alt="لوگوی کارهای روزانه من" class="links-hero-logo" width="68" height="68">
       <h2 class="section-title" style="margin-bottom:6px">لینک‌ها و دانلود</h2>
       <p class="card-hint" style="margin:0">نسخه <b id="linksVerLbl">—</b> • برنامه را روی گوشی یا کامپیوتر نصب کن، لینکش را بفرست یا از همین‌جا راهنمای نصب را ببین.</p>
     </div>
@@ -954,7 +958,7 @@
   </div>
 </div>
 
-<script src="js/cf-adapter.js?v=4.0.0"></script>
-<script src="js/app.js?v=4.0.0"></script>
+<script src="js/cf-adapter.js?v=4.1.0"></script>
+<script src="js/app.js?v=4.1.0"></script>
 </body>
 </html>
